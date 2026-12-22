@@ -18,8 +18,11 @@ power. The checker reports every violation of the BMIS limits:
   * wheels and tires inside the wheel envelope
   * overhangs, width and height
   * active-aero power
+  * for the hybrid base: cooling-inlet open area, and the heat ratings of
+    the hood outer and the exhaust finishers
 
-and estimates the finished vehicle's range at a steady 65 mph. Exit status 0
+and estimates the finished vehicle's electric and fuel range at a steady
+65 mph. Exit status 0
 when the module conforms, 1 when it does not.
 
 Mount loads are a first-order check: each group's mass times the load case's
@@ -59,16 +62,29 @@ def _in(v: float, lo_hi: list[float]) -> bool:
     return lo_hi[0] <= v <= lo_hi[1]
 
 
+def road_load_w(bmis: dict, body_mass: float, cda: float, crr: float, payload_kg: float = 150.0,
+                speed_mph: float = 65.0) -> float:
+    """Power at the wheels at a steady speed: aero drag plus rolling resistance."""
+    v = speed_mph * 0.44704
+    mass = bmis["base"]["curb_mass_kg"] + body_mass + payload_kg
+    return 0.5 * 1.204 * cda * v ** 3 + crr * mass * G * v
+
+
 def range_miles(bmis: dict, body_mass: float, cda: float, crr: float, payload_kg: float = 150.0,
                 speed_mph: float = 65.0) -> float:
-    """Steady-speed range: aero drag, rolling resistance, accessories."""
+    """Electric range at a steady speed, on the traction battery alone."""
     b = bmis["base"]
-    v = speed_mph * 0.44704
-    mass = b["curb_mass_kg"] + body_mass + payload_kg
-    p_wheel = 0.5 * 1.204 * cda * v ** 3 + crr * mass * G * v
-    p_batt = p_wheel / b["drivetrain_efficiency"] + b["accessory_power_w"]
-    hours = b["usable_energy_kwh"] * 1000.0 / p_batt
-    return hours * speed_mph
+    p_batt = road_load_w(bmis, body_mass, cda, crr, payload_kg, speed_mph) / b["drivetrain_efficiency"] + b["accessory_power_w"]
+    return b["usable_energy_kwh"] * 1000.0 / p_batt * speed_mph
+
+
+def fuel_range_miles(bmis: dict, body_mass: float, cda: float, crr: float, payload_kg: float = 150.0,
+                     speed_mph: float = 65.0) -> float:
+    """Range on a full fuel tank at a steady speed (engine driving, battery sustained)."""
+    b = bmis["base"]
+    p_wheel = road_load_w(bmis, body_mass, cda, crr, payload_kg, speed_mph)
+    p_fuel = (p_wheel / b["drivetrain_efficiency"] + b["accessory_power_w"]) / b["engine_cruise_efficiency"]
+    return b["fuel_tank_l"] * b["fuel_energy_kwh_per_l"] * 1000.0 / p_fuel * speed_mph
 
 
 def check(body: dict, bmis: dict) -> Report:
@@ -205,10 +221,36 @@ def check(body: dict, bmis: dict) -> Report:
     r.check(float(body.get("active_aero_power_w", 0)) <= lim["active_aero_power_max_w"],
             f"active aero {body.get('active_aero_power_w')} W exceeds {lim['active_aero_power_max_w']:.0f} W")
 
+    # hybrid: cooling air, engine-bay and exhaust heat
+    if "cooling_inlet_open_area_min_m2" in lim:
+        area = float(body.get("cooling_inlet_open_area_m2", 0))
+        r.check(area >= lim["cooling_inlet_open_area_min_m2"],
+                f"cooling inlet open area {area:.2f} m² is below the {lim['cooling_inlet_open_area_min_m2']:.2f} m² minimum")
+    if "hood_material_temp_min_c" in lim:
+        t = float(body.get("hood_material_temp_c", 0))
+        r.check(t >= lim["hood_material_temp_min_c"],
+                f"hood outer rated to {t:.0f} °C; engine-bay heat needs {lim['hood_material_temp_min_c']:.0f} °C")
+    if "exhaust_finisher_temp_min_c" in lim:
+        t = float(body.get("exhaust_finisher_temp_c", 0))
+        r.check(t >= lim["exhaust_finisher_temp_min_c"],
+                f"exhaust finishers rated to {t:.0f} °C; the exhaust zone needs {lim['exhaust_finisher_temp_min_c']:.0f} °C")
+
+    # road load: emissions and fuel-economy certification hold only up to this drag area
+    if "cda_max_m2" in lim:
+        r.check("cda_m2" in body, "no drag area (cda_m2) declared")
+        if "cda_m2" in body:
+            r.check(float(body["cda_m2"]) <= lim["cda_max_m2"],
+                    f"drag area {float(body['cda_m2']):.2f} m² exceeds {lim['cda_max_m2']:.2f} m² (certified road-load range)")
+
     # range
     if "cda_m2" in body and total > 0:
-        miles = range_miles(bmis, total, float(body["cda_m2"]), float(body.get("tire_crr", 0.008)))
-        r.notes.append(f"estimated range at a steady 65 mph, driver and passenger aboard: {miles:.0f} miles")
+        cda, crr = float(body["cda_m2"]), float(body.get("tire_crr", 0.008))
+        miles = range_miles(bmis, total, cda, crr)
+        r.notes.append(f"estimated electric range at a steady 65 mph, driver and passenger aboard: {miles:.0f} miles")
+        if bmis["base"].get("fuel_tank_l"):
+            fuel = fuel_range_miles(bmis, total, cda, crr)
+            r.notes.append(f"estimated range on a full tank at a steady 65 mph: {fuel:.0f} miles "
+                           f"(combined with the battery: {fuel + miles:.0f} miles)")
     return r
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""BriansElectricCars base: BMIS reference CAD (CadQuery).
+"""BriansElectricCars base (high-performance plug-in hybrid SUV): BMIS reference CAD (CadQuery).
 
     pip install cadquery          # once
     python3 base_reference.py [--out DIR] [--no-svg]
@@ -12,7 +12,9 @@ Builds, from hardware/bmis/hardpoints.toml (the single source of truth):
   inserts           the 66 BMIS hardpoint inserts, each on its group's normal
   wheel_envelopes   every tire position over full steering and suspension
                     travel, plus the BMIS margin: the body keeps out
-  keepouts          charge-port door swing, radar window, roof sensor bar
+  keepouts          charge-port and fuel-filler door swing, exhaust outlets,
+                    radar window, roof sensor bar
+  cooling_inlet_zone  where the front fascia's cooling openings must be
   body_envelope     the largest outer box a body module may fill
 
 and writes each as STEP, all of them together as an assembly STEP, STL of the
@@ -45,33 +47,34 @@ def box(x0, x1, y0, y1, z0, z1) -> cq.Workplane:
 
 def base_structure(b: dict, wheels: cq.Workplane) -> cq.Workplane:
     """Simplified outer volume of the base's structure and greenhouse, with the
-    wheelhouses (the wheel envelopes) cut out of it."""
-    tub = box(-100, 3100, -920, 920, 150, 520)                 # pack, floor and sills
-    front = box(-880, -100, -460, 460, 300, 680)               # front crash rails and motor bay
-    front_beam = box(-880, -800, -760, 760, 380, 560)          # front bumper beam
-    hood_inner = box(-800, 350, -620, 620, 760, 860)           # hood inner and its hinges
-    rear = box(3100, 3980, -460, 460, 300, 720)                # rear crash rails
-    rear_beam = box(3900, 3980, -760, 760, 380, 600)           # rear bumper beam
-    cowl = box(470, 770, -890, 890, 520, 1000)                 # firewall, cowl, hinge pillars
-    body_side = box(470, 3350, -890, 890, 300, 1000)           # door inners and B pillars, below the belt
-    rear_side = box(3350, 3980, -860, 860, 380, 900)           # rear quarter inners
-    cowl_top = box(250, 470, -620, 620, 900, 1000)             # cowl top: hood rear mounts
-    decklid = (cq.Workplane("XZ").polyline([(3350, 1060), (3980, 930), (3980, 860), (3350, 990)])
-               .close().extrude(620, both=True))                # decklid inner, sloping down rearward
-    parts = [tub, front, front_beam, hood_inner, rear, rear_beam, cowl, cowl_top, body_side, rear_side, decklid]
+    wheelhouses (the wheel envelopes) cut out of it. The engine bay (twin-turbo
+    V8 and P2 gearbox), fuel tank and traction battery are inside this volume."""
+    def slab(x0, z0, x1, z1, thick, half_w):            # a prism under a sloped top line, in XZ
+        return (cq.Workplane("XZ").polyline([(x0, z0), (x1, z1), (x1, z1 - thick), (x0, z0 - thick)])
+                .close().extrude(half_w, both=True))
+    tub = box(-100, 3100, -920, 920, 190, 560)                 # floor, fuel tank, sills; battery under the load floor
+    front = box(-880, -100, -460, 460, 300, 720)               # front crash rails and engine bay
+    front_beam = box(-880, -800, -760, 760, 420, 600)          # front bumper beam
+    hood_inner = slab(-800, 915, 470, 1085, 100, 620)          # hood inner, sloping up to the cowl
+    rear = box(3100, 3980, -460, 460, 300, 760)                # rear crash rails
+    rear_beam = box(3900, 3980, -760, 760, 420, 640)           # rear bumper beam
+    cowl = box(470, 770, -890, 890, 560, 1080)                 # firewall, cowl, hinge pillars
+    body_side = box(470, 3350, -890, 890, 300, 1080)           # door inners and B pillars, below the belt
+    rear_side = box(3350, 3980, -860, 860, 420, 900)           # rear quarter inners
+    parts = [tub, front, front_beam, hood_inner, rear, rear_beam, cowl, body_side, rear_side]
     for side in (1, -1):
-        y0, y1 = sorted((side * 820, side * 905))
-        parts.append(box(-800, 470, y0, y1, 760, 900))         # upper rails: fender ledge
+        rail = slab(-800, 827.5, 470, 1018, 120, 42.5).translate((0, side * 862.5, 0))
+        parts.append(rail)                                     # upper rails: fender ledge
         y0, y1 = sorted((side * 760, side * 860))
         parts.append(box(-800, -480, y0, y1, 400, 500))        # fender lower bracket
-    # greenhouse: side profile extruded, then tumblehome cuts (belt 1600 mm wide, roof 1240 mm)
-    prof = [(350, 1000), (1050, 1420), (2350, 1420), (3350, 1060), (3350, 1000)]
+    # greenhouse: SUV side profile with the liftgate, extruded, then tumblehome cuts
+    prof = [(350, 1080), (1100, 1640), (2550, 1640), (3600, 1450), (3800, 1150), (3800, 1080)]
     gh = (cq.Workplane("XZ").polyline(prof).close().extrude(800, both=True))
-    belt_half, roof_half, zb, zr = 800.0, 620.0, 1000.0, 1420.0
+    belt_half, roof_half, zb, zr = 800.0, 650.0, 1080.0, 1640.0
     for side in (1, -1):
         # region outboard of the line from (belt_half, zb) to (roof_half, zr), in the YZ plane
-        pts = [(side * belt_half, zb), (side * roof_half, zr), (side * roof_half, 2000.0),
-               (side * 2000.0, 2000.0), (side * 2000.0, zb)]
+        pts = [(side * belt_half, zb), (side * roof_half, zr), (side * roof_half, 2200.0),
+               (side * 2000.0, 2200.0), (side * 2000.0, zb)]
         cutter = cq.Workplane("YZ").workplane(offset=-1000).polyline(pts).close().extrude(6000)
         gh = gh.cut(cutter)
     s = gh
@@ -138,20 +141,31 @@ def wheel_envelopes(w: dict) -> cq.Workplane:
 
 
 def keepouts(c: dict) -> cq.Workplane:
-    cp = c["charge_port"]
-    (x, y, z), (lx, hz), swing = cp["center"], cp["opening_mm"], cp["swing_mm"]
-    port = box(x - lx / 2, x + lx / 2, y - swing, y + 40, z - hz / 2, z + hz / 2)
-    out = port
+    out = None
+    for k, sign in (("charge_port", -1), ("fuel_filler", 1)):  # quarter-panel doors and their swing
+        (x, y, z), (lx, hz), swing = c[k]["center"], c[k]["opening_mm"], c[k]["swing_mm"]
+        y0, y1 = sorted((y + sign * swing, y - sign * 40))
+        bx = box(x - lx / 2, x + lx / 2, y0, y1, z - hz / 2, z + hz / 2)
+        out = bx if out is None else out.union(bx)
+    e = c["exhaust"]
+    for side in (1, -1):                                       # tailpipes and their plume
+        y0, y1 = sorted((side * e["y_abs"][0], side * e["y_abs"][1]))
+        out = out.union(box(e["x"][0], e["x"][1], y0, y1, e["z"][0], e["z"][1]))
     for k in ("radar_window", "lidar_camera"):
         (x, y, z), (dx, dy, dz) = c[k]["center"], c[k]["size_mm"]
         out = out.union(box(x - dx / 2, x + dx / 2, y - dy / 2, y + dy / 2, z - dz / 2, z + dz / 2))
     return out
 
 
+def cooling_inlet_zone(z: dict) -> cq.Workplane:
+    """Where the front fascia's cooling openings must be (a requirement zone, not a keep-out)."""
+    return box(z["x"][0], z["x"][1], -z["y_abs_max"], z["y_abs_max"], z["z"][0], z["z"][1])
+
+
 def body_envelope(lim: dict) -> cq.Workplane:
     wb = 3000.0
     return box(-lim["front_overhang"][1], wb + lim["rear_overhang"][1],
-               -lim["width_max"] / 2, lim["width_max"] / 2, 120.0, lim["height_max"])
+               -lim["width_max"] / 2, lim["width_max"] / 2, 150.0, lim["height_max"])
 
 
 def check_hardpoints(groups: list, solids: dict[str, cq.Workplane]) -> list[str]:
@@ -196,6 +210,7 @@ def main() -> int:
         "inserts": (inserts(bmis["group"]), (0.95, 0.65, 0.10, 1.0)),
         "wheel_envelopes": (wheels, (0.85, 0.20, 0.20, 0.35)),
         "keepouts": (keepouts(bmis["clearance"]), (0.85, 0.20, 0.20, 0.35)),
+        "cooling_inlet_zone": (cooling_inlet_zone(bmis["cooling_inlet"]), (0.20, 0.70, 0.30, 0.25)),
         "body_envelope": (body_envelope(bmis["limits"]), (0.20, 0.45, 0.85, 0.12)),
     }
     asm = cq.Assembly(name=f"bmis_{bmis['bmis_version']}_reference")

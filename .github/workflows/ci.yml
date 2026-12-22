@@ -19,7 +19,7 @@ jobs:
       - name: Checker tests
         run: cd software/bmis_check && python3 -m unittest -v
       - name: Example body module conforms
-        run: python3 software/bmis_check/bmis_check.py software/bmis_check/examples/aurora_sedan.toml
+        run: python3 software/bmis_check/bmis_check.py software/bmis_check/examples/aurora_suv.toml
       - name: Lamp bus reference model and message database
         run: pip install cantools && cd software/bmis_lamp && python3 -m unittest -v
 

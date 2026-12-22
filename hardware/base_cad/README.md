@@ -1,4 +1,4 @@
-# Base reference CAD (BMIS v0.2)
+# Base reference CAD (BMIS v0.3, hybrid SUV)
 
 Reference geometry of the BriansElectricCars base for body-module designers.
 It is built by [`base_reference.py`](base_reference.py) from the BMIS
@@ -13,17 +13,19 @@ python3 base_reference.py            # writes out/, then checks the hardpoints
 | file in `out/` | what |
 |---|---|
 | `bmis_reference_assembly.step` | everything below in one colored assembly: open this in any CAD program |
-| `base_structure.step` | simplified outer volume of the base (skateboard, crash structures, door and quarter inners, hood and decklid inners, greenhouse) with the wheelhouses cut out; a body module surrounds it and never enters it |
+| `base_structure.step` | simplified outer volume of the base (floor, engine bay and crash structures, door and quarter inners, hood inner, SUV greenhouse with liftgate) with the wheelhouses cut out; a body module surrounds it and never enters it |
 | `inserts.step` | the 66 BMIS hardpoint inserts, each on its group's normal |
 | `wheel_envelopes.step` / `.stl` | the space the tires can occupy over full steering and suspension travel, plus margin |
-| `keepouts.step` / `.stl` | charge-port door swing, radar window, roof sensor bar |
+| `keepouts.step` / `.stl` | charge-port and fuel-filler door swing, exhaust outlets, radar window, roof sensor bar |
+| `cooling_inlet_zone.step` | where the front fascia's cooling openings must be (a requirement zone, not a keep-out) |
 | `body_envelope.step` | the largest box a body module may fill |
 | `view_side.svg`, `view_top.svg`, `view_front.svg` (and PNG) | drawings |
 
 The script fails unless every hardpoint sits on the base structure (within
-25 mm) and clears every keep-out volume by at least 20 mm. Writing it caught
-two hardpoints of the v0.1 table inside the wheel envelopes; they moved in
-v0.2.
+25 mm) and clears every keep-out volume by at least 20 mm. It caught two
+hardpoints of the v0.1 table inside the wheel envelopes (moved in v0.2), and
+in v0.3 a fender mount too close to the larger wheel envelope and roof
+mounts off the SUV roofline (moved).
 
 The wheel envelopes are conservative: the front one is the tire's outline
 swept over the suspension travel and revolved a full turn about the steering

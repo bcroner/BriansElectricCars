@@ -5,27 +5,35 @@
 # vehicle centre plane, at the front axle centreline. x rearward, y to the
 # right, z up.
 
-bmis_version = "0.2"
-accepts = ["0.2"]       # body-module BMIS versions a base built to this file accepts
+bmis_version = "0.3"
+accepts = ["0.3"]       # body-module BMIS versions a base built to this file accepts
 
 [base]
 wheelbase = 3000.0
-curb_mass_kg = 2150.0
-cog = [1480.0, 0.0, 480.0]       # base without body module
-usable_energy_kwh = 120.0
-drivetrain_efficiency = 0.88     # battery to wheel, steady cruise
+powertrain = "phev"              # twin-turbo V8 + P2 motor in an 8-speed automatic, AWD
+curb_mass_kg = 2330.0
+cog = [1450.0, 0.0, 560.0]       # base without body module
+usable_energy_kwh = 30.0         # traction battery, usable
+drivetrain_efficiency = 0.85     # battery to wheel through the gearbox, steady cruise
 accessory_power_w = 1000.0
+fuel_tank_l = 85.0
+fuel_energy_kwh_per_l = 8.9      # gasoline, lower heating value
+engine_cruise_efficiency = 0.24  # V8 brake thermal efficiency at light, steady highway load
 
 [limits]
 body_mass_max_kg = 300.0
-body_cog_x = [700.0, 2400.0]
+body_cog_x = [600.0, 2500.0]
 body_cog_y_abs_max = 20.0
-body_cog_z_max = 1000.0
-vehicle_cog_z_max = 540.0         # base + body module
-front_overhang = [900.0, 1100.0]  # front axle to the front-most point
-rear_overhang = [950.0, 1150.0]   # rear axle to the rear-most point
+body_cog_z_max = 1150.0
+vehicle_cog_z_max = 620.0         # base + body module
+front_overhang = [950.0, 1100.0]  # front axle to the front-most point
+rear_overhang = [1000.0, 1150.0]   # rear axle to the rear-most point
 width_max = 2050.0                # without mirrors
-height_max = 1440.0               # at normal ride height
+height_max = 1660.0               # at normal ride height
+cda_max_m2 = 1.05                 # drag area: keeps every body inside the base's certified road-load range
+cooling_inlet_open_area_min_m2 = 0.26   # open area the front fascia must give the radiators (BMIS 7.2)
+hood_material_temp_min_c = 130.0        # hood outer and its brackets
+exhaust_finisher_temp_min_c = 400.0     # anything within the exhaust zone's 60 mm border
 active_aero_power_max_w = 1500.0  # from the BMIS 48 V supply
 uneven_share_factor = 1.5         # the most-loaded mount carries this times the average
 
@@ -70,10 +78,10 @@ kind = "crash"
 accel = [0.0, 4.0, 8.0]
 
 [wheels]
-rim_diameter_in = [20, 22]
+rim_diameter_in = [22, 23]
 bolt_pattern = "5x120"
-tire_od_max_mm = 760.0
-tire_width_max_mm = { front = 295.0, rear = 315.0 }
+tire_od_max_mm = 800.0
+tire_width_max_mm = { front = 295.0, rear = 335.0 }
 
 # Lamp zones: centre heights (mm above ground at normal ride height) the body
 # module must keep each lamp in. Photometry and visibility angles are the
@@ -88,25 +96,38 @@ pair_symmetry_mm = 25.0
 # Keep-out volumes the body module must not enter (BMIS section 7). Modelled by
 # hardware/base_cad/base_reference.py; published as STEP with the base CAD.
 [clearance.wheel]
-tire_od_mm = 760.0
-tire_width_mm = 315.0
+tire_od_mm = 800.0
+tire_width_mm = 335.0
 margin_mm = 25.0                  # around the swept tire
 steer_max_deg = 35.0              # front wheels, each way
-bump_mm = 80.0                    # jounce above normal ride height
-rebound_mm = 100.0
+bump_mm = 90.0                    # jounce above normal ride height
+rebound_mm = 110.0
 rear_steer_max_deg = 4.0
-front_center = [0.0, 840.0, 370.0]     # y for the right side; mirrored for the left
-rear_center = [3000.0, 845.0, 370.0]
-[clearance.charge_port]           # SAE J3400 inlet on the left rear quarter
-center = [3500.0, -905.0, 850.0]
+front_center = [0.0, 850.0, 400.0]     # y for the right side; mirrored for the left
+rear_center = [3000.0, 850.0, 400.0]
+[clearance.charge_port]           # SAE J3400 AC inlet on the left rear quarter
+center = [3450.0, -905.0, 900.0]
 opening_mm = [130.0, 110.0]       # length (x) by height (z) of the door opening
 swing_mm = 160.0                  # outward depth kept clear for the door and the plug
+[clearance.fuel_filler]           # capless fuel filler on the right rear quarter
+center = [3450.0, 905.0, 900.0]
+opening_mm = [110.0, 110.0]
+swing_mm = 140.0
+[clearance.exhaust]               # two pairs of tailpipes; body leaves this open, heat-rated border around it
+y_abs = [430.0, 670.0]            # each side
+z = [320.0, 460.0]
+x = [3950.0, 4300.0]
+heat_border_mm = 60.0
 [clearance.radar_window]          # front radar: no metal, metallic paint or chrome in this window
-center = [-1000.0, 0.0, 500.0]
+center = [-1050.0, 0.0, 540.0]
 size_mm = [200.0, 180.0, 120.0]   # x depth, y width, z height
 [clearance.lidar_camera]          # roof-front sensor bar is base equipment; body keeps out
-center = [600.0, 0.0, 1440.0]
+center = [1000.0, 0.0, 1630.0]
 size_mm = [160.0, 900.0, 60.0]
+[cooling_inlet]                   # zone where the fascia's cooling openings must be (radiators and charge-air coolers behind)
+x = [-1100.0, -850.0]
+y_abs_max = 700.0
+z = [300.0, 760.0]
 
 # Lamp connector (BMIS section 8.2): electrical budgets per lamp module.
 [lamp_connector]
@@ -177,7 +198,7 @@ paired = false
 required = true
 
 [lamps.chmsl]
-height = [864.0, 1440.0]
+height = [864.0, 1660.0]
 end = "rear"
 paired = false
 required = true
@@ -195,7 +216,7 @@ required = true
 normal = [-1.0, 0.0, 0.0]
 mass_max_kg = 30.0
 description = "front fascia, grille and front lamp housings carrier, on the front bumper beam and crash-rail ends"
-points = [[-880.0, -450.0, 450.0], [-880.0, -700.0, 450.0], [-860.0, -300.0, 650.0], [-880.0, 450.0, 450.0], [-880.0, 700.0, 450.0], [-860.0, 300.0, 650.0]]
+points = [[-880.0, -450.0, 490.0], [-880.0, -700.0, 490.0], [-860.0, -300.0, 690.0], [-880.0, 450.0, 490.0], [-880.0, 700.0, 490.0], [-860.0, 300.0, 690.0]]
 
 [[group]]
 name = "hood_outer"
@@ -203,8 +224,8 @@ fastener = "M8"
 required = true
 normal = [0.0, 0.0, 1.0]
 mass_max_kg = 18.0
-description = "hood outer skin, on the base's hood inner"
-points = [[-700.0, -550.0, 850.0], [300.0, -600.0, 1000.0], [-700.0, 550.0, 850.0], [300.0, 600.0, 1000.0]]
+description = "hood outer skin, on the base's hood inner; must be rated for engine-bay heat (BMIS 7.2)"
+points = [[-700.0, -550.0, 920.0], [300.0, -600.0, 1080.0], [-700.0, 550.0, 920.0], [300.0, 600.0, 1080.0]]
 
 [[group]]
 name = "fender_left"
@@ -213,7 +234,7 @@ required = true
 normal = [0.0, -1.0, 0.0]
 mass_max_kg = 8.0
 description = "front fender, left: hood ledge (3), bumper corner (1), hinge pillar behind the wheel arch (1)"
-points = [[-650.0, -880.0, 780.0], [-300.0, -895.0, 860.0], [150.0, -905.0, 900.0], [-560.0, -850.0, 450.0], [480.0, -905.0, 520.0]]
+points = [[-650.0, -880.0, 850.0], [-300.0, -895.0, 903.0], [150.0, -905.0, 970.0], [-560.0, -850.0, 450.0], [500.0, -905.0, 520.0]]
 
 [[group]]
 name = "fender_right"
@@ -222,7 +243,7 @@ required = true
 normal = [0.0, 1.0, 0.0]
 mass_max_kg = 8.0
 description = "front fender, right: hood ledge (3), bumper corner (1), hinge pillar behind the wheel arch (1)"
-points = [[-650.0, 880.0, 780.0], [-300.0, 895.0, 860.0], [150.0, 905.0, 900.0], [-560.0, 850.0, 450.0], [480.0, 905.0, 520.0]]
+points = [[-650.0, 880.0, 850.0], [-300.0, 895.0, 903.0], [150.0, 905.0, 970.0], [-560.0, 850.0, 450.0], [500.0, 905.0, 520.0]]
 
 [[group]]
 name = "door_outer_front_left"
@@ -231,7 +252,7 @@ required = true
 normal = [0.0, -1.0, 0.0]
 mass_max_kg = 12.0
 description = "front door outer skin, left, on the base's door inner"
-points = [[750.0, -910.0, 550.0], [1450.0, -910.0, 550.0], [750.0, -880.0, 950.0], [1450.0, -880.0, 950.0]]
+points = [[750.0, -910.0, 550.0], [1450.0, -910.0, 550.0], [750.0, -880.0, 1030.0], [1450.0, -880.0, 1030.0]]
 
 [[group]]
 name = "door_outer_rear_left"
@@ -240,7 +261,7 @@ required = true
 normal = [0.0, -1.0, 0.0]
 mass_max_kg = 12.0
 description = "rear door outer skin, left, on the base's door inner"
-points = [[1800.0, -910.0, 550.0], [2400.0, -910.0, 550.0], [1800.0, -880.0, 950.0], [2400.0, -880.0, 950.0]]
+points = [[1800.0, -910.0, 550.0], [2400.0, -910.0, 550.0], [1800.0, -880.0, 1030.0], [2400.0, -880.0, 1030.0]]
 
 [[group]]
 name = "door_outer_front_right"
@@ -249,7 +270,7 @@ required = true
 normal = [0.0, 1.0, 0.0]
 mass_max_kg = 12.0
 description = "front door outer skin, right, on the base's door inner"
-points = [[750.0, 910.0, 550.0], [1450.0, 910.0, 550.0], [750.0, 880.0, 950.0], [1450.0, 880.0, 950.0]]
+points = [[750.0, 910.0, 550.0], [1450.0, 910.0, 550.0], [750.0, 880.0, 1030.0], [1450.0, 880.0, 1030.0]]
 
 [[group]]
 name = "door_outer_rear_right"
@@ -258,7 +279,7 @@ required = true
 normal = [0.0, 1.0, 0.0]
 mass_max_kg = 12.0
 description = "rear door outer skin, right, on the base's door inner"
-points = [[1800.0, 910.0, 550.0], [2400.0, 910.0, 550.0], [1800.0, 880.0, 950.0], [2400.0, 880.0, 950.0]]
+points = [[1800.0, 910.0, 550.0], [2400.0, 910.0, 550.0], [1800.0, 880.0, 1030.0], [2400.0, 880.0, 1030.0]]
 
 [[group]]
 name = "quarter_left"
@@ -266,8 +287,8 @@ fastener = "M8"
 required = true
 normal = [0.0, -1.0, 0.0]
 mass_max_kg = 12.0
-description = "rear quarter panel, left"
-points = [[2700.0, -900.0, 950.0], [3200.0, -905.0, 900.0], [3700.0, -880.0, 800.0], [2500.0, -905.0, 520.0], [3550.0, -870.0, 450.0]]
+description = "rear quarter panel, left (with the fuel-filler door on the right, the charge-port door on the left)"
+points = [[2700.0, -900.0, 1030.0], [3200.0, -905.0, 980.0], [3700.0, -880.0, 800.0], [2500.0, -905.0, 520.0], [3550.0, -870.0, 450.0]]
 
 [[group]]
 name = "quarter_right"
@@ -275,26 +296,26 @@ fastener = "M8"
 required = true
 normal = [0.0, 1.0, 0.0]
 mass_max_kg = 12.0
-description = "rear quarter panel, right"
-points = [[2700.0, 900.0, 950.0], [3200.0, 905.0, 900.0], [3700.0, 880.0, 800.0], [2500.0, 905.0, 520.0], [3550.0, 870.0, 450.0]]
+description = "rear quarter panel, right (with the fuel-filler door on the right, the charge-port door on the left)"
+points = [[2700.0, 900.0, 1030.0], [3200.0, 905.0, 980.0], [3700.0, 880.0, 800.0], [2500.0, 905.0, 520.0], [3550.0, 870.0, 450.0]]
 
 [[group]]
 name = "roof_skin"
 fastener = "M8"
 required = false
 normal = [0.0, 0.0, 1.0]
-mass_max_kg = 14.0
+mass_max_kg = 16.0
 description = "roof skin (optional: without it the base's painted roof panel is the finish)"
-points = [[1000.0, -560.0, 1410.0], [1000.0, 560.0, 1410.0], [1700.0, -560.0, 1410.0], [1700.0, 560.0, 1410.0], [2400.0, -560.0, 1410.0], [2400.0, 560.0, 1410.0]]
+points = [[1200.0, -600.0, 1630.0], [1200.0, 600.0, 1630.0], [1800.0, -600.0, 1630.0], [1800.0, 600.0, 1630.0], [2400.0, -600.0, 1630.0], [2400.0, 600.0, 1630.0]]
 
 [[group]]
-name = "decklid_outer"
+name = "liftgate_outer"
 fastener = "M8"
 required = true
-normal = [0.0, 0.0, 1.0]
-mass_max_kg = 10.0
-description = "decklid outer skin, on the base's decklid inner"
-points = [[3400.0, -500.0, 1050.0], [3900.0, -550.0, 950.0], [3400.0, 500.0, 1050.0], [3900.0, 550.0, 950.0]]
+normal = [0.832, 0.0, 0.555]
+mass_max_kg = 16.0
+description = "liftgate outer skin and spoiler, on the base's liftgate inner"
+points = [[3650.0, -500.0, 1375.0], [3750.0, -550.0, 1225.0], [3650.0, 500.0, 1375.0], [3750.0, 550.0, 1225.0]]
 
 [[group]]
 name = "rear_fascia_carrier"
@@ -302,8 +323,8 @@ fastener = "M10"
 required = true
 normal = [1.0, 0.0, 0.0]
 mass_max_kg = 30.0
-description = "rear fascia, diffuser and rear lamp housings carrier, on the rear bumper beam"
-points = [[4000.0, -450.0, 480.0], [4000.0, -700.0, 480.0], [3980.0, -300.0, 700.0], [4000.0, 450.0, 480.0], [4000.0, 700.0, 480.0], [3980.0, 300.0, 700.0]]
+description = "rear fascia, diffuser, exhaust finishers and rear lamp housings carrier, on the rear bumper beam"
+points = [[4000.0, -450.0, 520.0], [4000.0, -700.0, 520.0], [3980.0, -300.0, 740.0], [4000.0, 450.0, 520.0], [4000.0, 700.0, 520.0], [3980.0, 300.0, 740.0]]
 
 [[group]]
 name = "sill_cover_left"
@@ -312,7 +333,7 @@ required = false
 normal = [0.0, -1.0, 0.0]
 mass_max_kg = 6.0
 description = "sill cover, left"
-points = [[900.0, -920.0, 250.0], [2200.0, -920.0, 250.0]]
+points = [[900.0, -920.0, 290.0], [2200.0, -920.0, 290.0]]
 
 [[group]]
 name = "sill_cover_right"
@@ -321,4 +342,4 @@ required = false
 normal = [0.0, 1.0, 0.0]
 mass_max_kg = 6.0
 description = "sill cover, right"
-points = [[900.0, 920.0, 250.0], [2200.0, 920.0, 250.0]]
+points = [[900.0, 920.0, 290.0], [2200.0, 920.0, 290.0]]

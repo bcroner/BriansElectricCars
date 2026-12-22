@@ -1,63 +1,66 @@
-# Example body module: a fastback sedan body for the BMIS v0.2 base.
+# Example body module: an SUV body for the BMIS v0.3 high-performance hybrid base.
 # Illustrative numbers for testing the checker, not a real design.
-name = "Aurora fastback sedan (example)"
-bmis_version = "0.2"
-front_overhang_mm = 980
-rear_overhang_mm = 1060
-width_mm = 1990
-height_mm = 1435
-cda_m2 = 0.58
-tire_crr = 0.008
+name = "Aurora SUV (example)"
+bmis_version = "0.3"
+front_overhang_mm = 1010
+rear_overhang_mm = 1110
+width_mm = 2020
+height_mm = 1655
+cda_m2 = 0.95
+tire_crr = 0.009
 active_aero_power_w = 400
+cooling_inlet_open_area_m2 = 0.30
+hood_material_temp_c = 150
+exhaust_finisher_temp_c = 450
 
 [wheels]
-rim_diameter_in = 21
+rim_diameter_in = 23
 bolt_pattern = "5x120"
-tire_od_mm = 740
-tire_width_front_mm = 265
-tire_width_rear_mm = 295
+tire_od_mm = 790
+tire_width_front_mm = 285
+tire_width_rear_mm = 325
 
 [[panel]]
 group = "front_fascia_carrier"
-mass_kg = 22.0
-cog = [-860.0, 0.0, 520.0]
+mass_kg = 26.0
+cog = [-900.0, 0.0, 580.0]
 [[panel]]
 group = "hood_outer"
-mass_kg = 9.0
+mass_kg = 11.0
 [[panel]]
 group = "fender_left"
-mass_kg = 5.0
-[[panel]]
-group = "fender_right"
-mass_kg = 5.0
-[[panel]]
-group = "door_outer_front_left"
-mass_kg = 7.0
-[[panel]]
-group = "door_outer_front_right"
-mass_kg = 7.0
-[[panel]]
-group = "door_outer_rear_left"
-mass_kg = 7.0
-[[panel]]
-group = "door_outer_rear_right"
-mass_kg = 7.0
-[[panel]]
-group = "quarter_left"
-mass_kg = 9.0
-[[panel]]
-group = "quarter_right"
-mass_kg = 9.0
-[[panel]]
-group = "roof_skin"
-mass_kg = 8.0
-[[panel]]
-group = "decklid_outer"
 mass_kg = 6.0
 [[panel]]
+group = "fender_right"
+mass_kg = 6.0
+[[panel]]
+group = "door_outer_front_left"
+mass_kg = 8.0
+[[panel]]
+group = "door_outer_front_right"
+mass_kg = 8.0
+[[panel]]
+group = "door_outer_rear_left"
+mass_kg = 8.0
+[[panel]]
+group = "door_outer_rear_right"
+mass_kg = 8.0
+[[panel]]
+group = "quarter_left"
+mass_kg = 11.0
+[[panel]]
+group = "quarter_right"
+mass_kg = 11.0
+[[panel]]
+group = "roof_skin"
+mass_kg = 10.0
+[[panel]]
+group = "liftgate_outer"
+mass_kg = 12.0
+[[panel]]
 group = "rear_fascia_carrier"
-mass_kg = 20.0
-cog = [4020.0, 0.0, 560.0]
+mass_kg = 24.0
+cog = [4060.0, 0.0, 600.0]
 [[panel]]
 group = "sill_cover_left"
 mass_kg = 3.0
@@ -67,93 +70,93 @@ mass_kg = 3.0
 
 [[other_mass]]
 what = "interior trim set"
-mass_kg = 40.0
-cog = [1700.0, 0.0, 750.0]
+mass_kg = 45.0
+cog = [1700.0, 0.0, 850.0]
 [[other_mass]]
-what = "active rear spoiler"
-mass_kg = 6.0
-cog = [3950.0, 0.0, 1000.0]
+what = "active roof spoiler"
+mass_kg = 5.0
+cog = [3620.0, 0.0, 1600.0]
 
 # lamps: center [x, y, z] mm; half_width_mm is the lens half width
 [[lamp]]
 function = "headlamp"
-center = [-850.0, -720.0, 720.0]
+center = [-900.0, -720.0, 820.0]
 rated_power_w = 45
 half_width_mm = 180
 [[lamp]]
 function = "headlamp"
-center = [-850.0, 720.0, 720.0]
+center = [-900.0, 720.0, 820.0]
 rated_power_w = 45
 half_width_mm = 180
 [[lamp]]
 function = "drl"
-center = [-870.0, -700.0, 780.0]
+center = [-920.0, -700.0, 880.0]
 rated_power_w = 15
 half_width_mm = 200
 [[lamp]]
 function = "drl"
-center = [-870.0, 700.0, 780.0]
+center = [-920.0, 700.0, 880.0]
 rated_power_w = 15
 half_width_mm = 200
 [[lamp]]
 function = "front_position"
-center = [-860.0, -760.0, 700.0]
+center = [-910.0, -760.0, 800.0]
 rated_power_w = 5
 half_width_mm = 150
 [[lamp]]
 function = "front_position"
-center = [-860.0, 760.0, 700.0]
+center = [-910.0, 760.0, 800.0]
 rated_power_w = 5
 half_width_mm = 150
 [[lamp]]
 function = "front_turn"
-center = [-840.0, -800.0, 700.0]
+center = [-890.0, -820.0, 790.0]
 rated_power_w = 12
 half_width_mm = 120
 [[lamp]]
 function = "front_turn"
-center = [-840.0, 800.0, 700.0]
+center = [-890.0, 820.0, 790.0]
 rated_power_w = 12
 half_width_mm = 120
 [[lamp]]
 function = "tail"
-center = [4030.0, -760.0, 900.0]
+center = [4000.0, -780.0, 1050.0]
 rated_power_w = 6
 half_width_mm = 200
 [[lamp]]
 function = "tail"
-center = [4030.0, 760.0, 900.0]
+center = [4000.0, 780.0, 1050.0]
 rated_power_w = 6
 half_width_mm = 200
 [[lamp]]
 function = "stop"
-center = [4030.0, -760.0, 880.0]
+center = [4000.0, -780.0, 1030.0]
 rated_power_w = 18
 half_width_mm = 200
 [[lamp]]
 function = "stop"
-center = [4030.0, 760.0, 880.0]
+center = [4000.0, 780.0, 1030.0]
 rated_power_w = 18
 half_width_mm = 200
 [[lamp]]
 function = "rear_turn"
-center = [4020.0, -800.0, 860.0]
+center = [3990.0, -820.0, 1000.0]
 rated_power_w = 12
 half_width_mm = 120
 [[lamp]]
 function = "rear_turn"
-center = [4020.0, 800.0, 860.0]
+center = [3990.0, 820.0, 1000.0]
 rated_power_w = 12
 half_width_mm = 120
 [[lamp]]
 function = "reverse"
-center = [4040.0, 0.0, 560.0]
+center = [4090.0, 0.0, 600.0]
 rated_power_w = 15
 [[lamp]]
 function = "chmsl"
-center = [3700.0, 0.0, 1180.0]
+center = [3600.0, 0.0, 1460.0]
 rated_power_w = 6
 [[lamp]]
 function = "license_plate"
-center = [4050.0, 0.0, 620.0]
+center = [4080.0, 0.0, 700.0]
 rated_power_w = 3

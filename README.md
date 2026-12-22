@@ -1,11 +1,12 @@
 # BriansElectricCars
 
-An open electric car **base**: a complete rolling chassis with the occupant safety
-cell, battery, drive units, suspension, brakes, glazing, interior structure and
-software. Its designs are free for anyone to use, build and improve. The base is
+An open **high-performance plug-in hybrid SUV base**: a complete rolling chassis
+with the occupant safety cell, twin-turbo V8 and hybrid drive, battery, fuel and
+exhaust systems, suspension, brakes, glazing, interior structure and software,
+benchmarked against the top plug-in hybrid Urus (the SE Performante). Its designs are free for anyone to use, build and improve. The base is
 made to be finished by **brand partners**, who design and fit their own body
 exterior (skins, fascias, lamps styling, wheels, emblems, trim) to it through
-one published interface: the **Body Mount Interface Standard (BMIS)**, now at v0.2.
+one published interface: the **Body Mount Interface Standard (BMIS)**, now at v0.3.
 
 * **Free, entirely.** BriansElectricCars charges nothing for anything: the
   designs, the software, the standard, and the use of its name and logo cost
@@ -16,19 +17,19 @@ one published interface: the **Body Mount Interface Standard (BMIS)**, now at v0
 * **One base, many brands.** Any upstart can become a car brand without
   designing a car: it designs a body module to BMIS, fits it, and sells the
   finished vehicle under its own name.
-* **Status:** specification draft, BMIS v0.2. Nothing here has been built,
+* **Status:** specification draft, BMIS v0.3. Nothing here has been built,
   prototyped, crash-tested or certified. Every number is a design target.
 
 ## What's here
 
 | path | what |
 |---|---|
-| [`docs/platform-spec.md`](docs/platform-spec.md) | the base: architecture, dimensions, battery, drive, chassis, safety cell, electrical, software |
-| [`docs/body-mount-interface.md`](docs/body-mount-interface.md) | BMIS v0.2: what the base fixes, what a body module may change, hardpoints, loads, lamps, electrical, identity |
+| [`docs/platform-spec.md`](docs/platform-spec.md) | the base: benchmark, dimensions, hybrid powertrain, battery, charging, chassis, safety cell, electrical, software |
+| [`docs/body-mount-interface.md`](docs/body-mount-interface.md) | BMIS v0.3: what the base fixes, what a body module may change, hardpoints, loads, keep-outs, cooling and heat requirements, lamps, electrical, identity |
 | [`hardware/bmis/hardpoints.toml`](hardware/bmis/hardpoints.toml) | the BMIS mount points, envelopes and limits, machine-readable |
 | [`hardware/base_cad/`](hardware/base_cad/) | reference CAD of the base for body designers: structure volume, the 66 hardpoint inserts, wheel envelopes over full steering and travel, keep-outs, and the largest body envelope, as STEP, STL and drawings; built from the hardpoint table and checked against it |
 | [`software/bmis_lamp/`](software/bmis_lamp/) | the lamp bus: CAN message database (DBC) and the reference lamp-module behaviour, with tests |
-| [`software/bmis_check/`](software/bmis_check/) | checks a body module description against BMIS (mass, center of gravity, mount loads in every load case, lamp zones, envelope) and estimates range |
+| [`software/bmis_check/`](software/bmis_check/) | checks a body module description against BMIS (mass, center of gravity, mount loads in every load case, lamp zones, envelope, cooling and heat ratings) and estimates electric and fuel range |
 | [`docs/brand-program.md`](docs/brand-program.md) | how brand partners work: everything free, the conditions on the name and marks, who certifies what |
 | [`docs/regulatory.md`](docs/regulatory.md) | the US path: base as an *incomplete vehicle*, brand partner as *final-stage manufacturer* (49 CFR 567 and 568) |
 | [`TRADEMARKS.md`](TRADEMARKS.md) | the BriansElectricCars name and logo are not covered by the open licenses |
@@ -51,14 +52,18 @@ one published interface: the **Body Mount Interface Standard (BMIS)**, now at v0
 
 ## The vehicle in one paragraph
 
-A 3,000 mm wheelbase skateboard with a structural 800 V, 120 kWh (usable) pack
-forming the floor, dual permanent-magnet drive units (front 250 kW, rear
-350 kW), adjustable air suspension so one base can carry sedan or fastback
-bodies at a low or raised stance, and a steel and aluminium safety cell that carries every
-crash load. Body modules are non-structural: they bolt to 66 hardpoints on the
-base, may weigh up to 300 kg, and must keep lamps inside the zones that let
-the finished car meet lighting rules. Estimated range with the example body
-(173 kg, CdA 0.58 m²) at a steady 65 mph: about 455 miles.
+A five-door SUV base on a 3,000 mm wheelbase: a 650 hp twin-turbo 4.0 L V8
+with a 160 kW motor between it and an 8-speed automatic, 850 hp and 775 lb-ft
+combined, all-wheel drive with a torque-vectoring rear differential, a 30 kWh
+(usable) battery under the load floor, an 85 L fuel tank, air suspension, rear
+steer, carbon-ceramic brakes, and a steel and aluminium safety cell that
+carries every crash load. Targets: 0 to 60 mph in 3.1 s, 196 mph, 50 or more
+miles on electricity. Body modules are non-structural: they bolt to 66
+hardpoints, may weigh up to 300 kg, must give the radiators enough open area
+and stand the engine and exhaust heat, and must keep lamps inside the zones
+that let the finished car meet lighting rules. With the example SUV body, the
+checker estimates 76 miles on electricity and 460 more on a full tank at a
+steady 65 mph (no heating, cooling or acceleration counted).
 
 ## Contributing
 
