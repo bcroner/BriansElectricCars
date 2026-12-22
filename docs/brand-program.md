@@ -1,63 +1,64 @@
 # Brand program
 
-How brand partners turn a BriansElectricCars base into their own car, and
-what is free and what is paid. Draft: the fees and contract terms are not set
-yet.
+How brand partners turn a BriansElectricCars base into their own car.
+
+**BriansElectricCars charges nothing, for anything.** The designs, the
+software, the Body Mount Interface Standard, the checker, the use of the
+BriansElectricCars name and logo, and "BMIS Certified" conformance are all
+free, to everyone. This project is offered as a service to others.
 
 ## Roles
 
 * **Base builder.** Anyone who manufactures bases from these designs. The
-  $200,000 MSRP target is for a manufactured base, before any body module.
-* **Brand partner.** A company that designs a body module to BMIS, fits it to
-  bases, and sells the finished vehicles under its own brand. In the US it is
-  the *final-stage manufacturer* and certifies the completed vehicle
+  $200,000 figure in the platform spec is a target for what it costs to
+  *manufacture* a base (parts, materials, labour, testing) at low volume. It is
+  not a fee to anyone: no part of it goes to BriansElectricCars.
+* **Brand partner.** Anyone who designs a body module to BMIS, fits it to
+  bases, and finishes vehicles under their own brand. In the US they are the
+  *final-stage manufacturer* and certify the completed vehicle
   ([regulatory.md](regulatory.md)).
-* **Customer.** Buys a finished vehicle from a brand partner, or buys a base
-  and has a brand partner of their choice finish it.
+* **Owner.** Whoever ends up with the car. Base builders and brand partners
+  set their own prices for their own work, or none at all.
 
-## What is free
+## What anyone may do, free and without asking
 
-Everything under the open licenses, for anyone, with no permission and no fee:
+* Build, modify, sell, give away and service bases built from these designs.
+* Design, build and fit body modules to BMIS, under any brand.
+* Use every tool in this repository.
 
-* the base designs and software, to build, modify and sell bases;
-* BMIS, to design, build and sell body modules under your own brand;
-* the checker and every other tool in this repository.
+The open licenses ask one thing in return: anyone who ships products from
+modified designs or software publishes those modifications under the same
+licenses, so the improvements stay free for everyone after them.
 
-The open licenses require that anyone who ships products from modified
-designs or software also publishes those modifications under the same
-licenses. Brand partners keep their own body-module designs private unless
-they are modifications of designs in this repository.
+## The name and the marks: free, with conditions
 
-## What is paid: the name and the marks
+The BriansElectricCars name and logo, and the "BMIS Certified" mark, are
+licensed **free of charge** to anyone whose product meets the conditions in
+[TRADEMARKS.md](../TRADEMARKS.md). The conditions exist only to protect
+people: the name has to keep meaning "built to the open design and checked",
+so that nobody can put it on an unsafe car.
 
-Copyleft licenses cannot charge for use of the designs. The brand program is
-built on trademarks instead ([TRADEMARKS.md](../TRADEMARKS.md)):
-
-1. **"BMIS Certified."** A body module that passes the conformance process
-   (section 4) may carry the BMIS Certified mark, which tells buyers and
-   insurers that it was checked against the interface. Fee per certified
-   module design.
-2. **"Built on BriansElectricCars."** A brand partner may use the
-   BriansElectricCars name and logo in its marketing and on a badge, under a
-   trademark license. Fee per vehicle, or per year.
-3. **BriansElectricCars-branded vehicles.** Vehicles sold under the
-   BriansElectricCars name itself, built by licensed partners.
-
-Licenses are offered to anyone on the same published terms, so partners
-compete on design, quality and price: an open market for body exteriors on a
-common base.
+1. **"BMIS Certified"**: for body modules that pass the conformance process
+   below.
+2. **"Built on BriansElectricCars"** and the logo: for vehicles whose base is
+   built to the published design and whose body module is BMIS Certified.
 
 ## Conformance process (draft)
 
+All steps are open; their results are published.
+
 1. Run [`bmis_check`](../software/bmis_check/) on the module description:
    must conform.
-2. Submit the module's CAD, mass and center-of-gravity measurements from a
-   built module, mount-load analysis, and lamp test reports.
+2. Publish the module's measured mass and center of gravity, mount-load
+   analysis and lamp test reports.
 3. Fit test on a reference base: every hardpoint, clearance at full steering
    lock and suspension travel, closures, identity record read and accepted.
 4. Retention test: the BMIS crash load cases on a sled for the heaviest
    groups (fascia carriers, hood, doors).
-5. Certification is listed publicly with the module's BMIS version.
+5. The certified module is listed publicly with its BMIS version.
+
+Who runs fit and retention tests, and on whose reference base, is open: any
+group with the equipment can volunteer, and anyone can repeat a test.
 
 ## What each party certifies
 
@@ -68,9 +69,8 @@ common base.
 | finished-vehicle label and certification | | yes, as final-stage manufacturer |
 | body module mounts and retention | the base-side inserts | the body-side brackets and panels |
 
-## Open questions for the owner
+## Open questions
 
-* Fee levels and structure for each license.
-* Whether BriansElectricCars itself builds bases, licenses base builders, or
-  both.
-* Warranty: who warrants the base when a third party has fitted the body.
+* Who keeps the list of certified body modules and reference test results.
+* Warranty and recall: who stands behind a base when someone else has fitted
+  the body ([regulatory.md](regulatory.md)).

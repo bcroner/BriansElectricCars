@@ -7,9 +7,12 @@ made to be finished by **brand partners**, who design and fit their own body
 exterior (skins, fascias, lamps styling, wheels, emblems, trim) to it through
 one published interface: the **Body Mount Interface Standard (BMIS)**.
 
-* **Base price target:** $200,000 MSRP for a manufactured base, before a brand
-  partner's body exterior and badging, which partners price themselves on an
-  open market.
+* **Free, entirely.** BriansElectricCars charges nothing for anything: the
+  designs, the software, the standard, and the use of its name and logo cost
+  nothing, for anyone. This project is a service to others.
+* **Manufacturing cost target:** $200,000 to build a base at low volume
+  (parts, materials, labour, testing), before a brand partner's body exterior.
+  None of it goes to BriansElectricCars.
 * **One base, many brands.** Any upstart can become a car brand without
   designing a car: it designs a body module to BMIS, fits it, and sells the
   finished vehicle under its own name.
@@ -24,7 +27,7 @@ one published interface: the **Body Mount Interface Standard (BMIS)**.
 | [`docs/body-mount-interface.md`](docs/body-mount-interface.md) | BMIS v0.1: what the base fixes, what a body module may change, hardpoints, loads, lamps, electrical, identity |
 | [`hardware/bmis/hardpoints.toml`](hardware/bmis/hardpoints.toml) | the BMIS mount points, envelopes and limits, machine-readable |
 | [`software/bmis_check/`](software/bmis_check/) | checks a body module description against BMIS (mass, center of gravity, mount loads in every load case, lamp zones, envelope) and estimates range |
-| [`docs/brand-program.md`](docs/brand-program.md) | how brand partners work: what is free, what the BriansElectricCars name and marks cost, who certifies what |
+| [`docs/brand-program.md`](docs/brand-program.md) | how brand partners work: everything free, the conditions on the name and marks, who certifies what |
 | [`docs/regulatory.md`](docs/regulatory.md) | the US path: base as an *incomplete vehicle*, brand partner as *final-stage manufacturer* (49 CFR 567 and 568) |
 | [`TRADEMARKS.md`](TRADEMARKS.md) | the BriansElectricCars name and logo are not covered by the open licenses |
 
@@ -40,10 +43,9 @@ one published interface: the **Body Mount Interface Standard (BMIS)**.
   ("source code", "object code", "conveying"); CERN-OHL-S is written for
   designs that become physical products and requires anyone who ships products
   from modified designs to publish those modifications.
-* **The name and logo** are trademarks, not part of either license
-  ([`TRADEMARKS.md`](TRADEMARKS.md)). This is what makes the brand program work:
-  copyleft licenses cannot charge for use of the designs, but a trademark can be
-  licensed for a fee.
+* **The name and logo** are trademarks, licensed free to anyone whose product
+  meets the conditions in [`TRADEMARKS.md`](TRADEMARKS.md). The conditions are
+  there so the name can't be put on an unsafe car; there is no fee.
 
 ## The vehicle in one paragraph
 

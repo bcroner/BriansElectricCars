@@ -111,8 +111,9 @@ control, the body-module identity reader, the HMI and the companion app.
 Safety-relevant functions are developed to ISO 26262 processes; the source
 being open does not change that obligation.
 
-## 10. Cost target
+## 10. Manufacturing cost target
 
-A $200,000 MSRP for the manufactured base leaves room for a low-volume,
-premium build (hand-assembled safety cell, bought-in drive units and cells).
+$200,000 to manufacture a base at low volume. BriansElectricCars takes
+nothing: this is the builder's cost of parts, materials, labour and testing,
+and leaves room for a premium build (hand-assembled safety cell, bought-in drive units and cells).
 The cost breakdown and volume assumptions are still to be written.

@@ -19,11 +19,20 @@ way that implies endorsement.
   design" or "designed to BMIS v0.1", in plain text, without the logo, as long
   as it is clear that BriansElectricCars did not make or certify your product.
 
-## What needs a trademark license
+## Free trademark license, on conditions
 
-* Selling a vehicle, base or body module **named** BriansElectricCars, or
-  using the logo or emblem on a product or in its marketing.
-* Calling a body module or vehicle "BMIS Certified".
+There is no fee for any use of the marks, ever. Anyone may use them, with no
+application and no payment, as long as the product they are used on meets
+these conditions:
 
-Trademark licenses are available to anyone on published terms
-([`docs/brand-program.md`](docs/brand-program.md)).
+* **"BMIS Certified"**: the body module has passed the published conformance
+  process ([`docs/brand-program.md`](docs/brand-program.md)) for the BMIS
+  version it names, and is listed as certified.
+* **"BriansElectricCars" name and logo on a vehicle or base**: the base is
+  built to the published design (with any modifications published, as the
+  licenses require), and its body module is BMIS Certified.
+
+Use that doesn't meet the conditions, or that is misleading about who made or
+checked a product, is not licensed. The conditions exist only so the name
+keeps telling people something true about safety; keeping that control is
+also what keeps a trademark valid.
