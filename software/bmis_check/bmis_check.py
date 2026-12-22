@@ -13,7 +13,8 @@ power. The checker reports every violation of the BMIS limits:
     center of gravity of the finished vehicle
   * per-mount loads in every BMIS load case against the fastener allowables
   * lamp functions present, inside their height zones, at the right end of
-    the car, paired lamps symmetric and outboard enough
+    the car, paired lamps symmetric and outboard enough, and each lamp's
+    rated power within its lamp-connector budget
   * wheels and tires inside the wheel envelope
   * overhangs, width and height
   * active-aero power
@@ -76,8 +77,9 @@ def check(body: dict, bmis: dict) -> Report:
     wb = bmis["base"]["wheelbase"]
 
     # version
-    r.check(str(body.get("bmis_version")) == bmis["bmis_version"],
-            f"designed for BMIS {body.get('bmis_version')!r}, this standard is {bmis['bmis_version']}")
+    accepts = bmis.get("accepts", [bmis["bmis_version"]])
+    r.check(str(body.get("bmis_version")) in accepts,
+            f"designed for BMIS {body.get('bmis_version')!r}; a BMIS {bmis['bmis_version']} base accepts {accepts}")
 
     # groups, mass and center of gravity
     groups = {g["name"]: g for g in bmis["group"]}
@@ -150,8 +152,15 @@ def check(body: dict, bmis: dict) -> Report:
         need = 2 if z["paired"] else 1
         if z.get("required", True) or found:
             r.check(len(found) >= need, f"lamp {fn}: {len(found)} found, {need} required")
+        budget = bmis.get("lamp_connector", {}).get("power_max_w", {}).get(fn)
         for l in found:
             x, y, h = l["center"]
+            if budget is not None:
+                pw = l.get("rated_power_w")
+                if pw is None:
+                    r.errors.append(f"lamp {fn} at {l['center']}: no rated_power_w declared")
+                else:
+                    r.check(pw <= budget, f"lamp {fn}: rated power {pw} W exceeds the {budget:.0f} W connector budget")
             r.check(_in(h, z["height"]), f"lamp {fn} at height {h:.0f} mm outside {z['height']}")
             if z["end"] == "front":
                 r.check(x <= front_x + 600, f"lamp {fn} at x = {x:.0f} mm is not at the front of the car")

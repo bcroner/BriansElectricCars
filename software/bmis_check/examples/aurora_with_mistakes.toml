@@ -1,7 +1,7 @@
-# Example body module: a fastback sedan body for the BMIS v0.1 base.
+# Example body module: a fastback sedan body for the BMIS v0.2 base.
 # Illustrative numbers for testing the checker, not a real design.
 name = "Aurora, with mistakes (example that must fail)"
-bmis_version = "0.1"
+bmis_version = "0.2"
 front_overhang_mm = 980
 rear_overhang_mm = 1250
 width_mm = 1990
@@ -75,62 +75,78 @@ cog = [3950.0, 0.0, 1000.0]
 [[lamp]]
 function = "headlamp"
 center = [-850.0, -720.0, 500.0]
+rated_power_w = 45
 half_width_mm = 180
 [[lamp]]
 function = "headlamp"
 center = [-850.0, 720.0, 720.0]
+rated_power_w = 45
 half_width_mm = 180
 [[lamp]]
 function = "drl"
 center = [-870.0, -700.0, 780.0]
+rated_power_w = 15
 half_width_mm = 200
 [[lamp]]
 function = "drl"
 center = [-870.0, 700.0, 780.0]
+rated_power_w = 15
 half_width_mm = 200
 [[lamp]]
 function = "front_position"
 center = [-860.0, -760.0, 700.0]
+rated_power_w = 5
 half_width_mm = 150
 [[lamp]]
 function = "front_position"
 center = [-860.0, 760.0, 700.0]
+rated_power_w = 5
 half_width_mm = 150
 [[lamp]]
 function = "front_turn"
 center = [-840.0, -800.0, 700.0]
+rated_power_w = 12
 half_width_mm = 120
 [[lamp]]
 function = "front_turn"
 center = [-840.0, 800.0, 700.0]
+rated_power_w = 12
 half_width_mm = 120
 [[lamp]]
 function = "tail"
 center = [4030.0, -760.0, 900.0]
+rated_power_w = 6
 half_width_mm = 200
 [[lamp]]
 function = "tail"
 center = [4030.0, 760.0, 900.0]
+rated_power_w = 6
 half_width_mm = 200
 [[lamp]]
 function = "stop"
 center = [4030.0, -760.0, 880.0]
+rated_power_w = 18
 half_width_mm = 200
 [[lamp]]
 function = "stop"
 center = [4030.0, 760.0, 880.0]
+rated_power_w = 18
 half_width_mm = 200
 [[lamp]]
 function = "rear_turn"
 center = [4020.0, -800.0, 860.0]
+rated_power_w = 12
 half_width_mm = 120
 [[lamp]]
 function = "rear_turn"
 center = [4020.0, 800.0, 860.0]
+rated_power_w = 12
 half_width_mm = 120
 [[lamp]]
 function = "reverse"
 center = [4040.0, 0.0, 560.0]
+rated_power_w = 15
 [[lamp]]
 function = "license_plate"
 center = [4050.0, 0.0, 620.0]
+rated_power_w = 3

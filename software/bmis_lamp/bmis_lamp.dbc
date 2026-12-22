@@ -1,0 +1,59 @@
+VERSION "BMIS 0.2 lamp bus"
+
+NS_ :
+
+BS_:
+
+BU_: BASE LAMP
+
+BO_ 784 BMIS_LAMP_CMD_FRONT: 8 BASE
+ SG_ Counter : 0|4@1+ (1,0) [0|15] "" LAMP
+ SG_ Crc8 : 8|8@1+ (1,0) [0|255] "" LAMP
+ SG_ LowBeam : 16|1@1+ (1,0) [0|1] "" LAMP
+ SG_ HighBeam : 17|1@1+ (1,0) [0|1] "" LAMP
+ SG_ Drl : 18|1@1+ (1,0) [0|1] "" LAMP
+ SG_ Position : 19|1@1+ (1,0) [0|1] "" LAMP
+ SG_ TurnLeft : 20|1@1+ (1,0) [0|1] "" LAMP
+ SG_ TurnRight : 21|1@1+ (1,0) [0|1] "" LAMP
+ SG_ DrlDim : 32|7@1+ (1,0) [0|100] "%" LAMP
+ SG_ BeamLevel : 40|8@1+ (0.1,-12.8) [-12.8|12.7] "deg" LAMP
+
+BO_ 800 BMIS_LAMP_CMD_REAR: 8 BASE
+ SG_ Counter : 0|4@1+ (1,0) [0|15] "" LAMP
+ SG_ Crc8 : 8|8@1+ (1,0) [0|255] "" LAMP
+ SG_ TurnLeft : 20|1@1+ (1,0) [0|1] "" LAMP
+ SG_ TurnRight : 21|1@1+ (1,0) [0|1] "" LAMP
+ SG_ Tail : 22|1@1+ (1,0) [0|1] "" LAMP
+ SG_ Stop : 23|1@1+ (1,0) [0|1] "" LAMP
+ SG_ Reverse : 24|1@1+ (1,0) [0|1] "" LAMP
+ SG_ Chmsl : 25|1@1+ (1,0) [0|1] "" LAMP
+ SG_ LicensePlate : 26|1@1+ (1,0) [0|1] "" LAMP
+ SG_ RearFog : 27|1@1+ (1,0) [0|1] "" LAMP
+
+BO_ 896 BMIS_LAMP_STATUS_0: 8 LAMP
+ SG_ Counter : 0|4@1+ (1,0) [0|15] "" BASE
+ SG_ Crc8 : 8|8@1+ (1,0) [0|255] "" BASE
+ SG_ FunctionsOn : 16|16@1+ (1,0) [0|65535] "" BASE
+ SG_ Current : 32|12@1+ (2,0) [0|8190] "mA" BASE
+ SG_ Temperature : 44|8@1+ (1,-40) [-40|215] "degC" BASE
+ SG_ FaultOpen : 52|1@1+ (1,0) [0|1] "" BASE
+ SG_ FaultShort : 53|1@1+ (1,0) [0|1] "" BASE
+ SG_ FaultThermal : 54|1@1+ (1,0) [0|1] "" BASE
+ SG_ FailSafeActive : 55|1@1+ (1,0) [0|1] "" BASE
+
+BO_ 960 BMIS_LAMP_IDENT_0: 8 LAMP
+ SG_ BmisMajor : 0|4@1+ (1,0) [0|15] "" BASE
+ SG_ BmisMinor : 4|4@1+ (1,0) [0|15] "" BASE
+ SG_ FunctionMask : 8|16@1+ (1,0) [0|65535] "" BASE
+ SG_ RatedPower : 24|8@1+ (1,0) [0|255] "W" BASE
+ SG_ PosX : 32|10@1- (10,0) [-5120|5110] "mm" BASE
+ SG_ PosY : 42|9@1- (10,0) [-2560|2550] "mm" BASE
+ SG_ PosZ : 51|8@1+ (10,0) [0|2550] "mm" BASE
+
+CM_ BO_ 784 "Base to front lamp modules, every 20 ms. Turn signals are switched by the base at the flash rate; lamps never flash on their own.";
+CM_ BO_ 896 "Lamp module 0 to base, every 20 ms. Module n uses ID 896 + n (n = 0..15).";
+CM_ BO_ 960 "Lamp module 0 identity, sent at power-up and on request. Module n uses ID 960 + n.";
+CM_ SG_ 896 FunctionsOn "Bit k set: function k is lit (bit order as FunctionMask).";
+CM_ SG_ 960 FunctionMask "Functions this module carries. Bits (the same in the command frames, bytes 2-3, and in FunctionsOn): 0 low beam, 1 high beam, 2 DRL, 3 position, 4 turn left, 5 turn right, 6 tail, 7 stop, 8 reverse, 9 CHMSL, 10 license plate, 11 rear fog.";
+CM_ BO_ 800 "Base to rear lamp modules, every 20 ms. In both command frames, bytes 2-3 hold the requested functions as one 16-bit field in FunctionMask bit order; signals not listed are reserved, 0.";
+CM_ SG_ 896 FailSafeActive "Set while the module runs on the hard-wired SAFE line after losing commands.";

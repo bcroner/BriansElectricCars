@@ -20,3 +20,17 @@ jobs:
         run: cd software/bmis_check && python3 -m unittest -v
       - name: Example body module conforms
         run: python3 software/bmis_check/bmis_check.py software/bmis_check/examples/aurora_sedan.toml
+      - name: Lamp bus reference model and message database
+        run: pip install cantools && cd software/bmis_lamp && python3 -m unittest -v
+
+  cad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CadQuery
+        run: pip install cadquery
+      - name: Build the reference CAD; every hardpoint on the structure and clear of the keep-outs
+        run: python3 hardware/base_cad/base_reference.py --out /tmp/cad --no-svg

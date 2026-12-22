@@ -5,7 +5,7 @@ cell, battery, drive units, suspension, brakes, glazing, interior structure and
 software. Its designs are free for anyone to use, build and improve. The base is
 made to be finished by **brand partners**, who design and fit their own body
 exterior (skins, fascias, lamps styling, wheels, emblems, trim) to it through
-one published interface: the **Body Mount Interface Standard (BMIS)**.
+one published interface: the **Body Mount Interface Standard (BMIS)**, now at v0.2.
 
 * **Free, entirely.** BriansElectricCars charges nothing for anything: the
   designs, the software, the standard, and the use of its name and logo cost
@@ -16,7 +16,7 @@ one published interface: the **Body Mount Interface Standard (BMIS)**.
 * **One base, many brands.** Any upstart can become a car brand without
   designing a car: it designs a body module to BMIS, fits it, and sells the
   finished vehicle under its own name.
-* **Status:** specification draft, v0.1. Nothing here has been built,
+* **Status:** specification draft, BMIS v0.2. Nothing here has been built,
   prototyped, crash-tested or certified. Every number is a design target.
 
 ## What's here
@@ -24,8 +24,10 @@ one published interface: the **Body Mount Interface Standard (BMIS)**.
 | path | what |
 |---|---|
 | [`docs/platform-spec.md`](docs/platform-spec.md) | the base: architecture, dimensions, battery, drive, chassis, safety cell, electrical, software |
-| [`docs/body-mount-interface.md`](docs/body-mount-interface.md) | BMIS v0.1: what the base fixes, what a body module may change, hardpoints, loads, lamps, electrical, identity |
+| [`docs/body-mount-interface.md`](docs/body-mount-interface.md) | BMIS v0.2: what the base fixes, what a body module may change, hardpoints, loads, lamps, electrical, identity |
 | [`hardware/bmis/hardpoints.toml`](hardware/bmis/hardpoints.toml) | the BMIS mount points, envelopes and limits, machine-readable |
+| [`hardware/base_cad/`](hardware/base_cad/) | reference CAD of the base for body designers: structure volume, the 66 hardpoint inserts, wheel envelopes over full steering and travel, keep-outs, and the largest body envelope, as STEP, STL and drawings; built from the hardpoint table and checked against it |
+| [`software/bmis_lamp/`](software/bmis_lamp/) | the lamp bus: CAN message database (DBC) and the reference lamp-module behaviour, with tests |
 | [`software/bmis_check/`](software/bmis_check/) | checks a body module description against BMIS (mass, center of gravity, mount loads in every load case, lamp zones, envelope) and estimates range |
 | [`docs/brand-program.md`](docs/brand-program.md) | how brand partners work: everything free, the conditions on the name and marks, who certifies what |
 | [`docs/regulatory.md`](docs/regulatory.md) | the US path: base as an *incomplete vehicle*, brand partner as *final-stage manufacturer* (49 CFR 567 and 568) |
