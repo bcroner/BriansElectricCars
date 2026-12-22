@@ -1,0 +1,22 @@
+name: BMIS checks
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  bmis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Hardpoint table is up to date with its generator
+        run: python3 hardware/bmis/mk_hardpoints.py && git diff --exit-code hardware/bmis/hardpoints.toml
+      - name: Checker tests
+        run: cd software/bmis_check && python3 -m unittest -v
+      - name: Example body module conforms
+        run: python3 software/bmis_check/bmis_check.py software/bmis_check/examples/aurora_sedan.toml
