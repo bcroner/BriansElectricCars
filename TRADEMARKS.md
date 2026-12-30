@@ -4,12 +4,10 @@
 mark are trademarks of Brian Croner (the "marks"). Registration status: not yet
 registered.
 
-The open licenses in this repository (AGPL-3.0 for software, CERN-OHL-S-2.0
-for hardware designs and documents) cover the designs and code. **They do not
-grant any right to the marks.** For the software this is an additional term
-under AGPL section 7(e), which allows a licensor to decline trademark rights;
-CERN-OHL-S section 8.2 already forbids using the licensor's name or logo in a
-way that implies endorsement.
+The open license of this repository (AGPL-3.0-or-later) covers the designs,
+documents and code. **It does not grant any right to the marks.** This is an
+additional term under AGPL section 7(e), which allows a licensor to decline
+trademark rights.
 
 ## What you may do without asking
 

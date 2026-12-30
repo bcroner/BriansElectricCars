@@ -10,8 +10,8 @@ free, to everyone. This project is offered as a service to others.
 ## Roles
 
 * **Base builder.** Anyone who manufactures bases from these designs. The
-  $200,000 figure in the platform spec is a target for what it costs to
-  *manufacture* a base (parts, materials, labour, testing) at low volume. It is
+  $270,000 figure in the platform spec is a target for what it costs to
+  *manufacture* a base (parts, materials, labour, testing) at 500 a year. It is
   not a fee to anyone: no part of it goes to BriansElectricCars.
 * **Brand partner.** Anyone who designs a body module to BMIS, fits it to
   bases, and finishes vehicles under their own brand. In the US they are the
@@ -26,9 +26,10 @@ free, to everyone. This project is offered as a service to others.
 * Design, build and fit body modules to BMIS, under any brand.
 * Use every tool in this repository.
 
-The open licenses ask one thing in return: anyone who ships products from
-modified designs or software publishes those modifications under the same
-licenses, so the improvements stay free for everyone after them.
+The license ([AGPL-3.0-or-later](../LICENSE)) asks one thing in return: anyone
+who passes on changed designs or software does so under the same license, with
+the source. It may not reach someone who only sells finished cars, so this
+project asks builders to publish their improvements as well.
 
 ## The name and the marks: free, with conditions
 

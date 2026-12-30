@@ -1,12 +1,12 @@
-# BMIS v0.1 hardpoints and limits (machine-readable part of docs/body-mount-interface.md).
-# Licensed CERN-OHL-S-2.0. Design targets, not validated.
+# BMIS v0.4 hardpoints and limits (machine-readable part of docs/body-mount-interface.md).
+# Licensed AGPL-3.0-or-later. Design targets, not validated.
 #
 # Coordinates (mm): origin on the ground plane at normal ride height, on the
 # vehicle centre plane, at the front axle centreline. x rearward, y to the
 # right, z up.
 
-bmis_version = "0.3"
-accepts = ["0.3"]       # body-module BMIS versions a base built to this file accepts
+bmis_version = "0.4"
+accepts = ["0.4"]       # body-module BMIS versions a base built to this file accepts
 
 [base]
 wheelbase = 3000.0
@@ -31,7 +31,7 @@ rear_overhang = [1000.0, 1150.0]   # rear axle to the rear-most point
 width_max = 2050.0                # without mirrors
 height_max = 1660.0               # at normal ride height
 cda_max_m2 = 1.05                 # drag area: keeps every body inside the base's certified road-load range
-cooling_inlet_open_area_min_m2 = 0.26   # open area the front fascia must give the radiators (BMIS 7.2)
+cooling_inlet_open_area_min_m2 = 0.34   # open area the front fascia must give the radiators (BMIS 7.2)
 hood_material_temp_min_c = 130.0        # hood outer and its brackets
 exhaust_finisher_temp_min_c = 400.0     # anything within the exhaust zone's 60 mm border
 active_aero_power_max_w = 1500.0  # from the BMIS 48 V supply
@@ -97,9 +97,10 @@ pair_symmetry_mm = 25.0
 # hardware/base_cad/base_reference.py; published as STEP with the base CAD.
 [clearance.wheel]
 tire_od_mm = 800.0
-tire_width_mm = 335.0
+tire_width_front_mm = 295.0
+tire_width_rear_mm = 335.0
 margin_mm = 25.0                  # around the swept tire
-steer_max_deg = 35.0              # front wheels, each way
+steer_max_deg = 35.0              # inside front wheel; the outside wheel turns less
 bump_mm = 90.0                    # jounce above normal ride height
 rebound_mm = 110.0
 rear_steer_max_deg = 4.0
@@ -234,7 +235,7 @@ required = true
 normal = [0.0, -1.0, 0.0]
 mass_max_kg = 8.0
 description = "front fender, left: hood ledge (3), bumper corner (1), hinge pillar behind the wheel arch (1)"
-points = [[-650.0, -880.0, 850.0], [-300.0, -895.0, 903.0], [150.0, -905.0, 970.0], [-560.0, -850.0, 450.0], [500.0, -905.0, 520.0]]
+points = [[-650.0, -880.0, 850.0], [-365.0, -893.0, 893.0], [150.0, -905.0, 970.0], [-560.0, -850.0, 450.0], [540.0, -905.0, 520.0]]
 
 [[group]]
 name = "fender_right"
@@ -243,7 +244,7 @@ required = true
 normal = [0.0, 1.0, 0.0]
 mass_max_kg = 8.0
 description = "front fender, right: hood ledge (3), bumper corner (1), hinge pillar behind the wheel arch (1)"
-points = [[-650.0, 880.0, 850.0], [-300.0, 895.0, 903.0], [150.0, 905.0, 970.0], [-560.0, 850.0, 450.0], [500.0, 905.0, 520.0]]
+points = [[-650.0, 880.0, 850.0], [-365.0, 893.0, 893.0], [150.0, 905.0, 970.0], [-560.0, 850.0, 450.0], [540.0, 905.0, 520.0]]
 
 [[group]]
 name = "door_outer_front_left"

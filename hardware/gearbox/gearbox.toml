@@ -1,0 +1,107 @@
+# Open 8-speed hybrid gearbox, concept v0.1. Licensed AGPL-3.0-or-later. Not validated.
+# The layout came from this project's own computer search (docs/gearbox.md).
+# No patent search has been done on it.
+
+# Shafts: "in" and "out" are the input and output, "case" is fixed.
+# Each set: [sun shaft, carrier shaft, ring shaft], teeth [sun, planet, ring], planets
+[[set]]
+name = "1"
+shafts = ["S", "C1", "R"]
+teeth = [32, 38, 108]
+planets = 5
+[[set]]
+name = "2"
+shafts = ["in", "C2", "R"]
+teeth = [54, 27, 108]
+planets = 6
+[[set]]
+name = "3"
+shafts = ["S", "C3", "case"]
+teeth = [56, 24, 104]
+planets = 5
+[[set]]
+name = "4"
+shafts = ["S", "out", "R4"]
+teeth = [39, 33, 105]
+planets = 6
+
+# Shift elements. Three are closed in every gear.
+[[element]]
+name = "B1"
+joins = ["R", "case"]
+[[element]]
+name = "K1"
+joins = ["C1", "C2"]
+[[element]]
+name = "K2"
+joins = ["R", "C3"]
+[[element]]
+name = "K3"
+joins = ["S", "R4"]
+[[element]]
+name = "K4"
+joins = ["C2", "R4"]
+
+[design]
+input_torque_nm = 1050.0
+input_speed_max_rpm = 7000.0
+module_mm = 2.0
+face_width_mm = 34.0
+mesh_loss = 0.012              # share of each set's rolling power
+planet_load_share = 1.2        # the most-loaded planet over the average
+dynamic_factor = 1.5
+planet_speed_max_rpm = 20000.0  # needle bearings
+contact_limit_mpa = 1500.0     # case-carburised steel, long life
+bending_limit_mpa = 400.0      # planets see load both ways
+set_gap_mm = 12.0
+
+[clutch]                       # wet multi-plate, one size for all five
+outer_radius_mm = 150.0
+inner_radius_mm = 122.0
+friction = 0.11
+pressure_mpa = 2.5
+torque_margin = 1.25
+length_per_face_mm = 1.95
+piston_and_gaps_mm = 24.0
+case_wall_mm = 14.0
+
+[motor]                        # P2, in the bell-housing
+torque_nm = 450.0
+power_kw = 160.0
+rotor_diameter_mm = 270.0
+active_length_mm = 110.0
+stator_od_mm = 390.0
+end_windings_mm = 50.0
+damper_and_clutch_mm = 62.0
+shear_limit_kpa = 45.0
+
+[vehicle]
+final_drive = 3.08
+tire_radius_mm = 395.0
+combined_power_kw = 634.0
+driveline_efficiency = 0.93    # differentials and shafts
+mass_kg = 2730.0               # base, 250 kg body, driver and 75 kg of fuel and gear
+gross_kg = 3150.0
+grip = 1.10
+cda_m2 = 0.95
+torque_build_s = 0.25          # from launch to full force
+top_speed_mph = 196.0
+
+[package]                      # from PTIS
+gearbox_length_mm = 680.0
+center_coupling_mm = 165.0
+half_width_mm = 190.0
+bell_length_mm = 240.0
+bell_radius_mm = 230.0
+mass_max_kg = 195.0
+[mass_kg]
+motor = 48.0
+separating_clutch_and_damper = 14.0
+planetary_sets = 27.0
+clutches = 26.0
+shafts_and_drums = 14.0
+case = 21.0
+hydraulics = 9.0
+center_coupling = 26.0
+oil = 7.0
+inverter = 0.0                 # mounted on the body side, counted in the base

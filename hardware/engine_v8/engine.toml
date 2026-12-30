@@ -1,0 +1,90 @@
+# Open V8, concept v0.1. Licensed AGPL-3.0-or-later. Not validated.
+name = "Open V8 concept"
+
+[geometry]                 # mm
+bore = 86.0
+stroke = 86.0
+rod = 148.0
+compression_height = 30.0  # piston pin to crown
+bore_spacing = 96.0
+bank_angle_deg = 90.0
+bank_offset = 21.0         # one bank ahead of the other: one big-end width
+compression_ratio = 8.6
+main_diameter = 65.0
+main_width = 19.0          # bearing shell
+pin_diameter = 56.0
+pin_bearing_width = 19.0   # per rod
+web_thickness = 16.0
+web_width = 96.0
+rear_main_x = 190.0        # vehicle x of the rear main bearing
+head_height = 80.0
+head_half_width = 85.0
+cover_height = 45.0
+cover_half_width = 75.0
+
+[valves]                   # per cylinder: 2 intake, 2 exhaust
+intake_diameter = 34.0
+exhaust_diameter = 28.5
+
+[combustion]
+fuel_lhv_mj_kg = 42.5
+stoich = 14.6
+octane = 96.0              # research octane of 91 AKI fuel, roughly
+intake_temp_k = 318.0      # after the charge-air cooler
+injection_cooling_k = 22.0 # direct injection cools the trapped charge
+burn_deg_at_2000 = 42.0    # total burn duration; grows slowly with speed
+wiebe_a = 5.0
+wiebe_m = 2.0
+combustion_efficiency = 0.97
+wall_temp_k = 460.0
+wall_heat_factor = 1.6     # on Woschni: set so fuel use matches typical engines of this kind
+port_heat_loss_k = 90.0    # exhaust gas cooling in the water-cooled ports and manifold
+peak_pressure_max_bar = 130.0  # the controller holds this; 820 Nm needs about 116
+
+[turbo]                    # two, in the V
+compressor_efficiency = 0.74
+turbine_efficiency = 0.68  # with mechanical losses
+turbine_inlet_max_c = 1030.0  # needs a high-nickel cast-steel housing
+backpressure_kpa = 35.0    # PTIS: base's filter and mufflers
+pressure_ratio_max = 3.0
+
+[target]
+power_kw = 485.0
+power_rpm = 6500.0
+torque_nm = 820.0          # held back by knock on a hot steel piston (cylinder.py, fea.py)
+torque_at_3000_nm = 775.0
+torque_from_rpm = 3500.0
+torque_to_rpm = 5000.0
+speed_max_rpm = 7000.0
+
+[structure]
+piston_assembly_kg = 0.73  # steel piston 0.58 (fea.py), pin 0.12, rings 0.03
+rod_kg = 0.60
+rod_small_end_share = 0.30
+rod_section_mm2 = 235.0
+rod_yield_mpa = 750.0      # forged micro-alloyed steel
+crank_fillet_fatigue_mpa = 620.0   # nitrided forged steel
+fillet_factor = 4.3        # stress concentration on nominal web bending
+bearing_limit_mpa = 100.0
+head_bolts_per_cylinder = 4
+head_bolt_clamp_kn = 60.0  # M11 12.9
+clamp_ratio_min = 2.7
+
+[masses_kg]                # estimates; the crank is weighed from the CAD
+block = 50.0
+heads = 38.0
+covers = 6.0
+valvetrain = 14.0
+pistons_and_rods = 9.3
+front_drive_and_oil_pump = 12.0
+turbochargers = 19.0
+exhaust_manifolds = 9.0
+catalysts_and_downpipes = 17.0
+sump = 7.0
+intake_and_charge_pipes = 12.0
+injection = 8.0
+coolant_pump_and_pipes = 6.0
+controller_and_wiring = 7.0
+fasteners_and_brackets = 9.0
+flexplate = 4.0
+oil_and_coolant = 14.0

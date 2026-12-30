@@ -1,4 +1,4 @@
-# Body Mount Interface Standard (BMIS) v0.3
+# Body Mount Interface Standard (BMIS) v0.4
 
 For the high-performance plug-in hybrid SUV base ([platform-spec.md](platform-spec.md)).
 
@@ -96,7 +96,7 @@ as STEP files with the reference CAD
 
 | keep-out | what |
 |---|---|
-| wheel envelopes | every tire position over full steering (±35° front, ±4° rear) and suspension travel (+90 / −110 mm), with 25 mm margin |
+| wheel envelopes | every tire position over full steering (35° on the inside front wheel, ±4° rear) and suspension travel (+90 / −110 mm), with 25 mm margin. The front one is computed from the [open suspension](suspension.md)'s real motion |
 | charge port | the SAE J3400 inlet door on the left rear quarter, 130 x 110 mm, and 160 mm of outward swing |
 | fuel filler | the capless filler door on the right rear quarter, 110 x 110 mm, and 140 mm of outward swing |
 | exhaust | the two pairs of tailpipes and their plume: open through the rear fascia, with a heat-rated border (section 7.2) |
@@ -112,7 +112,7 @@ closure swing surfaces come with the detailed base CAD.
 The V8 and its turbochargers make heat and need air, so the body module
 must:
 
-* give the radiators and charge-air coolers at least **0.26 m² of open
+* give the radiators and charge-air coolers at least **0.34 m² of open
   area** through the front fascia, inside the cooling-inlet zone (x −1,100
   to −850 mm, within 700 mm of the centre plane, 300 to 760 mm high; shown as
   `cooling_inlet_zone.step` in the reference CAD). The base's active shutters
@@ -223,6 +223,13 @@ match its body.
   fused body-supply connectors (front and rear).
 
 ## 11. Versions
+
+* v0.4: the front wheel envelope now follows the open suspension's real
+  motion. The old one turned the tire a full circle about its own center,
+  which left no room for the front crash rails and also missed places the
+  real tire reaches. Two fender mounts moved to clear it: the lower rear one
+  from x 500 to 540 mm, and the middle hood-ledge one from x −300 to −365 mm.
+  v0.3 fenders don't fit a v0.4 base.
 
 * v0.3: the base becomes a high-performance plug-in hybrid SUV (twin-turbo
   V8, P2 motor, 30 kWh). SUV greenhouse (roof 1,640 mm) and stance; a

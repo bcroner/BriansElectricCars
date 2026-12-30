@@ -1,0 +1,77 @@
+# Open suspension, concept v0.1. Licensed AGPL-3.0-or-later. Not validated.
+# Right side, vehicle coordinates as in BMIS (mm); the left side is mirrored.
+# Each link: [inboard point, outboard point (on the wheel carrier)].
+
+[front]                       # double wishbone: two wishbone legs each, and the tie rod
+wheel_center = [0.0, 850.0, 400.0]
+[front.link]
+upper_front = [[-110.0, 480.0, 590.8], [22.0, 738.0, 602.0]]
+upper_rear = [[180.0, 480.0, 574.8], [22.0, 738.0, 602.0]]
+lower_front = [[-190.0, 392.0, 243.0], [-14.0, 785.0, 226.0]]
+lower_rear = [[230.0, 392.0, 235.0], [-14.0, 785.0, 226.0]]
+tie_rod = [[-190.0, 412.0, 268.0], [-196.0, 830.0, 257.5]]
+[front.steer]                 # the kingpin runs through these two outboard points
+upper = "upper_front"
+lower = "lower_front"
+rod = "tie_rod"
+
+[rear]                        # five links
+wheel_center = [3000.0, 850.0, 400.0]
+[rear.link]
+upper_front = [[2830.0, 480.0, 615.1], [2965.0, 735.0, 632.0]]
+upper_rear = [[3130.0, 480.0, 610.1], [3045.0, 735.0, 628.0]]
+lower_front = [[2700.0, 440.0, 311.2], [2950.0, 775.0, 262.0]]
+lower_rear = [[3090.0, 360.0, 257.1], [3040.0, 780.0, 240.0]]
+toe_link = [[3180.0, 373.7, 328.7], [3170.0, 770.0, 318.0]]
+[rear.steer]
+upper = "upper_front"
+lower = "lower_rear"
+rod = "toe_link"
+
+[travel]
+bump_mm = 90.0
+rebound_mm = 110.0
+
+[vehicle]
+mass_kg = 2785.0              # base, 250 kg body, two people and fuel
+gross_kg = 3150.0
+front_share = 0.51
+cog_z_mm = 590.0
+wheelbase_mm = 3000.0
+track_mm = 1700.0
+unsprung_front_kg = 62.0      # each corner
+unsprung_rear_kg = 58.0
+tire_radius_mm = 395.0
+
+[ride]
+frequency_front_hz = 1.30     # normal mode; the air springs' third chamber changes these
+frequency_rear_hz = 1.45
+damping_ratio = 0.35
+spring_motion_ratio_front = 0.62   # spring travel over wheel travel
+spring_motion_ratio_rear = 0.70
+air_spring_area_front_mm2 = 14500.0
+air_spring_area_rear_mm2 = 12500.0
+air_pressure_max_bar = 16.0
+roll_target_deg_per_g = 2.0        # with the active bars working
+roll_moment_front_share = 0.55
+bar_actuator_max_nm = 1900.0       # 48 V active bar, each axle
+bar_arm_ratio_mm = 330.0           # bar torque to wheel force, through the drop link
+
+[link_section]                # forged aluminium, tube-equivalent
+material_yield_mpa = 340.0
+elastic_modulus_mpa = 71000.0
+outer_mm = 28.0
+inner_mm = 14.0
+lower_outer_mm = 36.0
+lower_inner_mm = 18.0
+
+[target]
+bump_steer_deg = 0.25         # largest toe change within 50 mm either way
+camber_gain_min = 0.006       # degrees per mm of bump, front and rear
+camber_gain_max = 0.030
+track_change_mm = 16.0        # half-track change within 50 mm
+scrub_radius_mm = 60.0
+caster_deg = [3.0, 9.0]
+steer_inner_deg = 35.0         # what the BMIS wheel envelope allows
+ackermann_share = 0.20         # 1.0 is a perfect low-speed turn
+roll_center_mm = [20.0, 190.0]

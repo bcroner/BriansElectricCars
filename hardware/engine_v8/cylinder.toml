@@ -1,0 +1,83 @@
+# One cylinder of the open V8 in detail, and its test engine. Concept v0.1.
+# Licensed AGPL-3.0-or-later. Not validated.
+# Bore, stroke, rod and compression ratio come from engine.toml.
+
+[chamber]                       # pent roof, four valves, mm
+roof_angle_deg = 15.0           # each side; valves are square to the roof
+gasket = 1.0
+squish = 0.8                    # piston to deck at top dead center
+intake_center = [19.0, 16.0]    # valve position from the bore axis: along, across the crank
+exhaust_center = [16.5, -20.0]
+plug_thread = 12.0
+plug_center = [0.0, -1.0]
+bridge_min = 4.0                # metal between valves
+wall_gap_min = 1.0              # valve head to bore
+valve_relief = 2.0              # pocket depth in the piston
+end_angle_deg = 45.0            # the roof is cut back at the bore so the ends of the chamber stay shallow
+end_height = 1.0                # of the chamber at the bore
+
+[cam]                           # crank degrees after firing top dead center, base timing
+intake_open = 352.0
+intake_close = 592.0
+intake_lift = 10.5              # mm at the valve
+exhaust_open = 128.0
+exhaust_close = 372.0
+exhaust_lift = 10.0
+phaser_range = 50.0             # both cams, hydraulic
+flow_coefficient = 0.68
+port_area_ratio = 0.85          # narrowest port area over valve area
+charge_motion = "tumble ports; flow coefficient to be measured on a flow bench"
+
+[valvetrain]                    # roller finger followers
+intake_mass_g = 78.0            # valve, retainer, a third of the spring, follower at the valve
+exhaust_mass_g = 74.0           # hollow, sodium filled
+spring_seat_n = 270.0
+spring_rate_n_mm = 48.0
+control_speed_rpm = 7400.0      # engine speed the spring must control
+spring_margin_min = 1.2
+piston_clearance_min = 1.5
+
+[gas]
+octane_index_gain = 3.0         # boosted direct-injection engines knock as if the fuel were better: RON - K S, with K = -0.3 and S = 10
+knock_delay_scale = 1.4         # on the Douaud and Eyzat delay; set by the benchmark below
+fuel_evaporation_kj_kg = 350.0
+evaporation_from_air = 0.70     # share of that heat taken from the charge, the rest from walls
+head_temp_k = 500.0
+piston_temp_k = 890.0           # mean over the ceramic on a steel piston; from fea.py
+liner_temp_k = 430.0
+residual_slows_burn = 1.5       # burn duration grows by this times the residual share
+
+[benchmark]                     # a production engine of the same kind, from published data
+name = "Mercedes-AMG M177, GT 63 S"
+bore = 83.0
+stroke = 92.0
+compression_ratio = 8.6
+octane = 96.0
+piston_temp_k = 620.0           # aluminum pistons; estimate
+torque_nm = 900.0
+torque_rpm = [2500, 4500]
+power_kw = 470.0
+power_rpm = [5500, 6500]
+
+[cooling]
+# metal temperatures and stresses: fea.toml and fea.py
+local_heat_factor = 1.6         # exhaust bridge over the average
+liner_wall_mm = 4.5
+[piston]
+material = "forged steel, oil gallery, ceramic on the crown"
+pin_diameter = 23.0
+small_end_width = 25.0
+boss_width = 15.0               # each side
+pin_pressure_max_mpa = 160.0    # coated pin
+
+[test_engine]                   # one full-size cylinder on its own crankcase
+main_diameter = 65.0
+main_width = 30.0
+flywheel_kgm2 = 0.9
+shaft_radius_mm = 34.0          # balance weight's center from its shaft
+air_supply_bar = 3.4            # shop air, dried and heated
+air_supply_g_s = 100.0
+air_temp_c = [30, 70]
+dyno_kw = 90.0
+dyno_nm = 160.0
+residual_force_max_n = 300.0

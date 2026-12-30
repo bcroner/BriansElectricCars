@@ -1,0 +1,272 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The open V8 as a PTIS engine module. Written by hardware/engine_v8/engine.py --cad.
+name = "Open V8 concept"
+ptis_version = "0.1"
+power_kw = 485.0
+torque_nm = 820.0
+speed_max_rpm = 7000.0
+mass_kg = 263.1
+cog_x = -5.0
+coolant_heat_kw = 210
+charge_air_heat_kw = 44
+fuel_flow_l_h = 157
+exhaust_gas_temp_c = 870
+backpressure_allowed_kpa = 35
+supply_48v_a = 45
+supply_12v_a = 35
+accessories = []
+torque_request_control = true
+enable_wire = true
+
+[gearbox_module]
+mass_kg = 192
+cog_x = 600.0
+
+[[part]]
+name = "block 1"
+min = [-225.9, -112.0, 400.3]
+max = [-120.0, 112.0, 455.0]
+[[part]]
+name = "block 2"
+min = [-223.4, -142.0, 455.0]
+max = [-120.0, 142.0, 540.0]
+[[part]]
+name = "block 3"
+min = [-120.0, -112.0, 397.1]
+max = [-60.0, 112.0, 455.0]
+[[part]]
+name = "block 4"
+min = [-120.0, -145.2, 455.0]
+max = [-60.0, -68.0, 540.0]
+[[part]]
+name = "block 5"
+min = [-120.0, 67.2, 455.0]
+max = [-60.0, 145.2, 540.0]
+[[part]]
+name = "block 6"
+min = [-60.0, -112.0, 390.8]
+max = [60.0, 112.0, 455.0]
+[[part]]
+name = "block 7"
+min = [-60.0, -151.5, 455.0]
+max = [60.0, -63.9, 540.0]
+[[part]]
+name = "block 8"
+min = [-60.0, 62.9, 455.0]
+max = [60.0, 151.5, 540.0]
+[[part]]
+name = "block 9"
+min = [60.0, -112.0, 387.7]
+max = [120.0, 112.0, 455.0]
+[[part]]
+name = "block 10"
+min = [60.0, -154.6, 455.0]
+max = [120.0, -58.9, 540.0]
+[[part]]
+name = "block 11"
+min = [60.0, 57.7, 455.0]
+max = [120.0, 154.6, 540.0]
+[[part]]
+name = "block 12"
+min = [120.0, -112.0, 382.8]
+max = [217.1, 112.0, 455.0]
+[[part]]
+name = "block 13"
+min = [120.0, -158.1, 455.0]
+max = [221.1, 159.2, 540.0]
+[[part]]
+name = "block 14"
+min = [-218.9, -201.5, 540.0]
+max = [-150.0, 201.5, 694.1]
+[[part]]
+name = "block 15"
+min = [-150.0, -201.5, 540.0]
+max = [-120.0, -90.1, 622.3]
+[[part]]
+name = "block 16"
+min = [-150.0, -132.3, 566.2]
+max = [-120.0, 131.2, 691.7]
+[[part]]
+name = "block 17"
+min = [-150.0, 105.5, 540.0]
+max = [-120.0, 201.5, 620.1]
+[[part]]
+name = "block 18"
+min = [-120.0, -201.5, 540.0]
+max = [-60.0, 201.5, 690.1]
+[[part]]
+name = "block 19"
+min = [-60.0, -201.5, 540.0]
+max = [60.0, 201.5, 687.0]
+[[part]]
+name = "block 20"
+min = [60.0, -201.5, 540.0]
+max = [120.0, 201.5, 680.7]
+[[part]]
+name = "block 21"
+min = [120.0, -201.5, 540.0]
+max = [215.0, 201.5, 677.5]
+[[part]]
+name = "heads 22"
+min = [-181.8, 96.2, 586.3]
+max = [-150.0, 272.9, 764.4]
+[[part]]
+name = "heads 23"
+min = [-202.8, -272.9, 586.3]
+max = [-150.0, -96.2, 765.5]
+[[part]]
+name = "heads 24"
+min = [-150.0, 96.2, 584.7]
+max = [-120.0, 272.9, 763.2]
+[[part]]
+name = "heads 25"
+min = [-150.0, -272.9, 584.7]
+max = [-120.0, -96.2, 763.2]
+[[part]]
+name = "heads 26"
+min = [-120.0, 96.2, 581.5]
+max = [-60.0, 272.9, 761.6]
+[[part]]
+name = "heads 27"
+min = [-120.0, -272.9, 581.5]
+max = [-60.0, -96.2, 761.6]
+[[part]]
+name = "heads 28"
+min = [-60.0, 96.2, 575.3]
+max = [60.0, 272.9, 758.5]
+[[part]]
+name = "heads 29"
+min = [-60.0, -272.9, 575.3]
+max = [60.0, -96.2, 758.5]
+[[part]]
+name = "heads 30"
+min = [60.0, 96.2, 572.1]
+max = [120.0, 272.9, 752.2]
+[[part]]
+name = "heads 31"
+min = [60.0, -272.9, 572.1]
+max = [120.0, -96.2, 752.2]
+[[part]]
+name = "heads 32"
+min = [120.0, 96.2, 567.4]
+max = [218.8, 272.9, 749.0]
+[[part]]
+name = "heads 33"
+min = [120.0, -272.9, 568.5]
+max = [197.8, -96.2, 749.0]
+[[part]]
+name = "covers 34"
+min = [-178.5, 159.9, 650.0]
+max = [-150.0, 282.1, 773.5]
+[[part]]
+name = "covers 35"
+min = [-199.5, -282.1, 650.0]
+max = [-150.0, -159.9, 774.6]
+[[part]]
+name = "covers 36"
+min = [-150.0, 159.9, 648.4]
+max = [-120.0, 282.1, 772.4]
+[[part]]
+name = "covers 37"
+min = [-150.0, -282.1, 648.4]
+max = [-120.0, -159.9, 772.4]
+[[part]]
+name = "covers 38"
+min = [-120.0, 159.9, 645.3]
+max = [-60.0, 282.1, 770.8]
+[[part]]
+name = "covers 39"
+min = [-120.0, -282.1, 645.3]
+max = [-60.0, -159.9, 770.8]
+[[part]]
+name = "covers 40"
+min = [-60.0, 159.9, 639.0]
+max = [60.0, 282.1, 767.7]
+[[part]]
+name = "covers 41"
+min = [-60.0, -282.1, 639.0]
+max = [60.0, -159.9, 767.7]
+[[part]]
+name = "covers 42"
+min = [60.0, 159.9, 635.8]
+max = [120.0, 282.1, 761.4]
+[[part]]
+name = "covers 43"
+min = [60.0, -282.1, 635.8]
+max = [120.0, -159.9, 761.4]
+[[part]]
+name = "covers 44"
+min = [120.0, 159.9, 631.0]
+max = [219.3, 282.1, 758.2]
+[[part]]
+name = "covers 45"
+min = [120.0, -282.1, 632.1]
+max = [198.3, -159.9, 758.2]
+[[part]]
+name = "front cover 46"
+min = [-275.5, -150.0, 373.9]
+max = [-223.5, 150.0, 455.0]
+[[part]]
+name = "front cover 47"
+min = [-271.4, -150.0, 455.0]
+max = [-219.0, 150.0, 540.0]
+[[part]]
+name = "front cover 48"
+min = [-267.0, -150.0, 540.0]
+max = [-210.4, 150.0, 705.8]
+[[part]]
+name = "sump 49"
+min = [60.0, -140.0, 239.5]
+max = [120.0, 190.0, 392.3]
+[[part]]
+name = "sump 50"
+min = [120.0, -140.0, 235.6]
+max = [202.5, 190.0, 389.6]
+[[part]]
+name = "turbochargers and exhaust 51"
+min = [-42.7, -144.0, 707.8]
+max = [60.0, -4.0, 850.4]
+[[part]]
+name = "turbochargers and exhaust 52"
+min = [-42.7, 4.0, 707.8]
+max = [60.0, 144.0, 850.4]
+[[part]]
+name = "turbochargers and exhaust 53"
+min = [60.0, -138.0, 709.8]
+max = [120.0, -10.0, 839.4]
+[[part]]
+name = "turbochargers and exhaust 54"
+min = [60.0, 10.0, 709.8]
+max = [120.0, 138.0, 839.4]
+[[part]]
+name = "turbochargers and exhaust 55"
+min = [120.0, -130.0, 710.4]
+max = [230.0, -18.0, 828.2]
+[[part]]
+name = "turbochargers and exhaust 56"
+min = [120.0, 18.0, 710.4]
+max = [230.0, 130.0, 828.2]
+[[part]]
+name = "turbochargers and exhaust 57"
+min = [244.2, -323.8, 418.4]
+max = [463.5, -236.2, 455.0]
+[[part]]
+name = "turbochargers and exhaust 58"
+min = [240.7, -324.5, 455.0]
+max = [466.2, -235.5, 705.0]
+[[part]]
+name = "turbochargers and exhaust 59"
+min = [244.2, 236.2, 418.4]
+max = [463.5, 323.8, 455.0]
+[[part]]
+name = "turbochargers and exhaust 60"
+min = [240.7, 235.5, 455.0]
+max = [466.2, 324.5, 705.0]
+[[part]]
+name = "turbochargers and exhaust 61"
+min = [230.0, -324.5, 705.0]
+max = [344.9, -18.0, 822.4]
+[[part]]
+name = "turbochargers and exhaust 62"
+min = [230.0, 18.0, 705.0]
+max = [344.9, 324.5, 822.4]

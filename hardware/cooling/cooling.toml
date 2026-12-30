@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Engine and charge-air cooling of the base. SI units unless the name says otherwise.
+# Heat comes from hardware/engine_v8/open_v8.toml. Read by cooling.py.
+
+[engine_needs]
+coolant_l_min = 400.0           # PTIS
+charge_drop_max_kpa = 8.0
+intake_air_c = 45.0             # charge air after its cooler, as the knock model assumes
+charge_air_kg_s = 0.46          # at full power
+charge_pressure_pa = 215000.0
+charge_air_hot_c = 135.0        # after the compressor, 25 C day
+
+[coolant]                       # half water, half glycol, near 95 C
+density = 1020.0
+cp = 3620.0
+conductivity = 0.43
+viscosity = 0.75e-3
+hoses_kpa = 25.0                # hoses, thermostat and valves outside the engine; estimate
+[air]
+pressure = 101325.0
+cp = 1007.0
+conductivity = 0.0275
+viscosity = 1.93e-5
+prandtl = 0.71
+
+[front]                         # air path of the car
+beam_height_mm = 180.0
+open_area_min_m2 = 0.34         # BMIS 7.2
+inlet_pressure_share = 0.85     # of the full ram pressure that reaches the opening
+exit_pressure_share = -0.05     # pressure where the air leaves, over ram pressure
+inlet_loss = 0.6                # shutters and grille, on the speed in the opening
+turn_loss = 4.0                 # widening, turning and the way out through the engine bay or wheel arch, on the speed in the opening
+evenness = 0.88                 # lost to uneven air flow, dirt and hot air coming round again
+
+# Louvered fins and flat tubes, common car practice
+[fin]
+pitch = 1.3e-3
+height = 7.5e-3                 # between tubes
+louver_pitch = 1.1e-3
+louver_angle_deg = 27.0
+thickness = 0.08e-3
+conductivity = 190.0
+louver_length_share = 0.85
+[tube]
+height = 1.8e-3                 # outside
+wall = 0.25e-3
+conductivity = 190.0
+
+[charge_tube]                   # charge-air cooler: tubes with fins inside
+height = 4.5e-3
+wall = 0.4e-3
+conductivity = 190.0
+fin_pitch = 1.6e-3
+fin_thickness = 0.1e-3
+turbulator_factor = 1.3         # offset fins, over smooth ones
+
+# width = along the tubes; height = across them. count: how many alike. Boxes in the
+# car's coordinates (mm): x rearward from the front axle, y right, z up.
+[[unit]]
+name = "center"
+count = 1
+box_min = [-795.0, -322.0, 290.0]
+box_max = [-600.0, 322.0, 765.0]
+open_area_share = 0.58
+layers = ["aux", "engine"]      # in the order the air meets them
+width = 0.58                    # tubes across the car
+height = 0.46
+passes = 2                      # the coolant crosses twice
+tank = 0.030                    # each end of the tubes
+turn_deg = 0.0
+depth_aux = 0.018               # air-conditioning condenser and motor cooler
+depth_engine = 0.074
+depth_fan = 0.065
+fan_pa = 700.0                  # standing still
+fan_m3_s = 3.0                  # with no resistance
+[[unit]]
+name = "side"
+count = 2
+box_min = [-800.0, 430.0, 250.0]
+box_max = [-430.0, 700.0, 700.0]
+open_area_share = 0.21          # each
+layers = ["charge", "engine"]
+width = 0.385                   # tubes upright
+height = 0.34
+passes = 2
+tank = 0.030
+turn_deg = 66.0                 # turned about a vertical line, to fit between rail and fender
+depth_charge = 0.064
+depth_engine = 0.018
+depth_fan = 0.040
+fan_pa = 450.0
+fan_m3_s = 1.4
+[fans]
+efficiency = 0.45               # air power over electric power
+power_max_w = 3000.0
+
+[car]
+gross_kg = 3150.0
+cda_m2 = 0.95
+rolling = 0.012
+driveline_efficiency = 0.93
+heat_per_brake_kw_part_load = 0.60  # coolant and oil heat over brake power at part load
+
+# engine_share: of the full-power heat. aux_kw: air conditioning and motor heat ahead of the center radiator.
+[[case]]
+name = "Top speed at full engine power, 35 °C"
+kmh = 315.0
+ambient_c = 35.0
+engine_share = 1.0
+aux_kw = 15.0
+[[case]]
+name = "Race track, average of a lap, 35 °C"
+kmh = 150.0
+ambient_c = 35.0
+engine_share = 0.65             # assumption
+aux_kw = 15.0
+[[case]]
+name = "6 % climb at gross weight, 105 km/h, 43 °C"
+kmh = 105.0
+ambient_c = 43.0
+grade = 0.06
+aux_kw = 15.0
+[[case]]
+name = "Full torque at 3,500 rpm, 120 km/h, 25 °C"
+kmh = 120.0
+ambient_c = 25.0
+engine_share = 0.59             # 124 kW, docs/engine.md
+aux_kw = 15.0
+charge_check = true
+brief = true
+[[case]]
+name = "Full power at 200 km/h, 25 °C"
+kmh = 200.0
+ambient_c = 25.0
+engine_share = 1.0
+aux_kw = 15.0
+brief = true

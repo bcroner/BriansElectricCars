@@ -1,4 +1,4 @@
-# Base reference CAD (BMIS v0.3, hybrid SUV)
+# Base reference CAD (BMIS v0.4, hybrid SUV)
 
 Reference geometry of the BriansElectricCars base for body-module designers.
 It is built by [`base_reference.py`](base_reference.py) from the BMIS
@@ -27,9 +27,11 @@ hardpoints of the v0.1 table inside the wheel envelopes (moved in v0.2), and
 in v0.3 a fender mount too close to the larger wheel envelope and roof
 mounts off the SUV roofline (moved).
 
-The wheel envelopes are conservative: the front one is the tire's outline
-swept over the suspension travel and revolved a full turn about the steering
-axis, and the rear one is a prism widened to cover ±4° of rear steer.
+The front wheel envelope is built from published outlines in 50 mm height
+steps ([`../bmis/front_wheel_envelope.json`](../bmis/front_wheel_envelope.json)),
+which `hardware/suspension/suspension.py --envelope` computes from the open
+suspension's real motion. The rear one is a prism widened to cover ±4° of rear
+steer.
 
 ![side view](out/view_side.png)
 ![top view](out/view_top.png)

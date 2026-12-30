@@ -1,0 +1,168 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Manufacturing cost of one BriansElectricCars base, before the body module.
+# US dollars, late 2026. low / mid / high per base at the reference volume.
+# basis: "price"    = anchored to a published price, adjusted by judgment
+#        "estimate" = engineering judgment, no quote or published price behind it
+# Replace lines with supplier quotes as they arrive, then rerun cost_model.py.
+
+target_usd = 270000
+reference_volume = 500            # bases a year the parts figures assume
+parts_volume_exponent = -0.15     # parts cost changes about 10% for each doubling of volume (assumption)
+program_years = 5                 # one-off costs are spread over this many years
+freight_and_scrap = [0.03, 0.05, 0.08]   # share of parts cost
+
+[labour]                          # hands-on build hours and loaded rate
+hours = [180, 260, 400]
+rate_usd_h = [65, 75, 95]
+
+[plant]                           # fixed plant cost a year: building, indirect staff, utilities, insurance
+usd_per_year = [8e6, 12e6, 20e6]
+
+[[part]]
+group = "Powertrain"
+name = "Engine module, dressed, with controller"
+cost = [21000, 30000, 45000]
+basis = "price"
+[[part]]
+group = "Powertrain"
+name = "Gearbox module: P2 motor, inverter, clutch, 8-speed"
+cost = [14000, 20000, 28000]
+basis = "price"
+[[part]]
+group = "Powertrain"
+name = "All-wheel drive: center coupling, front and torque-vectoring rear differentials, shafts"
+cost = [6000, 9000, 13000]
+basis = "estimate"
+[[part]]
+group = "Powertrain"
+name = "Exhaust: heated catalyst, particulate filter, mufflers"
+cost = [5000, 8000, 12000]
+basis = "estimate"
+[[part]]
+group = "Powertrain"
+name = "Fuel and evaporative system"
+cost = [1200, 2000, 3500]
+basis = "estimate"
+[[part]]
+group = "Powertrain"
+name = "Cooling: radiators, charge-air coolers, pumps, fans, shutters"
+cost = [2500, 4000, 6000]
+basis = "estimate"
+[[part]]
+group = "Battery and charging"
+name = "Traction battery, 34 kWh gross"
+cost = [4930, 11900, 20400]       # $145, $350 and $600 per kWh
+basis = "price"
+[[part]]
+group = "Battery and charging"
+name = "Charger, DC converter, inlet, high-voltage wiring"
+cost = [3000, 5000, 8000]
+basis = "estimate"
+[[part]]
+group = "Chassis"
+name = "Carbon-ceramic brakes, calipers, brake by wire"
+cost = [14000, 22000, 32000]
+basis = "price"
+[[part]]
+group = "Chassis"
+name = "Air suspension, adaptive dampers, arms, hubs"
+cost = [9000, 14000, 20000]
+basis = "estimate"
+[[part]]
+group = "Chassis"
+name = "48 V active anti-roll bars"
+cost = [3000, 5000, 7000]
+basis = "estimate"
+[[part]]
+group = "Chassis"
+name = "Steering, front and rear"
+cost = [2500, 4000, 6000]
+basis = "estimate"
+[[part]]
+group = "Chassis"
+name = "Subframes and mounts"
+cost = [2000, 3500, 5000]
+basis = "estimate"
+[[part]]
+group = "Structure"
+name = "Safety cell and crash structures"
+cost = [15000, 24000, 38000]
+basis = "estimate"
+[[part]]
+group = "Structure"
+name = "Door, hood and liftgate inners, hinges, latches"
+cost = [4000, 7000, 11000]
+basis = "estimate"
+[[part]]
+group = "Structure"
+name = "Glazing, regulators, wipers"
+cost = [2500, 4000, 6500]
+basis = "estimate"
+[[part]]
+group = "Structure"
+name = "Corrosion protection, sealing and base paint"
+cost = [3000, 5000, 8000]
+basis = "estimate"
+[[part]]
+group = "Interior and safety"
+name = "Seats, belts, airbags"
+cost = [5000, 8000, 12000]
+basis = "estimate"
+[[part]]
+group = "Interior and safety"
+name = "Climate system with heat pump"
+cost = [2000, 3000, 4500]
+basis = "estimate"
+[[part]]
+group = "Interior and safety"
+name = "Displays, controls, audio"
+cost = [3000, 5000, 8000]
+basis = "estimate"
+[[part]]
+group = "Interior and safety"
+name = "Dash structure, insulation, carpets"
+cost = [3000, 5000, 8000]
+basis = "estimate"
+[[part]]
+group = "Electrical"
+name = "Zone controllers, wiring, 48 V and 12 V systems"
+cost = [6000, 9000, 14000]
+basis = "estimate"
+[[part]]
+group = "Electrical"
+name = "Cameras, radar, lidar"
+cost = [2000, 3500, 6000]
+basis = "estimate"
+[[part]]
+group = "Other"
+name = "Fluids, fasteners, consumables"
+cost = [1000, 1500, 2500]
+basis = "estimate"
+[[part]]
+group = "Other"
+name = "End-of-line and conformity testing"
+cost = [1000, 2000, 4000]
+basis = "estimate"
+
+# Spent once, before the first base is sold.
+[[one_off]]
+name = "Engineering and software"
+cost = [80e6, 200e6, 450e6]
+[[one_off]]
+name = "Tooling and plant fit-out, low-volume tools"
+cost = [25e6, 60e6, 120e6]
+[[one_off]]
+name = "Prototypes"
+cost = [10e6, 25e6, 50e6]
+[[one_off]]
+name = "Crash and safety test program"
+cost = [3e6, 8e6, 15e6]
+[[one_off]]
+name = "Emissions, on-board diagnostics and durability certification"
+cost = [1e6, 3e6, 8e6]
+[[one_off]]
+name = "Open V8: test engines, proving, tooling"
+cost = [60e6, 150e6, 300e6]
+[[one_off]]
+name = "Open gearbox: prototypes, proving, tooling"
+cost = [40e6, 90e6, 200e6]

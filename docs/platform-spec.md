@@ -69,7 +69,7 @@ differentiation is in everything around it.
 
 | | target |
 |---|---|
-| engine | 4.0 L V8, twin-turbo with the turbos inside the V ("hot V"), direct and port injection, 650 hp (485 kW), 660 lb-ft (900 Nm) |
+| engine | 4.0 L V8, twin-turbo with the turbos inside the V ("hot V"), direct and port injection, 650 hp (485 kW), 605 lb-ft (820 Nm) |
 | hybrid motor | permanent-magnet synchronous, between engine and gearbox (P2), 160 kW, 450 Nm, with a clutch so the car drives on electricity alone |
 | gearbox | 8-speed automatic (torque converter replaced by the motor and clutch) |
 | drive | all-wheel drive: active center coupling, front open differential, rear electronic torque-vectoring differential |
@@ -79,10 +79,11 @@ differentiation is in everything around it.
 | emissions target | US EPA Tier 3 and California LEV IV certification, with Tier 3 Bin 70 as the floor ([regulatory.md](regulatory.md)) |
 | drive modes | EV, hybrid, sport (charge-sustaining), track, off-road; battery charge hold and charge-by-engine |
 
-The engine is the largest single design item in this repository's future
-work. Until an open engine design exists and is proven, the base defines a
-powertrain interface (mounts, bell-housing, cooling, fuel, exhaust and
-control connections) so that any engine meeting it can be fitted.
+The base uses its own [open V8](engine.md) and
+[open 8-speed gearbox](gearbox.md), designed from scratch in this repository.
+They are concepts today; the [powertrain plan](powertrain-plan.md) sets out
+the tests they have to pass. The [powertrain interface](powertrain-interface.md)
+fixes how they fit the base, so that each can be developed separately.
 
 ## 4. Traction battery
 
@@ -116,6 +117,8 @@ control connections) so that any engine meeting it can be fitted.
 
 ## 7. Chassis
 
+Concept designs: [suspension](suspension.md) and [brakes](brakes.md).
+
 * Suspension: double wishbone front, five-link rear, three-chamber air
   springs, adaptive dampers, active anti-roll bars on 48 V. Ride height and
   spring rates are set from the body module's declared mass and center of
@@ -128,6 +131,8 @@ control connections) so that any engine meeting it can be fitted.
   295 mm front and 335 mm rear.
 
 ## 8. Safety cell and crash structure
+
+Concept design: [safety cell](safety-cell.md).
 
 * Materials: hot-formed boron steel for pillars, roof rails and sills;
   extruded and cast aluminium for front and rear crash structures.
@@ -152,7 +157,7 @@ control connections) so that any engine meeting it can be fitted.
 
 ## 10. Software
 
-All vehicle software is AGPL-3.0: engine control, hybrid energy management,
+All vehicle software is AGPL-3.0-or-later: engine control, hybrid energy management,
 battery management, motor and gearbox control, chassis control, the
 body-module identity reader, the HMI and the companion app. Safety-relevant
 functions are developed to ISO 26262 processes, and emissions-relevant
@@ -161,9 +166,11 @@ does not change either obligation.
 
 ## 11. Manufacturing cost target
 
-$200,000 to manufacture a base at low volume. BriansElectricCars takes
+$270,000 to manufacture a base at 500 a year. BriansElectricCars takes
 nothing: this is the builder's cost of parts, materials, labour and testing.
-The cost breakdown and volume assumptions are still to be written.
+The [cost breakdown](cost-breakdown.md) puts the current specification at
+$269,700 in its mid case, which leaves no margin. Engineering, tooling and
+certification before the first sale are not in this figure.
 
 ## Sources
 

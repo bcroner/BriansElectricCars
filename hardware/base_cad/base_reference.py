@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: CERN-OHL-S-2.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """BriansElectricCars base (high-performance plug-in hybrid SUV): BMIS reference CAD (CadQuery).
 
     pip install cadquery          # once
@@ -29,6 +29,7 @@ from the front axle, y right, z up from the ground at normal ride height.
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import os
 import sys
@@ -38,6 +39,7 @@ import cadquery as cq
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BMIS = os.path.join(HERE, "..", "bmis", "hardpoints.toml")
+FRONT_ENVELOPE = os.path.join(HERE, "..", "bmis", "front_wheel_envelope.json")
 BRACKET_CLEARANCE_MM = 20.0       # a hardpoint must be at least this far from a keep-out
 
 
@@ -100,34 +102,23 @@ def inserts(groups: list) -> cq.Workplane:
 def wheel_envelopes(w: dict) -> cq.Workplane:
     """Space the tires can occupy over full steering and suspension travel, plus margin.
 
-    Built from closed-form shapes (booleans of many nearly coincident cylinders
-    are slow and fragile in the kernel), each a superset of the exact sweep:
-      front: the tire's side outline swept over the suspension travel, turned
-             into a profile of horizontal distance from the steering axis
-             (rho <= sqrt(x(z)^2 + (w/2)^2)) and revolved a full turn
+    front: published outlines in 50 mm height steps, computed from the open
+             suspension's real motion (hardware/bmis/front_wheel_envelope.json)
       rear:  with only a few degrees of steer, one prism (the travel-swept
              outline extruded across the tire width) widened to cover the
              steered positions
     """
     r = w["tire_od_mm"] / 2 + w["margin_mm"]
-    hw = w["tire_width_mm"] / 2 + w["margin_mm"]
+    hw = w["tire_width_rear_mm"] / 2 + w["margin_mm"]
     lo, hi = -w["rebound_mm"], w["bump_mm"]              # travel of the wheel center
     solids = []
-    # front: revolved profile
-    n = 24
-    prof = [(0.0, lo - r)]
-    for i in range(n + 1):                               # lower arc, then upper arc, of the slot outline
-        t = -math.pi / 2 + (math.pi / 2) * i / n
-        prof.append((math.hypot(r * math.cos(t), hw), lo + r * math.sin(t)))
-    for i in range(n + 1):
-        t = (math.pi / 2) * i / n
-        prof.append((math.hypot(r * math.cos(t), hw), hi + r * math.sin(t)))
-    prof.append((0.0, hi + r))
-    fx, fy, fz = w["front_center"]
+    with open(FRONT_ENVELOPE) as f:
+        slabs = json.load(f)["slabs"]
     for side in (1, -1):
-        rev = (cq.Workplane("XZ").polyline(prof).close()
-               .revolve(360, (0, 0, 0), (0, 1, 0)))     # about the local vertical axis
-        solids.append(rev.val().translate(cq.Vector(fx, side * fy, fz)))
+        for sl in slabs:
+            z0, z1 = sl["z"]
+            prism = cq.Workplane("XY").workplane(offset=z0).polyline([(x, side * y) for x, y in sl["outline"]]).close().extrude(z1 - z0)
+            solids.append(prism.val())
     # rear: widened travel-swept prism
     a = math.radians(w["rear_steer_max_deg"])
     rl = r * math.cos(a) + hw * math.sin(a)              # half length covering the steered positions

@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Example engine module for PTIS v0.1. Illustrative numbers for testing the
+# checker: not a real engine, and not taken from any manufacturer's drawing.
+name = "Example hot-V twin-turbo V8"
+ptis_version = "0.1"
+power_kw = 485
+torque_nm = 900
+speed_max_rpm = 7000
+mass_kg = 270
+cog_x = -110.0
+coolant_heat_kw = 240
+charge_air_heat_kw = 100
+fuel_flow_l_h = 200
+exhaust_gas_temp_c = 870
+backpressure_allowed_kpa = 40
+supply_48v_a = 45
+supply_12v_a = 35
+accessories = []
+torque_request_control = true
+enable_wire = true
+
+[gearbox_module]
+mass_kg = 190
+cog_x = 600.0
+
+[[part]]
+name = "block"
+min = [-400.0, -200.0, 450.0]
+max = [230.0, 200.0, 700.0]
+[[part]]
+name = "sump, main bowl"
+min = [65.0, -140.0, 220.0]
+max = [225.0, 190.0, 450.0]
+[[part]]
+name = "front crankcase cover"
+min = [-400.0, -150.0, 345.0]
+max = [-125.0, 190.0, 450.0]
+[[part]]
+name = "cylinder heads"
+min = [-380.0, -345.0, 560.0]
+max = [180.0, 345.0, 790.0]
+[[part]]
+name = "turbochargers and catalysts, in the V"
+min = [-140.0, -200.0, 700.0]
+max = [225.0, 200.0, 855.0]
+[[part]]
+name = "front cover and coolant pump"
+min = [-465.0, -230.0, 330.0]
+max = [-400.0, 230.0, 760.0]
+[[part]]
+name = "left downpipe"
+min = [230.0, -324.0, 410.0]
+max = [470.0, -236.0, 700.0]
+[[part]]
+name = "right downpipe"
+min = [230.0, 236.0, 410.0]
+max = [470.0, 324.0, 700.0]

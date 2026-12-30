@@ -1,0 +1,49 @@
+VERSION "PTIS 0.1"
+
+NS_ :
+
+BS_:
+
+BU_: HCM ECU
+
+BO_ 160 HCM_EngineCommand: 8 HCM
+ SG_ Counter : 0|4@1+ (1,0) [0|15] "" ECU
+ SG_ Mode : 4|3@1+ (1,0) [0|3] "" ECU
+ SG_ TorqueRequest : 8|16@1- (0.1,0) [-300|1000] "Nm" ECU
+ SG_ SpeedTarget : 24|16@1+ (0.25,0) [0|8000] "rpm" ECU
+ SG_ CatalystHeating : 40|1@1+ (1,0) [0|1] "" ECU
+ SG_ Crc8 : 56|8@1+ (1,0) [0|255] "" ECU
+
+BO_ 176 ECU_EngineStatus: 8 ECU
+ SG_ Counter : 0|4@1+ (1,0) [0|15] "" HCM
+ SG_ State : 4|3@1+ (1,0) [0|4] "" HCM
+ SG_ TorqueActual : 8|16@1- (0.1,0) [-300|1000] "Nm" HCM
+ SG_ Speed : 24|16@1+ (0.25,0) [0|8000] "rpm" HCM
+ SG_ TorqueAvailable : 40|8@1+ (5,0) [0|1000] "Nm" HCM
+ SG_ FaultCommandTimeout : 48|1@1+ (1,0) [0|1] "" HCM
+ SG_ FaultOverTemperature : 49|1@1+ (1,0) [0|1] "" HCM
+ SG_ FaultOilPressure : 50|1@1+ (1,0) [0|1] "" HCM
+ SG_ FaultMisfire : 51|1@1+ (1,0) [0|1] "" HCM
+ SG_ Crc8 : 56|8@1+ (1,0) [0|255] "" HCM
+
+BO_ 177 ECU_EngineThermal: 8 ECU
+ SG_ CoolantTemp : 0|8@1+ (1,-40) [-40|215] "degC" HCM
+ SG_ OilTemp : 8|8@1+ (1,-40) [-40|215] "degC" HCM
+ SG_ ChargeAirTemp : 16|8@1+ (1,-40) [-40|215] "degC" HCM
+ SG_ OilPressure : 24|8@1+ (5,0) [0|1275] "kPa" HCM
+ SG_ CatalystTemp : 32|8@1+ (5,0) [0|1275] "degC" HCM
+ SG_ FuelFlow : 40|8@1+ (1,0) [0|255] "L/h" HCM
+
+BO_ 192 ECU_Identity: 8 ECU
+ SG_ PtisMajor : 0|8@1+ (1,0) [0|255] "" HCM
+ SG_ PtisMinor : 8|8@1+ (1,0) [0|255] "" HCM
+ SG_ RatedPower : 16|16@1+ (0.1,0) [0|1000] "kW" HCM
+ SG_ RatedTorque : 32|16@1+ (0.1,0) [0|1000] "Nm" HCM
+ SG_ CalibrationId : 48|16@1+ (1,0) [0|65535] "" HCM
+
+CM_ BO_ 160 "Every 10 ms. CRC-8 SAE J1850 over the CAN ID (2 bytes, big-endian) and bytes 0 to 6.";
+CM_ BO_ 176 "Every 10 ms. Same CRC rule.";
+CM_ BO_ 177 "Every 100 ms.";
+CM_ BO_ 192 "At power-up, then every 1000 ms.";
+VAL_ 160 Mode 0 "Off" 1 "Start" 2 "Run" 3 "FuelCut" ;
+VAL_ 176 State 0 "Off" 1 "Starting" 2 "Running" 3 "ZeroTorque" 4 "Fault" ;

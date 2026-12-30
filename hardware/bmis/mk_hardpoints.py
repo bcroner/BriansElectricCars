@@ -1,5 +1,5 @@
-# Generates hardpoints.toml (BMIS v0.3: high-performance plug-in hybrid SUV base). Edit this script and rerun it, so that
-# left and right points stay exact mirrors. Licensed CERN-OHL-S-2.0.
+# Generates hardpoints.toml (BMIS v0.4: high-performance plug-in hybrid SUV base). Edit this script and rerun it, so that
+# left and right points stay exact mirrors. Licensed AGPL-3.0-or-later.
 import os
 groups = []
 def g(name, size, required, max_mass, pts, desc):
@@ -11,7 +11,7 @@ g("front_fascia_carrier", "M10", True, 30, mirror([(-880, 450, 490), (-880, 700,
 g("hood_outer", "M8", True, 18, mirror([(-700, 550, 920), (300, 600, 1080)]), "hood outer skin, on the base's hood inner; must be rated for engine-bay heat (BMIS 7.2)")
 for side, s in (("left", -1), ("right", 1)):
     g(f"fender_{side}", "M8", True, 8,
-      [(-650, s*880, 850), (-300, s*895, 903), (150, s*905, 970), (-560, s*850, 450), (500, s*905, 520)],
+      [(-650, s*880, 850), (-365, s*893, 893), (150, s*905, 970), (-560, s*850, 450), (540, s*905, 520)],
       f"front fender, {side}: hood ledge (3), bumper corner (1), hinge pillar behind the wheel arch (1)")
 for side, s in (("left", -1), ("right", 1)):
     for door, (x0, x1) in (("front", (600, 1600)), ("rear", (1650, 2550))):
@@ -31,15 +31,15 @@ for side, s in (("left", -1), ("right", 1)):
     g(f"sill_cover_{side}", "M8", False, 6, [(900, s*920, 290), (2200, s*920, 290)], f"sill cover, {side}")
 
 out = []
-out.append("""# BMIS v0.1 hardpoints and limits (machine-readable part of docs/body-mount-interface.md).
-# Licensed CERN-OHL-S-2.0. Design targets, not validated.
+out.append("""# BMIS v0.4 hardpoints and limits (machine-readable part of docs/body-mount-interface.md).
+# Licensed AGPL-3.0-or-later. Design targets, not validated.
 #
 # Coordinates (mm): origin on the ground plane at normal ride height, on the
 # vehicle centre plane, at the front axle centreline. x rearward, y to the
 # right, z up.
 
-bmis_version = "0.3"
-accepts = ["0.3"]       # body-module BMIS versions a base built to this file accepts
+bmis_version = "0.4"
+accepts = ["0.4"]       # body-module BMIS versions a base built to this file accepts
 
 [base]
 wheelbase = 3000.0
@@ -64,7 +64,7 @@ rear_overhang = [1000.0, 1150.0]   # rear axle to the rear-most point
 width_max = 2050.0                # without mirrors
 height_max = 1660.0               # at normal ride height
 cda_max_m2 = 1.05                 # drag area: keeps every body inside the base's certified road-load range
-cooling_inlet_open_area_min_m2 = 0.26   # open area the front fascia must give the radiators (BMIS 7.2)
+cooling_inlet_open_area_min_m2 = 0.34   # open area the front fascia must give the radiators (BMIS 7.2)
 hood_material_temp_min_c = 130.0        # hood outer and its brackets
 exhaust_finisher_temp_min_c = 400.0     # anything within the exhaust zone's 60 mm border
 active_aero_power_max_w = 1500.0  # from the BMIS 48 V supply
@@ -130,9 +130,10 @@ out.append('''
 # hardware/base_cad/base_reference.py; published as STEP with the base CAD.
 [clearance.wheel]
 tire_od_mm = 800.0
-tire_width_mm = 335.0
+tire_width_front_mm = 295.0
+tire_width_rear_mm = 335.0
 margin_mm = 25.0                  # around the swept tire
-steer_max_deg = 35.0              # front wheels, each way
+steer_max_deg = 35.0              # inside front wheel; the outside wheel turns less
 bump_mm = 90.0                    # jounce above normal ride height
 rebound_mm = 110.0
 rear_steer_max_deg = 4.0

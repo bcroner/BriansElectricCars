@@ -35,7 +35,7 @@ class TestBMIS(unittest.TestCase):
 
     def test_old_bmis_version_refused(self):
         body = copy.deepcopy(self.good)
-        body["bmis_version"] = "0.2"
+        body["bmis_version"] = "0.3"
         self.assertTrue(any("accepts" in e for e in self.errors(body)))
 
     def test_example_conforms(self):

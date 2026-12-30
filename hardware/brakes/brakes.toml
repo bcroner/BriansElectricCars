@@ -1,0 +1,62 @@
+# Open brakes, concept v0.1. Licensed AGPL-3.0-or-later. Not validated.
+# One caliper design takes either disc: carbon-ceramic (light) or iron (cheaper).
+
+[vehicle]
+mass_kg = 3150.0            # gross weight, the worst case
+cog_x_mm = 1560.0           # loaded, behind the front axle
+cog_z_mm = 640.0
+wheelbase_mm = 3000.0
+tire_radius_mm = 395.0
+top_speed_mph = 196.0
+cda_m2 = 0.95
+tire_grip = 1.15
+regen_g = 0.25
+regen_power_kw = 160.0
+
+[front]
+disc_od = 440.0
+disc_thickness = 40.0
+pad_height = 84.0           # radial
+pad_length = 210.0
+vent_share = 0.42           # of the disc volume that is air
+pistons_per_side = [36.0, 34.0, 32.0, 30.0, 28.0]   # five each side, ten in all
+bridge_mm = 28.0            # caliper outside the disc
+[rear]
+disc_od = 410.0
+disc_thickness = 32.0
+pad_height = 66.0
+pad_length = 130.0
+vent_share = 0.40
+pistons_per_side = [36.0, 32.0]
+bridge_mm = 26.0
+
+[friction]
+pad_mu = 0.42
+pad_mu_hot = 0.35
+
+[ceramic]                   # carbon fiber reinforced silicon carbide
+density = 2400.0
+heat_capacity = 1200.0      # J/kgK, average over 100 to 800 C
+max_c = 900.0
+[iron]
+density = 7200.0
+heat_capacity = 560.0
+max_c = 700.0
+
+[system]
+pressure_max_bar = 120.0
+master_cylinder_mm = 26.0
+pedal_ratio = 3.6
+backup_pedal_n = 500.0      # driver alone, no electric boost
+parking_clamp_kn = 20.0     # each rear electric parking actuator
+rim_inner_radius_mm = 262.0 # inside a 22 inch wheel
+running_clearance_mm = 3.0
+circuit = "front and rear axles on separate circuits"
+
+[target]
+decel_g = 1.10
+stop_100_kmh_m = 70.0       # FMVSS 135 cold stop, to confirm against 49 CFR 571.135
+stop_partial_m = 168.0      # one circuit failed, same source
+backup_decel_g = 0.25
+grade_percent = 20.0
+fade_stops = 10             # 200 to 100 km/h, one every 25 s

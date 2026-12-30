@@ -1,0 +1,141 @@
+# Powertrain Interface Standard (PTIS) v0.1: machine-readable part of
+# docs/powertrain-interface.md. Licensed AGPL-3.0-or-later.
+# Design targets, not validated by build or test.
+#
+# Coordinates as in BMIS (mm): origin on the ground plane at normal ride
+# height, vehicle centre plane, front axle centreline; x rearward, y right, z up.
+
+ptis_version = "0.1"
+accepts = ["0.1"]
+
+[datum]                            # crank axis where it meets the engine/gearbox joint
+point = [230.0, 0.0, 470.0]
+tilt_deg = 3.0                     # crank axis falls toward the rear by this much
+
+[performance]                      # what the platform spec needs from the engine
+combined_power_kw = 634.0
+combined_torque_nm = 1050.0
+motor_power_kw = 160.0
+motor_torque_nm = 450.0
+engine_power_min_kw = 474.0        # combined power minus motor power
+engine_torque_nm = [800.0, 950.0]
+engine_speed_max_rpm = [6000.0, 7500.0]
+
+[mass]
+engine_module_max_kg = 275.0       # dressed, with catalysts, oil and coolant
+gearbox_module_max_kg = 195.0      # P2 motor, clutch, gearbox, center coupling, oil
+
+# Space the engine module may fill, as installed. Every part must lie in one
+# or more of these boxes: x range, y range, z range.
+[[engine_envelope]]
+name = "lower: sump and block"
+min = [-470.0, -240.0, 215.0]
+max = [230.0, 240.0, 540.0]
+[[engine_envelope]]
+name = "upper front: heads and intake"
+min = [-470.0, -355.0, 540.0]
+max = [-150.0, 355.0, 815.0]
+[[engine_envelope]]
+name = "upper rear: heads, turbochargers, catalysts"
+min = [-150.0, -355.0, 540.0]
+max = [230.0, 355.0, 860.0]
+[[engine_envelope]]
+name = "left downpipe, beside the bell-housing"
+min = [230.0, -326.0, 400.0]
+max = [470.0, -232.0, 705.0]
+[[engine_envelope]]
+name = "right downpipe, beside the bell-housing"
+min = [230.0, 232.0, 400.0]
+max = [470.0, 326.0, 705.0]
+[[engine_envelope]]
+name = "over the bell-housing: catalyst outlets"
+min = [230.0, -340.0, 705.0]
+max = [350.0, 340.0, 860.0]
+
+# Reserved for the front drive and the steering: neither the engine nor the gearbox may enter.
+[[engine_keepout]]
+name = "front half-shaft pass-through"
+min = [-60.0, -240.0, 290.0]
+max = [60.0, 240.0, 390.0]
+[[engine_keepout]]
+name = "front differential"
+min = [-120.0, -320.0, 230.0]
+max = [120.0, -150.0, 400.0]
+[[engine_keepout]]
+name = "front propeller shaft"
+min = [120.0, -320.0, 290.0]
+max = [1150.0, -245.0, 375.0]
+
+[[engine_keepout]]
+name = "steering rack"
+min = [-230.0, -410.0, 235.0]
+max = [-150.0, 410.0, 340.0]
+
+[[gearbox_envelope]]
+name = "bell-housing and motor"
+min = [230.0, -232.0, 225.0]
+max = [470.0, 232.0, 705.0]
+[[gearbox_envelope]]
+name = "gearbox and center coupling, in the tunnel"
+min = [470.0, -190.0, 235.0]
+max = [1150.0, 190.0, 650.0]
+
+[flange]                           # engine/gearbox joint, plane through the datum
+dowel_circle_mm = 400.0
+dowel_diameter_mm = 12.0
+dowel_angles_deg = [100.0, 265.0]  # not opposite, so it only fits one way
+bolt = "M10 10.9"
+bolt_circle_mm = 430.0
+bolt_angles_deg = [15.0, 50.0, 85.0, 120.0, 155.0, 190.0, 225.0, 250.0, 290.0, 325.0]
+outer_diameter_max_mm = 460.0
+crank_runout_max_mm = 0.10
+crank_axis_offset_max_mm = 0.15
+adapter_plate_max_mm = 25.0        # counts as part of the engine module
+
+# Powertrain mounts: three isolators. The two at the engine react drive torque.
+[[mount]]
+name = "engine_left"
+point = [-200.0, -300.0, 430.0]
+[[mount]]
+name = "engine_right"
+point = [-200.0, 300.0, 430.0]
+[[mount]]
+name = "gearbox"
+point = [950.0, 0.0, 245.0]
+[mount_limits]
+bolts = "3 x M12 10.9 per mount"
+service_n = 20000.0                # resultant per mount
+crash_n = 60000.0
+uneven_share_factor = 1.5
+gearbox_first_ratio_max = 5.0      # with combined torque, sets the torque the mounts react
+
+[thermal]                          # heat the base's coolers are sized to take
+engine_coolant_heat_max_kw = 250.0
+charge_air_heat_max_kw = 110.0
+coolant_out_max_c = 110.0
+coolant_return_max_c = 95.0        # what the base sends back in sustained driving (docs/cooling.md)
+coolant_flow_l_min = 400.0
+coolant_external_drop_kpa = 100.0
+
+[fuel]
+fuel = "gasoline, 91 AKI"
+supply_pressure_kpa = 600.0        # gauge, at the engine connection
+supply_flow_l_h = 220.0
+connector = "SAE J2044 quick connector, 3/8 in"
+
+[exhaust]                          # the joint after the close-coupled catalysts
+flange_centers = [[470.0, -280.0, 460.0], [470.0, 280.0, 460.0]]
+flange = "V-band, 89 mm (3.5 in) tube"
+gas_temp_max_c = 900.0
+backpressure_max_kpa = 35.0        # what the base's filter and mufflers add, at rated flow
+
+[electrical]
+supply_48v_max_a = 60.0            # electric coolant pumps, turbo actuators, valves
+supply_12v_max_a = 40.0            # engine controller, injectors, coils
+forbidden_accessories = ["alternator", "belt_ac_compressor", "power_steering_pump"]
+
+[control]
+command_period_ms = 10
+zero_torque_timeout_ms = 50        # no valid command: torque request goes to zero
+fuel_cut_timeout_ms = 250          # still none: fuel cut, restart needed
+enable_cut_ms = 10                 # ENABLE wire released: fuel cut within this

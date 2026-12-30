@@ -1,7 +1,8 @@
-# Example body module: an SUV body for the BMIS v0.3 high-performance hybrid base.
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Example body module: an SUV body for the BMIS v0.4 high-performance hybrid base.
 # Illustrative numbers for testing the checker, not a real design.
 name = "Aurora SUV (example)"
-bmis_version = "0.3"
+bmis_version = "0.4"
 front_overhang_mm = 1010
 rear_overhang_mm = 1110
 width_mm = 2020
@@ -9,7 +10,7 @@ height_mm = 1655
 cda_m2 = 0.95
 tire_crr = 0.009
 active_aero_power_w = 400
-cooling_inlet_open_area_m2 = 0.30
+cooling_inlet_open_area_m2 = 0.36
 hood_material_temp_c = 150
 exhaust_finisher_temp_c = 450
 
