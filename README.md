@@ -44,6 +44,7 @@ one published interface: the **Body Mount Interface Standard (BMIS)**, now at v0
 | [`docs/piston-and-head.md`](docs/piston-and-head.md) | temperature and stress in the V8's piston and cylinder head |
 | [`docs/head-alloy-tests.md`](docs/head-alloy-tests.md) | **the first physical test**: samples of the cylinder head's alloy, with drawings and a request to send to a lab |
 | [`docs/test-engine.md`](docs/test-engine.md) | detailed drawings of the single-cylinder test engine: which parts are drawn, and which aren't yet |
+| [`docs/test-engine-head.md`](docs/test-engine-head.md) | the test engine's cylinder head, valves, cams and cam drive |
 | [`docs/gearbox.md`](docs/gearbox.md) | concept design: open 8-speed hybrid gearbox, with its own gear layout |
 | [`docs/powertrain-plan.md`](docs/powertrain-plan.md) | how the V8 and gearbox get built from scratch: the order of work and the test that ends each stage |
 | [`docs/cooling.md`](docs/cooling.md) | radiators and charge-air coolers: sizes, layout in the nose, and whether the engine stays cool enough |

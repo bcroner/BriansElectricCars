@@ -4,6 +4,7 @@ dimensions, notes and a title block. All sizes on the sheet are mm; A3 landscape
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 
 import cadquery as cq
 import matplotlib
@@ -81,7 +82,7 @@ class Sheet:
         x0, w, y1 = W - 8 - 190, 190, 60
         a.add_patch(Rectangle((x0, 8), w, y1 - 8, fc="white", ec="k", lw=THICK, zorder=5))
         rows = [("Title", title, x0, 48, 130), ("Drawing", f"{number}   issue {issue}", x0 + 130, 48, 60),
-                ("Material", material, x0, 36, 130), ("Quantity", qty, x0 + 130, 36, 25), ("Scale", f"{scale:g}:1" if scale >= 1 else f"1:{1 / scale:g}", x0 + 155, 36, 35),
+                ("Material", material, x0, 36, 130), ("Quantity", qty, x0 + 130, 36, 25), ("Scale", (lambda f: f"{scale:g}:1" if scale >= 1 else f"{f.numerator}:{f.denominator}")(Fraction(scale).limit_denominator(20)), x0 + 155, 36, 35),
                 ("Treatment and finish", finish, x0, 24, 130), ("Mass", f"{mass:.3g} kg" if mass else "", x0 + 130, 24, 25), ("Units", "mm", x0 + 155, 24, 35)]
         for k, v, x, y, ww in rows:
             a.add_patch(Rectangle((x, y), ww, 12, fill=False, lw=THIN, zorder=6))

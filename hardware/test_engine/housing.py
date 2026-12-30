@@ -225,6 +225,10 @@ def block(p):
     y = b["size"][1] / 2
     for sy, z in ((-1, b["jacket_from"] + 12.0), (1, seat - b["ledge"] - 11.0)):       # coolant in low, out high: G1/2
         s = s.cut(tapped(18.6, (0, sy * (y + 1), z), (0, -sy, 0), y - b["jacket"] / 2 + 6))
+    for x, yy in b["dowels"]:
+        s = s.cut(cylz(8.0, deck - 12.0, deck + 1, x, yy))
+    for y, z in ((35.0, 145.0), (-35.0, 145.0), (35.0, 195.0), (-35.0, 195.0)):            # belt tensioner's bracket (head.py)
+        s = s.cut(tapped(CORE["M8"], (-b["size"][0] / 2, y, z), (1, 0, 0), 14.0))
     return s
 
 
@@ -291,14 +295,6 @@ def spindle(p):
     return s.faces("<X or >X").edges().chamfer(0.5).cut(cylx(10.5, -200, 0))
 
 
-def sleeve(p):
-    """Front end of the crank: holds the gear, and the oil seal runs on it."""
-    k = p["crank"]
-    e = k["pin_length"] / 2 + k["web"] + k["main_length"]
-    s = cylx(p["h"]["front_cover"]["seal"][0], -e - k["nose_length"] - 1.0, p["h"]["gears"]["face"][0])
-    return s.faces("<X").edges().chamfer(2.0).cut(cylx(k["nose_diameter"], -200, 0))
-
-
 def spacer(p, which):
     q = p[f"shaft_{which}"]
     x = q["span"] / 2 + q["bearing_width"] / 2
@@ -314,15 +310,16 @@ def washer(p):
 
 PARTS = {"crankcase": case, "main_cap": cap, "cylinder_block": block, "front_cover": front_cover, "rear_cover": rear_cover, "sump": sump,
          "rear_housing_first": lambda p: rear_housing(p, "first"), "rear_housing_second": lambda p: rear_housing(p, "second"),
-         "idler_spindle": spindle, "front_sleeve": sleeve, "spacer_first": lambda p: spacer(p, "first"), "spacer_second": lambda p: spacer(p, "second"), "thrust_washer": washer,
+         "idler_spindle": spindle, "spacer_first": lambda p: spacer(p, "first"), "spacer_second": lambda p: spacer(p, "second"), "thrust_washer": washer,
          **{f"gear_{n}": (lambda n: lambda p: gear(p, n))(n) for n in ("crank", "idler_right", "idler_left_1", "first_right", "first_left", "second_right", "second_left")}}
 
 
 # ---------------------------------------------------------------- checks
 
 def inertia(v) -> float:
-    """About the x axis, kg m2."""
-    return parts._inertia(v)[0] * 1e-6
+    """About the x axis through the origin, kg m2, as steel."""
+    c = v.Center()
+    return (parts._inertia(v)[0] + v.Volume() * STEEL * (c.y ** 2 + c.z ** 2)) * 1e-6
 
 
 def overlaps(p) -> list:

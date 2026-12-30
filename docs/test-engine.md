@@ -3,9 +3,9 @@
 Stage E2 of the [powertrain plan](powertrain-plan.md). It tests one cylinder of
 the V8, mostly for knock ([test plan](cylinder.md#the-test-engine)).
 
-Status: **seventeen drawings and a general arrangement, for review.** They
-are not approved for manufacture. A qualified engine designer has to check them
-first, and the engine can't be built yet: the parts listed below aren't drawn.
+Status: **27 drawings and a general arrangement, for review.** They are not
+approved for manufacture. A qualified engine designer has to check them first,
+and the engine can't be built yet: the parts listed below aren't drawn.
 
 **[All drawings (PDF)](../hardware/test_engine/out/test_engine_drawings.pdf)**,
 with 3D models in [`out/`](../hardware/test_engine/out/). Sizes come from
@@ -22,27 +22,36 @@ with 3D models in [`out/`](../hardware/test_engine/out/). Sizes come from
 | TE-101 | piston | TE-110 | main bearing caps |
 | TE-102 | piston pin | TE-111 | cylinder block |
 | TE-103 | cylinder liner | TE-112 | balance shaft gears, set of 8 |
-| TE-104 | connecting rod with cap | TE-113 | idler spindles, front sleeve, spacers, thrust washers |
+| TE-104 | connecting rod with cap | TE-113 | idler spindles, spacers, thrust washers |
 | TE-105 | crankshaft | TE-114 | front cover |
 | TE-106 | first-order balance shafts | TE-115 | rear cover |
 | TE-107 | second-order balance shafts | TE-116 | rear bearing housings |
 | TE-108 | flywheel | TE-117 | sump |
 
+The [cylinder head, valves and cam drive](test-engine-head.md) have their own page:
+
+| drawing | part | drawing | part |
+|---|---|---|---|
+| TE-118 | cylinder head, 3 sheets | TE-123 | cam carrier |
+| TE-119 | valves | TE-124 | cam lid, end plates, spark plug tube |
+| TE-120 | valve guide, spring, retainer, keepers | TE-125 | crank pulley |
+| TE-121 | roller finger follower | TE-126 | cam pulley and hub |
+| TE-122 | camshafts | TE-127 | belt drive and tensioner bracket |
+
 ## Not drawn yet
 
 In the order to draw them:
 
-1. cylinder head: draw it, but don't make it before the [alloy samples](head-alloy-tests.md) pass
-2. valves, seats, guides, springs, followers, camshafts and cam drive
-3. head studs and gaskets
-4. oil and water circuits, piston cooling jet, gear oil jets, pumps
-5. intake, exhaust and back-pressure valve
-6. sensors, test stand and the flywheel's containment
+1. head studs and gaskets
+2. oil and water circuits, piston cooling jet, gear oil jets, pumps
+3. intake, exhaust and back-pressure valve
+4. belt guard, sensors, test stand and the flywheel's containment
 
 Bought in: rings, bearing shells (65 x 70 x 30 and 56 x 60 x 19), roller bearings
 (NUP and NU 205 and 204, two of each), six 61904 ball bearings, oil seals
 (55 x 72 x 8 and 115 x 140 x 12), snap rings, O-rings, bolts and studs, spark
-plug, injector, pumps.
+plug with pressure sensor, injector, pumps, timing belt and tensioner, lash
+adjusters, valve springs, valve stem seals, two cam seals (30 x 42 x 7).
 
 ## How it goes together
 
@@ -59,6 +68,8 @@ plug, injector, pumps.
 
 ## What changed while drawing
 
+* **TE-111 and TE-113 are now issue B:** the block has holes for the belt
+  tensioner, and the front sleeve moved to TE-125.
 * **The liner is 10 mm shorter.** The first issue would have been hit by the crank's
   counterweights. Use issue B of TE-103.
 * The crankshaft got a keyway for its gear, larger thrust faces and a 115 mm
@@ -146,11 +157,11 @@ plug, injector, pumps.
 | Gears: center distances off nominal | 0.0000 mm | at most 0.0010 mm | yes |
 | Gears that must not touch: smallest gap | 5.2 mm | at least 3.0 mm | yes |
 | Balance shafts: speed error against crank and twice crank | 0 | at most 0 | yes |
-| Gears: bending at the tooth's root | 87 MPa | at most 300 MPa | yes |
-| Gears: contact pressure | 604 MPa | at most 1,100 MPa | yes |
+| Gears: bending at the tooth's root | 93 MPa | at most 300 MPa | yes |
+| Gears: contact pressure | 623 MPa | at most 1,100 MPa | yes |
 | Gears: speed at the pitch circle | 29 m/s | at most 35 m/s | yes |
 | Idlers: bearing speed | 9,333 rpm | at most 20,000 rpm | yes |
-| Idlers: bearing life at 7,000 engine rpm | 1,984 h | at least 500 h | yes |
+| Idlers: bearing life at 7,000 engine rpm | 1,651 h | at least 500 h | yes |
 | Parts that share space, anywhere in a turn | 0 mm³ | at most 1 mm³ | yes |
 
 | part | mass, kg |

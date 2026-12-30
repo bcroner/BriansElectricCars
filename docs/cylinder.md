@@ -55,8 +55,8 @@ fuel as 3 octane better than its rating, because
 | Piston bowl volume that gives the compression ratio | 14.9 cm³ | at least 0.0 cm³ | yes |
 | Intake valve to piston, cam fully advanced | 3.4 mm | at least 1.5 mm | yes |
 | Exhaust valve to piston, cam at base timing | 6.2 mm | at least 1.5 mm | yes |
-| Intake spring force over valve inertia at 7,400 rpm | 1.79 | at least 1.20 | yes |
-| Exhaust spring force over valve inertia at 7,400 rpm | 1.99 | at least 1.20 | yes |
+| Intake spring force over valve inertia at 7,400 rpm | 1.45 | at least 1.20 | yes |
+| Exhaust spring force over valve inertia at 7,400 rpm | 1.77 | at least 1.20 | yes |
 | Piston pin pressure, small end | 131 MPa | at most 160 MPa | yes |
 | Piston pin pressure, bosses | 109 MPa | at most 160 MPa | yes |
 | Test engine: shaking force left after the balance shafts, 7,000 rpm | 150 N | at most 300 N | yes |

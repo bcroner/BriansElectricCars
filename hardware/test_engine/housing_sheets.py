@@ -30,37 +30,38 @@ def comp(solids):
 
 
 def assembly(p):
+    import head as M
     h, g = p["h"], p["eng"]["geometry"]
-    S = Sheet("TE-100", "General arrangement and parts list", "", "", 0.5, "", None)
+    S = Sheet("TE-100", "General arrangement and parts list", "", "", 1 / 3, "", None, issue="B")
     r, k = g["stroke"] / 2, p["crank"]
     t = h["train"]
     put = lambda s, x=0.0, y=0.0, z=0.0: s.translate((x, y, z))
-    at = lambda n: t[n]["at"]
-    pinz = r + g["rod"]
+    pinz, f = r + g["rod"], p["fire"]
     e = k["pin_length"] / 2 + k["web"] + k["main_length"]
-    s, a, b = 0.5, (92, 168), (270, 168)
+    s, a, b = 1 / 3, (84, 116), (218, 126)
     middle = [H.case(p), put(H.cap(p), 56), put(H.cap(p), -56), H.block(p), put(parts.liner(p), 0, 0, h["deck"]), parts.crank(p), put(parts.rod(p), 0, 0, r), put(parts.piston(p), 0, 0, pinz), put(parts.pin(p), 0, 0, pinz),
-              H.front_cover(p), H.rear_cover(p), H.sump(p), H.sleeve(p), H.gear(p, "crank"), put(parts.flywheel(p), e + k["flange"])]
+              H.front_cover(p), H.rear_cover(p), H.sump(p), M.crank_pulley(p), H.gear(p, "crank"), put(parts.flywheel(p), e + k["flange"])] + [put(q, 0, 0, f) for q in (M.head(p), M.carrier(p), M.lid(p), M.plug_tube(p))]
     for v in middle:
         S.section(v.val(), a, (0, 0, 0), NY, X, scale=s, behind=False)
-    S.center((a[0] - 70, a[1]), (a[0] + 78, a[1])); S.center((a[0], a[1] - 88), (a[0], a[1] + 118))
-    S.ax.text(a[0] - 8, a[1] - 106, "Section along the crank, piston at the top", ha="center", fontsize=7.5, weight="bold")
-    train = comp([put(H.gear(p, n), 0, *q["at"]) for n, q in t.items() if n != "chain"])
-    S.view(H.case(p).val(), b, NX, NY, hidden=False, scale=s); S.view(train, b, NX, NY, hidden=False, scale=s)
-    S.ax.text(b[0], b[1] - 68, "Front, cover removed: the balance shafts' gears", ha="center", fontsize=7.5, weight="bold")
-    names = {"crank": "crank\n40", "idler_right": "idler\n40", "first_right": "1st\n40", "second_right": "2nd\n20", "idler_left_1": "idler\n30", "idler_left_2": "idler\n30", "first_left": "1st\n40", "second_left": "2nd\n20"}
-    for n, w in names.items():
-        y, z = at(n)
-        S.ax.text(b[0] - s * y, b[1] + s * z, w, ha="center", va="center", fontsize=5.2, bbox=dict(fc="white", ec="none", pad=0.3), zorder=10)
-    S.dim((a[0] + s * -108, a[1] - 60), (a[0] + s * 139, a[1] - 60), a[1] - 96, "247 over the flywheel", size=6)
-    S.dim((b[0] - 95, b[1] - 60), (b[0] + 95, b[1] - 60), b[1] - 78, "380", size=6)
-    S.dim((a[0] - 65 * s, a[1] + s * h["deck"]), (a[0] - 108 * s, a[1]), a[0] - 70, f"{h['deck']:.1f} deck height", along="y", size=6)
-    rows = [("no.", "part", "qty", "no.", "part", "qty")]
-    left = [("TE-101", "piston", "1"), ("TE-102", "piston pin", "1"), ("TE-103", "cylinder liner", "1"), ("TE-104", "connecting rod", "1"), ("TE-105", "crankshaft", "1"), ("TE-106", "first-order shaft", "2"), ("TE-107", "second-order shaft", "2"), ("TE-108", "flywheel", "1"), ("TE-109", "crankcase", "1")]
-    right = [("TE-110", "main bearing cap", "2"), ("TE-111", "cylinder block", "1"), ("TE-112", "gears, set of 8", "1"), ("TE-113", "spindles, sleeve, spacers, washers", "set"), ("TE-114", "front cover", "1"), ("TE-115", "rear cover", "1"), ("TE-116", "rear bearing housings", "2 + 2"), ("TE-117", "sump", "1"), ("", "bought in: see docs/test-engine.md", "")]
-    table(S, (222, 296 - 12), (14, 42, 12, 14, 62, 14), rows + [l + q for l, q in zip(left, right)], 5.4, 3.7)
-    S.ax.text(14, 50, "The cylinder head, valves, cam drive, oil and water circuits are not in this set yet.", fontsize=6.6)
-    S.ax.text(14, 45, "Sides are named as seen from the front. The crank turns clockwise from there.", fontsize=6.6)
+    S.center((a[0] - 60, a[1]), (a[0] + 60, a[1])); S.center((a[0], a[1] - 60), (a[0], a[1] + 146))
+    S.ax.text(a[0], a[1] - 86, "Section along the crank, piston at the top", ha="center", fontsize=7.5, weight="bold")
+    cams = M.V.cams_at(p)
+    front = [H.case(p), H.block(p), H.front_cover(p), H.sump(p)] + [put(q, 0, 0, f) for q in (M.head(p), M.carrier(p), M.lid(p))] + [put(M.end_plate(p, n), 0, *cams[n]) for n in cams]
+    S.view(comp(front + [M.tensioner_bracket(p), M.crank_pulley(p)] + [put(M.cam_pulley(p).union(M.cam_hub(p)), 0, *cams[n]) for n in cams]), b, NX, NY, hidden=False, scale=s)
+    B = M.V.belt(p)
+    P = lambda q: (b[0] - s * q[0], b[1] + s * q[1])
+    for _, _, q0, q1 in B["strands"]:
+        S.ax.plot(*zip(P(q0), P(q1)), lw=1.6, color="#a05a20", zorder=9)
+    S.ax.text(b[0], b[1] - 63.5, "From the front, without belt guard and flywheel", ha="center", fontsize=7.5, weight="bold")
+    tall = f + p["hd"]["carrier"]["top"] + 10
+    S.dim((a[0] - 48, a[1] - s * 170), (a[0] - 24, a[1] + s * tall), 22, f"{tall + 170:.0f}", along="y", size=6)
+    S.dim((a[0] - s * 141, a[1] - 60), (a[0] + s * 139, a[1] - 66), a[1] - 76, "280 over the flywheel", size=6); S.dim((b[0] - 190 * s, b[1] + 40), (b[0] + 190 * s, b[1] + 40), b[1] + 48, "380", size=6)
+    rows = [("no.", "part", "qty")] + [("TE-101", "piston", "1"), ("TE-102", "piston pin", "1"), ("TE-103", "cylinder liner", "1"), ("TE-104", "connecting rod", "1"), ("TE-105", "crankshaft", "1"), ("TE-106", "first-order balance shaft", "2"), ("TE-107", "second-order balance shaft", "2"), ("TE-108", "flywheel", "1"), ("TE-109", "crankcase", "1"),
+             ("TE-110", "main bearing cap", "2"), ("TE-111", "cylinder block", "1"), ("TE-112", "balance shaft gears", "8"), ("TE-113", "spindles, spacers, thrust washers", "set"), ("TE-114", "front cover", "1"), ("TE-115", "rear cover", "1"), ("TE-116", "rear bearing housings", "2 + 2"), ("TE-117", "sump", "1"),
+             ("TE-118", "cylinder head", "1"), ("TE-119", "valves", "2 + 2"), ("TE-120", "guides, springs, retainers, keepers", "4 each"), ("TE-121", "roller finger follower", "4"), ("TE-122", "camshafts", "1 + 1"), ("TE-123", "cam carrier", "1"), ("TE-124", "cam lid, end plates, plug tube", "set"), ("TE-125", "crank pulley", "1"), ("TE-126", "cam pulley and hub", "2"), ("TE-127", "belt drive, tensioner bracket", "1")]
+    table(S, (308, 286), (18, 62, 14), rows, 6.0, 4.6)
+    S.notes((308, 150), ["Bought-in parts: see docs/test-engine.md.", "Not in this set yet: studs and gaskets, oil and", "   water circuits, intake, exhaust, belt guard,", "   sensors and test stand.",
+                         "Sides are named as seen from the front.", "   The crank turns clockwise from there."], 6.2)
     return S
 
 
@@ -163,7 +164,7 @@ def main_cap(p):
 def block(p):
     h, li = p["h"], p["liner"]; b, c, deck = h["block"], h["case"], h["deck"]
     v = H.block(p).val()
-    S = Sheet("TE-111", "Cylinder block", c["material"], "Machined at joints and bores; coolant space as cast", 1.0, "1", v.Volume() * c["density"])
+    S = Sheet("TE-111", "Cylinder block", c["material"], "Machined at joints and bores; coolant space as cast", 1.0, "1", v.Volume() * c["density"], issue="B")
     a, d, z = (105, 40), (280, 193), lambda q: 40 + q - 0.0
     S.section(v, a, (0, 0, 0), X, Y, None); S.view(v, d, Z, X, hidden=False, label="From above", drop=4)
     od, seat = p["eng"]["geometry"]["bore"] + 2 * li["wall"], deck - li["flange_height"]
@@ -187,10 +188,12 @@ def block(p):
     S.frame((262, 88), "perpendicular", "0.015", "A"); S.ax.text(260, 90.4, "bores to the lower joint face A:", ha="right", va="center", fontsize=6.2)
     S.frame((262, 80), "parallel", "0.015", "A"); S.ax.text(260, 82.4, "deck and liner seat, Ra 0.8:", ha="right", va="center", fontsize=6.2)
     S.frame((262, 72), "coaxial", "0.02"); S.ax.text(260, 74.4, "the four bores and the spigot:", ha="right", va="center", fontsize=6.2)
-    S.notes((14, 60), ["The liner must stand 0.05 to 0.08 above the deck when seated. Measure it at four places.",
+    S.notes((14, 64), ["The liner must stand 0.05 to 0.08 above the deck when seated. Measure it at four places.",
                        "Leak test the coolant space at 6 bar for 10 minutes, liner fitted, both plugs in.",
                        f"Four {b['stud']} studs, class 12.9, run through head and block into the crankcase: {p['eng']['structure']['head_bolt_clamp_kn']:.0f} kN each.",
                        "With the head off, hold the block down by a plate before turning the crank.",
+                       "Front face: 4 x M8 x 14 at y ±35, 145 and 195 above the crank's axis, for the belt tensioner (TE-127).",
+                       "Deck: 2 x Ø8 H7 x 12 for dowels to the head, at x 58, y -20 and x -58, y 20, position 0.02 to the liner's bore.",
                        "Coolant goes through this block and the head on separate circuits, so each one's heat can be measured."], 6.0)
     return S
 
@@ -219,24 +222,20 @@ def gears(p):
                         "Each tooth's flanks inspected for grinding burn (nital etch). Magnetic particle inspection, 100 %.",
                         "Each mesh needs an oil jet on the side where the teeth meet, Ø1.0 at 4 bar.",
                         "Mirror pairs do not swap sides: 1L and 1R, and 2L and 2R, have different keyway angles.",
-                        "Hold the crank gear by the sleeve and the M16 screw; the shaft gears by an M6 screw and a 3 mm washer."], 6.2)
+                        "The crank pulley (TE-125) and its M16 screw hold the crank gear; an M6 screw and a 3 mm washer hold each shaft gear."], 6.2)
     return S
 
 
 def small(p):
     h = p["h"]; G, t = h["gears"], h["thrust"]
-    S = Sheet("TE-113", "Idler spindle, sleeve, spacers, thrust washers", "42CrMo4, 900 MPa; washers steel with bearing metal", "Spindle and sleeve nitrided, then ground", 1.5, "see each part", None)
+    S = Sheet("TE-113", "Idler spindle, spacers, thrust washers", "42CrMo4, 900 MPa; washers steel with bearing metal", "Spindle nitrided, then ground", 1.5, "see each part", None, issue="B")
     s = 1.5
-    sp, sl, tw = H.spindle(p).val().translate(_v(-H_x(p))), H.sleeve(p).val().translate(_v(104.0)), H.washer(p).val()
-    a, b, d, e, f = (96, 220), (190, 212), (322, 200), (84, 130), (150, 130)
+    sp, tw = H.spindle(p).val().translate(_v(-H_x(p))), H.washer(p).val()
+    a, d = (110, 220), (290, 200)
     S.section(sp, a, (0, 0, 0), NY, X, "Idler spindle, 3 needed", drop=22); S.center((a[0] - 38, a[1]), (a[0] + 24, a[1]))
     S.note((a[0] - s * 10, a[1] + s * 10), (a[0] - 30, a[1] + 36), "Ø20 h5, Ra 0.4", ha="center"); S.note((a[0] + s * 5, a[1] + s * 10), (a[0] + 34, a[1] + 30), "Ø20 h6, into the case")
     S.note((a[0] - s * 1, a[1] + s * 13), (a[0] + 8, a[1] + 42), "Ø26 x 2.00 ±0.01"); S.note((a[0] - s * 8, a[1] - s * 5.25), (a[0] - 36, a[1] - 30), "Ø10.5", ha="center")
     S.dim((a[0] - s * 19.9, a[1] - s * 10), (a[0] - s * 2, a[1] - s * 13), a[1] - 34, "17.9 ±0.02", size=6); S.dim((a[0], a[1] - s * 10), (a[0] + s * 9.8, a[1] - s * 10), a[1] - 27, "9.8", size=6)
-    S.section(sl, b, (0, 0, 0), NY, X, "Front sleeve, 1 needed", drop=16); S.center((b[0] - 28, b[1]), (b[0] + 28, b[1]))
-    S.note((b[0], b[1] + s * 27.5), (b[0], b[1] + 58), "Ø55 h9, Ra 0.2 to 0.4, no spiral marks", ha="center"); S.note((b[0] + s * 8, b[1] - s * 22.5), (b[0] + 32, b[1] - 24), "Ø45 G6")
-    k = p["crank"]; L = k["pin_length"] / 2 + k["web"] + k["main_length"] + k["nose_length"] + 1.0 + G["face"][0]
-    S.dim((b[0] - s * L / 2, b[1] - s * 27.5), (b[0] + s * L / 2, b[1] - s * 27.5), b[1] - 52, f"{L:.0f} ±0.02")
     S.view(tw, d, X, Y, hidden=False, label="Thrust half washer, 4 needed")
     S.dim((d[0] - s * t["outside"] / 2, d[1]), (d[0] + s * t["outside"] / 2, d[1]), d[1] + s * 45 + 8, f"Ø{t['outside']:.0f} -0.2/-0.4"); S.dim((d[0] - s * t["inside"] / 2, d[1]), (d[0] + s * t["inside"] / 2, d[1]), d[1] + 18, f"Ø{t['inside']:.0f} +0.3/0")
     S.ax.text(d[0], d[1] - 14, f"{t['thickness']:.2f} ±0.01 thick; bearing metal on the crank's side, two oil grooves;\npinned to the case by one Ø3 pin, 1.5 below the surface", ha="center", va="top", fontsize=6.4)

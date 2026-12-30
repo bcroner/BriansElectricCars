@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Drawing set TE-100 to TE-117: out/test_engine_drawings.pdf, from the solids in parts.py and housing.py."""
+"""Drawing set TE-100 to TE-127: out/test_engine_drawings.pdf, from the solids in parts.py, housing.py and head.py."""
 from __future__ import annotations
 
 import math
@@ -11,6 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import parts  # noqa: E402  (puts ../common on the path)
 import housing  # noqa: E402
+import head as head_parts  # noqa: E402
+import head_sheets  # noqa: E402
 import housing_sheets  # noqa: E402
 from sheet import Sheet  # noqa: E402
 
@@ -244,11 +246,11 @@ def flywheel(p):
 
 def main() -> int:
     from matplotlib.backends.backend_pdf import PdfPages
-    p = housing.load()
+    p = head_parts.load()
     out = os.path.join(HERE, "out")
     os.makedirs(out, exist_ok=True)
     with PdfPages(os.path.join(out, "test_engine_drawings.pdf"), metadata={"CreationDate": None, "Title": "Open V8 test engine drawings"}) as pdf:
-        for fn in (housing_sheets.assembly, piston, pin, liner, rod, crank, lambda q: shaft(q, "shaft_first", "TE-106", "First-order balance shaft"), lambda q: shaft(q, "shaft_second", "TE-107", "Second-order balance shaft"), flywheel, *housing_sheets.SHEETS):
+        for fn in (housing_sheets.assembly, piston, pin, liner, rod, crank, lambda q: shaft(q, "shaft_first", "TE-106", "First-order balance shaft"), lambda q: shaft(q, "shaft_second", "TE-107", "Second-order balance shaft"), flywheel, *housing_sheets.SHEETS, *head_sheets.SHEETS):
             fn(p).save(pdf)
     return 0
 

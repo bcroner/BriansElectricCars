@@ -1,0 +1,142 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Test engine: cylinder head, valves, cams and cam drive. mm, N, MPa.
+# Chamber, valve places, ports, water jacket and lifts come from ../engine_v8 (cylinder.toml, fea.toml, engine.toml).
+# z = 0 at the head's gasket face. In a valve's own plane: w runs up its stem from the seat, u runs outward, square to it.
+
+[valve]
+length = 113.0
+stem = 6.0
+face_angle = 45.0
+margin = 1.2                     # cylindrical edge of the head
+seat_width = 1.4
+tulip = 9.0                      # fillet radius under the head
+sodium_bore = 3.2                # exhaust only
+groove = 7.0                     # keeper groove's center below the tip
+intake_material = "Steel X45CrSi9-3, stem chromed, tip hardened 55 HRC"
+exhaust_material = "NiCr20TiAl (Alloy 80A), hollow stem two-thirds full of sodium, tip hard-faced"
+density = 7.8e-6
+
+[seat]                           # copper alloy melted onto the head by laser: pressed-in rings would cut into the cooling passages
+clad_over = 0.8                  # the groove's radius beyond the valve head
+clad_depth = 2.4
+
+[guide]
+outside = 11.0
+bottom = 42.0                    # w
+top = 77.0
+clearance = 0.030
+clearance_exhaust = 0.045
+
+[spring]                         # one per valve; force and rate from cylinder.toml
+wire = 4.1
+mean = 24.5
+active = 4.0
+seat_w = 65.0                    # floor of the pocket
+washer = 1.5
+installed = 39.0
+shear_modulus = 80000.0
+tensile = 2050.0
+solid_gap_min = 1.5
+order_min = 9.0                  # natural frequency over cam frequency at top speed
+pocket = 31.0
+
+[follower]                       # roller finger; pivot outside, cam between pivot and valve
+pivot = [34.0, 117.5]            # u, w of the ball's center, valve closed
+roller_u = 14.5
+roller_w = 119.5
+roller_radius = 9.0
+roller_width = 8.0
+pad_radius = 10.0
+width = 15.0
+mass_at_valve_g = 20.0           # body and roller about the pivot, from the solids
+retainer_g = 8.5                 # titanium, with keepers
+pivot_load_max = 2500.0
+
+[adjuster]                       # hydraulic lash adjuster, bought in
+diameter = 12.0
+top = 110.0                      # w
+bottom = 84.0
+
+[camshaft]
+base_radius = 15.0
+lobe_width = 11.0
+journal = 43.0                   # larger than the lobes: the shaft slides in from the front
+core = 24.0
+nose = 30.0
+hub_seat = 25.0
+hub_seat_from = -112.0           # x
+end = -138.0
+oil_bore = 10.0
+material = "16MnCr5, lobes and journals case hardened 0.8 to 1.0 after grinding, 60 +2 HRC"
+hertz_max = 1500.0
+concave_radius_min = 35.0        # room for a 60 mm grinding wheel
+clearance = [0.040, 0.075]
+
+[head]
+half_length = 65.0
+half_width = 78.0
+half_width_top = 100.0
+shoulder = [84.0, 109.0]         # z where the upper part starts and ends
+cavity_floor = 72.0
+cavity_half_length = 57.0
+cavity_half_width = 60.0
+washer = 26.0                    # hardened, under each stud nut
+plug_seat = 38.0                 # z
+plug_socket = 20.5
+plug_tube = 26.0
+bearing_max = 170.0              # allowed under the washers
+
+[ports]
+# degrees up from the gasket face after the bend; the V8 concept has 22 for both: lower here, so that the lash adjusters fit above
+intake_deg = 20.0
+exhaust_deg = 17.0
+
+[water]                          # an inner chamber round the spark plug, reached only through the four small passages
+divider = [27.0, -19.5, 17.0]    # half length in x, and y from, to: a wall between inner and outer water
+divider_wall = 2.5
+outlet = 11.0
+outlet_y = -3.3
+outlet_z = 51.0
+riser_x = 20.5
+inlet = [-35.0, 20.0, 11.0]      # y, z, diameter; on the front and rear faces
+vent = 1.5
+speed = 8.0                      # m/s in the passages, as fea.py assumes
+heat_kw = 9.0                    # into the head with ports and valves
+rise_max_c = 8.0
+drop_max_kpa = 100.0
+
+[injector]                       # side mounted under the intake ports; fit to the injector that is bought
+tip = [35.0, 4.2]                # y, z where its axis meets the chamber
+angle_deg = 27.0
+tip_bore = 8.0
+tip_length = 18.0
+body_bore = 21.5
+
+[carrier]                        # carries both camshafts, bolted on after the head is clamped down
+top = 169.0
+wall = 8.0
+end_block = 40.0                 # x where the end bearings start
+center_half = 7.0
+block_inner = 40.0               # the end blocks and center webs reach in to this y
+housing_wall = 5.0
+bolt_y = 93.5
+bolt_x = [0.0, 33.0, 61.0]
+material = "Aluminum EN AW-7075-T7351 plate"
+
+[cam_drive]                      # dry toothed belt in front of the engine
+pitch = 8.0
+crank_teeth = 24
+cam_teeth = 48
+belt_width = 20.0
+belt_teeth = 150
+plane = -126.0                   # x of the belt's center
+pulley_width = 26.0
+tensioner_radius = 30.0
+tensioner_z = 170.0              # above the crank
+pretension = 350.0               # each strand
+belt_max = 1700.0                # working tension of this belt, typical catalog value
+wrap_teeth_min = 6
+crank_bolt_clamp = 100000.0      # M16, 10.9
+friction = 0.12
+slip_safety = 3.0
+adjust_deg = 13.0                # each way at the cam

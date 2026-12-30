@@ -88,6 +88,7 @@ ledge = 7.0                      # metal under the liner's flange
 stud = "M11x1.25"
 stud_hole = 12.0
 spigot_length = 30.0
+dowels = [[58.0, -20.0], [-58.0, 20.0]]          # to the head, x and y; 8 mm, 12 deep
 
 [front_cover]
 end = -108.0

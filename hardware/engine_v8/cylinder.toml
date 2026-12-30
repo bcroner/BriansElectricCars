@@ -29,8 +29,8 @@ port_area_ratio = 0.85          # narrowest port area over valve area
 charge_motion = "tumble ports; flow coefficient to be measured on a flow bench"
 
 [valvetrain]                    # roller finger followers
-intake_mass_g = 78.0            # valve, retainer, a third of the spring, follower at the valve
-exhaust_mass_g = 74.0           # hollow, sodium filled
+intake_mass_g = 96.0            # from hardware/test_engine: valve, retainer, a third of the spring, follower at the valve
+exhaust_mass_g = 83.0           # hollow, sodium filled
 spring_seat_n = 270.0
 spring_rate_n_mm = 48.0
 control_speed_rpm = 7400.0      # engine speed the spring must control

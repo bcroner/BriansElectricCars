@@ -11,7 +11,7 @@ import numpy as np
 HW = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 for d in ("cooling", "safety_cell", "engine_v8", "brakes", "gearbox", "suspension", "test_engine", "head_alloy_samples"):
     sys.path.insert(0, os.path.join(HW, d))
-import brakes, cooling, cylinder, engine, evaluate, gearbox, housing, parts, safety_cell, samples, suspension  # noqa: E402,E401
+import brakes, cooling, cylinder, engine, evaluate, gearbox, head, head_clash, housing, parts, safety_cell, samples, suspension, valvetrain  # noqa: E402,E401
 
 
 def toml(path):
@@ -309,6 +309,52 @@ class TestBalanceGears(unittest.TestCase):
             self.assertAlmostEqual(fy, 0, places=9)
             top = max(top, abs(fz))
         self.assertLess(top, 0.02 * m * r)
+
+
+class TestValveTrain(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.p = head.load()
+
+    def test_follower_gives_the_lift(self):
+        """Turn the follower's pad by hand and measure how far its lowest point has gone down."""
+        f, T = self.p["hd"]["follower"], self.p["hd"]["valve"]["length"]
+        pu, pw = f["pivot"]
+        for lift in (0.0, 2.0, 5.5, 10.5):
+            a = float(valvetrain.follower(self.p["hd"], lift)[0])
+            w = pw + (-pu) * math.sin(a) + (T + f["pad_radius"] - pw) * math.cos(a)
+            self.assertAlmostEqual(T - (w - f["pad_radius"]), lift, places=9)
+
+    def test_lobes_touch_the_roller(self):
+        for n in ("intake", "exhaust"):
+            self.assertLess(max(head_clash.lobe_fit(self.p, n)), 0.005)
+
+    def test_mirrored_lobe_would_not_fit(self):
+        q = valvetrain.polar
+        try:
+            valvetrain.polar = lambda *a: (lambda t: (t[0], t[1][::-1]))(q(*a))
+            self.assertGreater(max(head_clash.lobe_fit(self.p, "intake")), 0.1)
+        finally:
+            valvetrain.polar = q
+
+    def test_belt_path(self):
+        """Open belt over the same wheels without the tensioner is the shortest path; ours is longer, tangent, and turns once in all."""
+        b = valvetrain.belt(self.p)
+        self.assertAlmostEqual(sum(b["wrap"]), 2 * math.pi, places=9)
+        self.assertLess(b["off_tangent"], 1e-9)
+        from shapely.geometry import MultiPoint, Point
+        c = valvetrain.cams_at(self.p)
+        hull = MultiPoint([(0, 0)]).buffer(b["rk"], 256).union(Point(c["intake"]).buffer(b["rc"], 256)).union(Point(c["exhaust"]).buffer(b["rc"], 256)).convex_hull.length
+        self.assertGreater(b["length"], hull)
+        self.assertLess(b["length"], hull + 30)
+
+    def test_spring_rate(self):
+        s = valvetrain.spring(self.p)
+        self.assertAlmostEqual(s["rate"], 80000 * 4.1 ** 4 / (8 * 24.5 ** 3 * 4), places=9)
+
+    def test_head_water_has_two_spaces(self):
+        self.assertEqual(len(head.water(self.p, passages=False).solids().vals()), 2)      # joined only by the small passages
+        self.assertEqual(len(head.water(self.p).solids().vals()), 1)
 
 
 if __name__ == "__main__":
