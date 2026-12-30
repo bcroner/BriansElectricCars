@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Moving parts and liner of the single-cylinder test engine, detailed. mm, N, MPa.
+# Bore, stroke, rod, pin and journal sizes come from ../engine_v8. Concept, not validated.
+
+[load]
+overspeed_rpm = 7400.0           # valve control speed; the strength checks use it
+
+[pin]                            # piston pin
+bore = 12.0
+length = 56.0
+stress_max = 550.0               # peak bending, case-hardened and coated
+material = "16MnCr5, case hardened 0.6 to 0.9, 60 +2 HRC, core 1000 to 1300 MPa"
+
+[liner]
+wall = 4.5
+flange_diameter = 104.0
+flange_height = 8.0
+length = 144.0
+undercut = 1.0                   # radius under the flange
+seal_grooves = [[118.0, 3.6], [127.0, 3.6]]     # from the top face, width
+seal_groove_depth = 2.2
+seal_land = 98.0                 # outside diameter where the O-rings sit
+tensile = 400.0
+fatigue = 150.0                  # reversed
+material = "Centrifugally cast bainitic iron, tensile 400 MPa minimum, 270 to 320 HB"
+
+[rod]
+width_big = 20.9                 # same as the V8, so the same rod can be tested
+width_small = 24.7
+shell = 2.0                      # big-end bearing shell, each side
+bush = 1.5                       # small-end bush, each side
+small_od = 39.0
+ring = 6.0                       # metal around the big-end housing, rod side
+cap = 12.4                       # and in the cap
+bolt = 8.0
+bolt_hole = 8.2
+bolt_x = 36.0                    # from the rod's center line
+half_width_max = 41.5            # must pass up through the bore
+bolt_clamp = 36000.0             # M8x1, 2000 MPa class rod bolt, tightened by stretch
+flange = 5.3                     # H-section
+web = 4.8
+depth_top = 25.0                 # section depth across the crank, near the pin and near the crank
+depth_bottom = 30.0
+width_shank = 19.0
+yield = 930.0
+fatigue = 480.0
+modulus = 205000.0
+material = "Steel 300M or 4340 billet, quenched and tempered, 1100 MPa tensile minimum"
+
+[crank]
+pin_length = 26.0                # between the webs; the piston guides the rod sideways
+web = 24.0
+web_width = 100.0
+main_length = 38.0
+fillet = 3.0
+flange_diameter = 114.0
+flange = 18.0
+flange_bolts = 8
+flange_bolt = "M12x1.25"
+flange_bolt_circle = 88.0
+flange_bolt_clamp = 60000.0
+spigot = 50.0
+nose_diameter = 45.0
+nose_length = 42.0
+counterweight_radius = 82.0
+oil_hole = 5.0
+oil_exit_deg = 75.0              # on the pin, from the throw, in the direction of rotation
+stress_factor = 4.3              # as in the V8's own check
+tensile = 1050.0
+fatigue = 620.0                  # nitrided, reversed
+material = "Steel 42CrMo4 billet, 1000 to 1100 MPa, nitrided 0.4 deep, 600 HV minimum"
+
+[shaft_first]                    # two, at crank speed
+radius = 44.0
+bearing = "NU 205"
+bearing_bore = 25.0
+bearing_width = 15.0
+bearing_rating = 29000.0         # N, dynamic, typical catalog value for plain NU 205
+bearing_speed = 15000.0
+body = 34.0                      # shaft between the shoulders
+span = 98.0                      # bearing center to center
+[shaft_second]                   # two, at twice crank speed
+radius = 36.0
+bearing = "NU 204"
+bearing_bore = 20.0
+bearing_width = 14.0
+bearing_rating = 25000.0
+bearing_speed = 19000.0
+body = 28.0
+span = 96.0
+[shafts]
+drive_diameter = 18.0            # seat for the drive gear
+drive_length = 26.0
+yield = 700.0
+life_hours_min = 500.0
+material = "Steel 42CrMo4, quenched and tempered, 900 to 1100 MPa"
+
+[flywheel]
+diameter = 400.0
+width = 46.0
+bore = 50.0
+yield = 550.0
+burst_factor = 1.25              # overspeed it must survive without yielding, over 7,400 rpm
+material = "Steel 42CrMo4 forging, 550 MPa yield minimum, ultrasonic tested"
+
+[piston]                         # shape in ../engine_v8/fea.toml
+cold_crown_clearance = 0.42      # on diameter, at the top land
+cold_skirt_clearance = 0.06
+material = "Steel 42CrMo4, 900 to 1050 MPa"

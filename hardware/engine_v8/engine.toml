@@ -59,7 +59,7 @@ speed_max_rpm = 7000.0
 
 [structure]
 piston_assembly_kg = 0.73  # steel piston 0.58 (fea.py), pin 0.12, rings 0.03
-rod_kg = 0.60
+rod_kg = 0.80              # with cap, shells and bolts; from hardware/test_engine
 rod_small_end_share = 0.30
 rod_section_mm2 = 235.0
 rod_yield_mpa = 750.0      # forged micro-alloyed steel

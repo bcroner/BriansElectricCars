@@ -14,7 +14,7 @@ and turbocharger cartridges, are still bought.
 | stage | what is made | passed when |
 |---|---|---|
 | E1 | detailed design of one cylinder: ports, chamber, piston, cams, cooling ([first pass done](cylinder.md), [piston and head stress done](piston-and-head.md)) | flow and stress simulations support the [concept](engine.md) |
-| E2 | **single-cylinder test engine** | it holds the V8's full load per cylinder on 91 AKI fuel without knock, inside the pressure and exhaust temperature limits |
+| E2 | **single-cylinder test engine** ([alloy samples ready to order](head-alloy-tests.md), [first drawings](test-engine.md)) | it holds the V8's full load per cylinder on 91 AKI fuel without knock, inside the pressure and exhaust temperature limits |
 | E3 | full V8 design: block, heads, crank, oil and water circuits, torsional vibration | independent design review; no open safety-critical item |
 | E4 | first V8s on a test bed, with open control software | 485 kW and 820 Nm measured; heat and fuel inside the [powertrain interface](powertrain-interface.md) |
 | E5 | durability and emissions engines | full-load endurance completed; emissions on target with aged catalysts |

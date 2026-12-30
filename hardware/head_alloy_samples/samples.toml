@@ -1,0 +1,145 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Stage T0: samples that must prove the cylinder head's alloy. mm, MPa, deg C.
+# The strengths to prove come from [head_printed] in ../engine_v8/fea.toml.
+
+[print]
+alloy = "AA8A61.50 (Al-Fe-Zr, Aheadd CP1)"
+reserve = "Al-Mn-Ni-Cu-Zr (Aheadd HT1, heat treatment 2)"
+aging = "4 h at 400 °C in air or argon"
+exposure = "500 h at 250 ±5 °C in air"
+blank_diameter = 15.0
+blank_length = 105.0
+
+[tensile]                     # round, 5D gauge length, threaded ends
+diameter = 6.0
+gauge = 30.0
+parallel = 36.0
+radius = 8.0
+end_core = 10.0
+thread = "M12x1.25"
+thread_diameter = 12.0
+end = 15.0
+[fatigue]                     # smooth ends for a collet
+diameter = 6.0
+parallel = 15.0
+radius = 48.0
+end_diameter = 12.0
+end = 25.0
+[strain]                      # strain controlled, extensometer on the parallel length
+diameter = 6.0
+parallel = 18.0
+radius = 24.0
+end_diameter = 12.0
+end = 25.0
+[disc]
+diameter = 12.7
+thickness = 2.5
+[rod]
+diameter = 6.0
+length = 25.0
+[block]                       # the head's thin passages, printed closed and tested
+size = [96.0, 40.0, 24.0]
+passage = 3.5
+wall = 1.6                    # thinnest metal left beside a passage
+bent_angle_deg = 9.0
+bend_height = 4.0             # top of the bend above the middle
+port = "G1/8"
+
+[accept]
+confidence = 0.95             # that at least this share of the metal is better than the bound:
+share = 0.90
+conductivity_min = 180.0
+fatigue_run_cycles = 1.0e8
+fatigue_level_factor = 1.10   # run-outs are tested this much above the strength needed
+strain_range_percent = 0.40
+strain_cycles_min = 10000
+
+# count, temperature, exposed to 500 h heat, print direction
+[[test]]
+id = "A1"
+what = "tensile"
+method = "ASTM E21"
+temperature = 175
+exposed = true
+direction = "upright"
+count = 10
+[[test]]
+id = "A2"
+what = "tensile"
+method = "ASTM E21"
+temperature = 250
+exposed = true
+direction = "upright"
+count = 5
+[[test]]
+id = "A3"
+what = "tensile"
+method = "ASTM E8/E8M"
+temperature = 20
+exposed = true
+direction = "upright"
+count = 5
+[[test]]
+id = "A4"
+what = "tensile"
+method = "ASTM E21"
+temperature = 175
+exposed = true
+direction = "flat"
+count = 5
+[[test]]
+id = "A5"
+what = "tensile"
+method = "ASTM E21"
+temperature = 175
+exposed = false
+direction = "upright"
+count = 3
+[[test]]
+id = "B1"
+what = "fatigue, staircase to 10 million cycles"
+method = "ASTM E466, fully reversed"
+temperature = 175
+exposed = true
+direction = "upright"
+count = 15
+[[test]]
+id = "B2"
+what = "fatigue, held at one level to 100 million cycles"
+method = "ASTM E466, fully reversed"
+temperature = 175
+exposed = true
+direction = "upright"
+count = 4
+[[test]]
+id = "C1"
+what = "strain cycling, 60 s hold hot in compression"
+method = "ASTM E606"
+temperature = 250
+exposed = true
+direction = "upright"
+count = 4
+[[test]]
+id = "D1"
+what = "heat conduction at 25, 100, 175 and 250 °C"
+method = "ASTM E1461, with heat capacity and density"
+temperature = 250
+exposed = true
+direction = "both"
+count = 6
+[[test]]
+id = "D2"
+what = "expansion to 250 °C, and stiffness"
+method = "ASTM E228, ASTM E1876"
+temperature = 250
+exposed = true
+direction = "both"
+count = 4
+[[test]]
+id = "E1"
+what = "passage block"
+method = "SA-105"
+temperature = 20
+exposed = false
+direction = "as the head"
+count = 2

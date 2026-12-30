@@ -1,0 +1,12 @@
+set,test,method,temperature_c,500 h at 250 C first,print direction,samples,drawing,must reach
+A1,tensile,ASTM E21,175,yes,upright,10,SA-101,yield 225 MPa as a lower bound
+A2,tensile,ASTM E21,250,yes,upright,5,SA-101,yield 150 MPa as a lower bound
+A3,tensile,ASTM E8/E8M,20,yes,upright,5,SA-101,yield 270 MPa as a lower bound
+A4,tensile,ASTM E21,175,yes,flat,5,SA-101,yield 225 MPa as a lower bound
+A5,tensile,ASTM E21,175,no,upright,3,SA-101,for comparison
+B1,"fatigue, staircase to 10 million cycles","ASTM E466, fully reversed",175,yes,upright,15,SA-102,77 MPa
+B2,"fatigue, held at one level to 100 million cycles","ASTM E466, fully reversed",175,yes,upright,4,SA-102,all unbroken at 85 MPa
+C1,"strain cycling, 60 s hold hot in compression",ASTM E606,250,yes,upright,4,SA-103,10000 cycles at 0.4 % range
+D1,"heat conduction at 25, 100, 175 and 250 °C","ASTM E1461, with heat capacity and density",250,yes,both,6,SA-104,"180 W/mK or more, 100 to 250 C"
+D2,"expansion to 250 °C, and stiffness","ASTM E228, ASTM E1876",250,yes,both,4,SA-104,report
+E1,passage block,SA-105,20,no,as the head,2,SA-105,notes on SA-105

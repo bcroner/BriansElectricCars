@@ -9,9 +9,9 @@ import unittest
 import numpy as np
 
 HW = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-for d in ("cooling", "safety_cell", "engine_v8", "brakes", "gearbox", "suspension"):
+for d in ("cooling", "safety_cell", "engine_v8", "brakes", "gearbox", "suspension", "test_engine", "head_alloy_samples"):
     sys.path.insert(0, os.path.join(HW, d))
-import brakes, cooling, cylinder, engine, gearbox, safety_cell, suspension  # noqa: E402,E401
+import brakes, cooling, cylinder, engine, evaluate, gearbox, parts, safety_cell, samples, suspension  # noqa: E402,E401
 
 
 def toml(path):
@@ -188,6 +188,78 @@ class TestSuspension(unittest.TestCase):
         moment = np.cross(at - k.wc, F) + sum(f[i] * np.cross(k.outer[i] - k.wc, u[i]) for i in range(5)) + f[5] * np.cross(sp - k.wc, sd)
         self.assertLess(np.abs(total).max(), 1e-6)
         self.assertLess(np.abs(moment).max(), 1e-3)
+
+
+class TestHeadAlloySamples(unittest.TestCase):
+    def test_tolerance_factors(self):
+        for n, k in ((5, 3.407), (10, 2.355), (30, 1.777)):                     # published one-sided table, 90 %, 95 %
+            self.assertAlmostEqual(evaluate.k_factor(n, 0.90, 0.95), k, delta=0.002)
+
+    def test_staircase_finds_the_strength(self):
+        rng = np.random.default_rng(3)
+        level, rows = 110.0, []
+        for _ in range(400):
+            ok = level < rng.normal(100, 8)
+            rows.append((level, ok))
+            level += 8 if ok else -8
+        m, s = evaluate.staircase(rows)
+        self.assertAlmostEqual(m, 100, delta=2)
+        self.assertAlmostEqual(s, 8, delta=3)
+
+    def results(self, factor):
+        c, rng, d = samples.load(), np.random.default_rng(1), {}
+        for t in c["test"]:
+            k, n = t["id"], t["count"]
+            if k[0] == "A":
+                d[k] = [(factor * samples.needed(c, "yield", t["temperature"]) * (1.15 + 0.01 * (i % 3 - 1)), False) for i in range(n)]
+            elif k == "B1":
+                d[k] = [(factor * (104 + 8 * (i % 2)), i % 2 == 0) for i in range(n)]
+            elif k == "B2":
+                d[k] = [(85.0, factor >= 1)] * n
+            elif k == "C1":
+                d[k] = [(factor * 15000, False)] * n
+            elif k == "D1":
+                d[k] = [(factor * 187, False)] * n
+        return c, d
+
+    def test_judge(self):
+        c, d = self.results(1.0)
+        self.assertTrue(all(r[2] is True for r in evaluate.judge(c, d)))
+        c, d = self.results(0.6)
+        self.assertTrue(all(r[2] is False for r in evaluate.judge(c, d)))
+        d["A1"] = d["A1"][:4]
+        self.assertIsNone(evaluate.judge(c, d)[0][2])                           # too few samples is no pass
+
+    def test_sample_volume(self):
+        s = samples.load()["fatigue"]
+        v, L, dz = samples.waisted(s, s["end_diameter"])
+        self.assertTrue(v.isValid())
+        self.assertAlmostEqual(dz, math.sqrt(48 ** 2 - 45 ** 2), places=6)
+        self.assertAlmostEqual(L, 15 + 2 * (dz + 25), places=6)
+
+
+class TestTestEngineParts(unittest.TestCase):
+    def test_crank_is_balanced(self):
+        p = parts.load()
+        v, g = parts.crank(p, parts.balance(p)).val(), p["eng"]
+        rod = g["structure"]["rod_kg"] * (1 - g["structure"]["rod_small_end_share"]) * g["geometry"]["stroke"] / 2
+        self.assertAlmostEqual(v.Volume() * parts.STEEL * v.Center().z + rod, 0, delta=1.0)     # kg mm
+        self.assertAlmostEqual(v.Center().y * v.Volume() * parts.STEEL, 0, delta=0.05)
+
+    def test_balance_shaft_weight(self):
+        """Half disc outside the round body: m r = 2/3 rho w (R^3 - r^3)."""
+        p = parts.load()
+        for which in ("shaft_first", "shaft_second"):
+            q = p[which]
+            by_hand = 2 / 3 * parts.STEEL * parts.shaft_width(p, which) * (q["radius"] ** 3 - (q["body"] / 2) ** 3)
+            self.assertAlmostEqual(by_hand / parts.shaft_moment(p, which), 1, delta=0.03)
+
+    def test_flywheel_inertia(self):
+        p = parts.load()
+        d, w = p["flywheel"]["diameter"], p["flywheel"]["width"]
+        full = 0.5 * parts.STEEL * math.pi * d ** 2 / 4 * w * (d / 2) ** 2 * 1e-6
+        got = parts._inertia(parts.flywheel(p).val())[0] * 1e-6
+        self.assertLess(got, full); self.assertGreater(got, 0.95 * full)
 
 
 if __name__ == "__main__":

@@ -156,7 +156,7 @@ def build(c: dict, out: str) -> dict:
             cq.Workplane("XY").box(400, 400, 84, centered=(True, True, False)).translate((0, 0, -90)).rotate((0, 0, 0), (1, 0, 0), -crank_deg)))
         x2, x3 = sorted((s * (11 + t), s * (11 + t + mw + (50 if s > 0 else 26))))
         crank = crank.union(web).union(cylx(te["main_diameter"], x2, x3))
-    fly = cylx(300, 11 + t + mw + 24, 11 + t + mw + 50)
+    fly = cylx(400, 11 + t + mw + 24, 11 + t + mw + 70)      # detail: ../test_engine
     P["crank_and_flywheel"] = crank.union(fly)
 
     # balance shafts: half-round weights that cancel the piston's first and second harmonics

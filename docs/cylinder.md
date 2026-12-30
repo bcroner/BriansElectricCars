@@ -59,7 +59,7 @@ fuel as 3 octane better than its rating, because
 | Exhaust spring force over valve inertia at 7,400 rpm | 1.99 | at least 1.20 | yes |
 | Piston pin pressure, small end | 131 MPa | at most 160 MPa | yes |
 | Piston pin pressure, bosses | 109 MPa | at most 160 MPa | yes |
-| Test engine: shaking force left after the balance shafts, 7,000 rpm | 141 N | at most 300 N | yes |
+| Test engine: shaking force left after the balance shafts, 7,000 rpm | 150 N | at most 300 N | yes |
 | Test engine: air supply needed | 54 g/s | at most 100 g/s | yes |
 | Test engine: air pressure needed | 2.54 bar | at most 3.40 bar | yes |
 | Test engine: brake power to absorb | 61 kW | at most 90 kW | yes |
@@ -94,7 +94,7 @@ fuel as 3 octane better than its rating, because
 |---|---|
 | Chamber volume: roof, gasket and squish, pockets, piston bowl | 35.5, 10.5, 4.9, 14.9 cm³ |
 | Hottest heat flux into the head | 1.9 MW/m² |
-| Balance shafts, each: at crank speed, at twice crank speed | 575 g and 42 g at 34 mm |
+| Balance shafts, each: at crank speed, at twice crank speed | 613 g and 45 g at 34 mm |
 
 <!-- end of results -->
 
@@ -120,7 +120,8 @@ more than it predicts. The benchmark engine also runs hotter in the model
 The cylinder is full size with its own crankcase, flywheel and four balance
 shafts: two at crank speed and two at twice crank speed. Shop air replaces the
 turbochargers, and a valve in the exhaust sets the back pressure they would
-make. Followers, cam drive, bearings and oil and water circuits aren't drawn.
+make. Eight parts have [detailed drawings](test-engine.md); the rest is a layout,
+and the followers, cam drive, bearings and oil and water circuits aren't drawn.
 
 It needs: 3.4 bar dry air at 100 g/s, heated to between 30 and 70 °C; a
 dynamometer for 90 kW and 160 Nm; a cylinder pressure sensor sampled every 0.1°;
@@ -129,7 +130,7 @@ and liner; and temperature plugs in the piston.
 
 | step | test | go on when |
 |---|---|---|
-| T0 | [coupons of the head alloy](piston-and-head.md#the-heads-alloy), before a head is made | hot strength, fatigue and heat conduction reach the listed values |
+| T0 | [samples of the head alloy](head-alloy-tests.md), before a head is made | hot strength, fatigue and heat conduction reach the listed values |
 | T1 | port flow bench, before any firing | flow coefficient at least 0.68 at full lift |
 | T2 | motored, up to 7,000 rpm | valves follow the cams; compression pressure matches the model within 3 % |
 | T3 | 2,000 rpm, light load | stable running; heat release measured |

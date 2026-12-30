@@ -46,7 +46,7 @@ Files: [`engine.toml`](../hardware/engine_v8/engine.toml) (every dimension),
 | Intake Mach index at peak power | 0.44 | at most 0.55 | yes |
 | Rod bearing pressure | 71 MPa | at most 100 MPa | yes |
 | Rod compression, safety factor on yield | 2.33 | at least 1.80 | yes |
-| Rod tension at maximum speed, safety factor on fatigue | 3.51 | at least 1.80 | yes |
+| Rod tension at maximum speed, safety factor on fatigue | 3.29 | at least 1.80 | yes |
 | Crank fillet, safety factor on fatigue | 1.50 | at least 1.30 | yes |
 | Head bolt clamp over gas force | 3.18 | at least 2.70 | yes |
 | Free primary force, share of one cylinder's | 0.000 | at most 0.010 | yes |

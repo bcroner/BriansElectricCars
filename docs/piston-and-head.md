@@ -117,6 +117,7 @@ coupons, after 500 hours at 250 °C, before any head is made:**
 | fatigue strength, fully reversed, 10⁸ cycles | 175 °C | 77 MPa |
 | heat conduction | 100 to 250 °C | 180 W/mK |
 
+The [samples, drawings and request for a lab](head-alloy-tests.md) are ready.
 If it falls short, the same tests on the reserve alloy decide. If neither
 passes, the engine's output has to come down.
 
