@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 name: BMIS checks
 
 on:
@@ -22,6 +23,12 @@ jobs:
         run: python3 software/bmis_check/bmis_check.py software/bmis_check/examples/aurora_suv.toml
       - name: Lamp bus reference model and message database
         run: pip install cantools && cd software/bmis_lamp && python3 -m unittest -v
+      - name: Powertrain interface checker, controller model and message database
+        run: cd software/ptis_check && python3 -m unittest -v
+      - name: Example engine module conforms
+        run: python3 software/ptis_check/ptis_check.py software/ptis_check/examples/example_v8.toml
+      - name: Cost breakdown matches its data
+        run: python3 cost/cost_model.py --check
 
   cad:
     runs-on: ubuntu-latest
@@ -31,6 +38,29 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install CadQuery
-        run: pip install cadquery
+        run: pip install cadquery networkx shapely scipy
       - name: Build the reference CAD; every hardpoint on the structure and clear of the keep-outs
         run: python3 hardware/base_cad/base_reference.py --out /tmp/cad --no-svg
+      - name: Build the powertrain space; it clears the wheels, the hood and the front drive
+        run: python3 hardware/powertrain/powertrain_reference.py --out /tmp/ptis
+      - name: Design models give known answers
+        run: cd hardware/common && python3 -m unittest -v
+      - name: Safety cell meets its checks and clears the wheels and powertrain
+        run: python3 hardware/safety_cell/safety_cell.py --check --cad
+      - name: Open V8 meets its checks and fits its space
+        run: python3 hardware/engine_v8/engine.py --check --cad && python3 software/ptis_check/ptis_check.py hardware/engine_v8/open_v8.toml
+      - name: Cylinder and test engine meet their checks
+        run: python3 hardware/engine_v8/cylinder.py --check --cad
+      - name: Piston and head temperature and stress, on a coarse mesh
+        run: |
+          sudo apt-get install -y libglu1-mesa
+          pip install scikit-fem gmsh pypardiso
+          python3 hardware/engine_v8/test_fea.py && python3 hardware/engine_v8/fea.py --scale 1.4
+      - name: Radiators keep the engine cool and fit the nose
+        run: python3 hardware/cooling/cooling.py --check
+      - name: Gearbox meets its checks
+        run: python3 hardware/gearbox/gearbox.py --check
+      - name: Brakes meet their checks
+        run: python3 hardware/brakes/brakes.py --check
+      - name: Suspension meets its checks and stays inside the wheel envelope
+        run: python3 hardware/suspension/suspension.py --check --cad
