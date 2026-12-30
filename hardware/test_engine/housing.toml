@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Standing parts of the test engine and the gears of its balance shafts. mm, N, MPa.
+# x: along the crank, + toward the flywheel. y: + is left seen from the front. z: up. Origin: crank axis under the cylinder.
+
+[case]
+half_length = 72.0               # outer faces of the front and rear walls
+inner = 40.0                     # their inner faces
+half_width = 190.0
+inner_width = 171.0
+top = 118.0
+roof = 14.0
+bottom = -120.0
+main_housing = 70.0              # bore for the bearing shells
+slot = 124.0                     # width of the gap that takes each main bearing cap
+spigot = 114.0                   # bore for the cylinder block
+boss_inner = 36.0                # shaft bearing bosses reach in this far
+oil_port = [90.0, 118.0]         # y, z where the drilling to each main bearing starts
+oil_to = [20.0, 27.0]
+oil_drill = 8.0
+stud_depth = 26.0
+tensile = 500.0
+yield = 320.0
+fatigue = 200.0                  # reversed, machined
+density = 7.1e-6
+material = "Ductile iron EN-GJS-500-7, cast, stress relieved before finishing"
+
+[cap]
+height = 70.0                    # from the crank axis down
+bolt = "M14x1.5"
+bolt_y = 50.0
+bolt_clamp = 78000.0             # 10.9
+bolt_thread = 32.0               # length engaged
+load_share = 0.5                 # of the gas load, each main
+
+[thrust]
+inside = 72.0
+outside = 89.0
+thickness = 2.92
+
+[shafts]                         # centers; the second-order height is solved so that the gears mesh
+first = [122.0, -58.0]
+second_y = 112.0
+
+[bearing_fit]
+first_outer = 52.0
+second_outer = 47.0
+first_lip = 46.0
+second_lip = 41.0
+
+[rear_housing]                   # let the whole shaft, weight included, pass out of the rear wall
+first_body = 92.0
+first_flange = 117.0
+first_bolt_circle = 106.0
+second_body = 76.0
+second_flange = 100.0
+second_bolt_circle = 88.0
+flange_thickness = 8.0
+flat_y = 75.5                    # flange trimmed here to clear the rear cover
+material = "Steel 42CrMo4, 900 MPa tensile minimum"
+
+[gears]
+module = 2.0
+pressure_angle = 20.0
+face = [-90.0, -75.0]            # x
+crank = 40
+first = 40
+second = 20
+idler_right = 40                 # right seen from the front (y negative)
+idler_left = 30                  # two of these
+backlash = 0.08                  # at the pitch circle, each mesh
+idler_bearing = "2 x 61904"
+idler_bore = 37.0
+idler_shaft = 20.0
+idler_rating = 6400.0            # N, dynamic, one bearing, typical catalog value
+idler_speed = 20000.0
+idler_mean_load = 0.6            # mean over the cycle for bearing life, of the peak; the peak lasts under a tenth of two turns
+drag_nm = 1.5                    # each balance shaft: bearings and oil, assumed
+dynamic_factor = 3.0             # assumed, until the train's vibration is measured
+bending_limit = 300.0
+contact_limit = 1100.0
+material = "16MnCr5, case hardened 0.4 to 0.6, 60 +2 HRC"
+
+[block]
+size = [130.0, 156.0]
+jacket = 113.0
+jacket_from = 126.0
+ledge = 7.0                      # metal under the liner's flange
+stud = "M11x1.25"
+stud_hole = 12.0
+spigot_length = 30.0
+
+[front_cover]
+end = -108.0
+floor = 10.0
+rim_side = 16.0
+rim_top = 14.0
+rim_bottom = 15.0
+seal = [55.0, 72.0, 8.0]         # shaft, bore, width
+material = "Aluminum EN AW-6082-T6 plate"
+
+[rear_cover]
+thickness = 14.0
+seal = [115.0, 140.0, 12.0]
+half_width = 74.0
+upper_half_width = 60.0
+upper = 86.0
+radius = 75.0
+bolts = [[68.0, -45.0], [68.0, -100.0], [48.0, 72.0]]          # M5, and mirrored
+
+[sump]
+half_length = 86.0
+depth = 50.0
+wall = 14.0

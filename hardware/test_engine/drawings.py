@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Drawing set TE-101 to TE-108: out/test_engine_drawings.pdf, from the solids in parts.py."""
+"""Drawing set TE-100 to TE-117: out/test_engine_drawings.pdf, from the solids in parts.py and housing.py."""
 from __future__ import annotations
 
 import math
@@ -10,6 +10,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import parts  # noqa: E402  (puts ../common on the path)
+import housing  # noqa: E402
+import housing_sheets  # noqa: E402
 from sheet import Sheet  # noqa: E402
 
 X, Y, Z, NY, NX = (1, 0, 0), (0, 1, 0), (0, 0, 1), (0, -1, 0), (-1, 0, 0)
@@ -78,7 +80,7 @@ def pin(p):
 
 def liner(p):
     v, q, B = parts.liner(p).val(), p["liner"], p["eng"]["geometry"]["bore"]
-    S = Sheet("TE-103", "Cylinder liner", q["material"], "Plateau honed", 1.0, "2 (1 spare)", mass(v, parts.IRON))
+    S = Sheet("TE-103", "Cylinder liner", q["material"], "Plateau honed", 1.0, "2 (1 spare)", mass(v, parts.IRON), issue="B")
     a = (120, 262)
     S.section(v, a, (0, 0, 0), NY, X, "Section")
     L, Rf, Ro = q["length"], q["flange_diameter"] / 2, B / 2 + q["wall"]
@@ -149,7 +151,7 @@ def crank(p):
     q, g = p["crank"], p["eng"]["geometry"]
     v = parts.crank(p).val()
     Dm, Dp, r = p["cyl"]["test_engine"]["main_diameter"], g["pin_diameter"], g["stroke"] / 2
-    S = Sheet("TE-105", "Crankshaft", q["material"], "Nitride journals and fillets, then grind and polish journals", 1.0, "1", mass(v))
+    S = Sheet("TE-105", "Crankshaft", q["material"], "Nitride journals and fillets, then grind and polish journals", 1.0, "1", mass(v), issue="B")
     a, b = (128, 190), (330, 190)
     S.view(v, a, NY, X, label="Side"); S.view(v, b, NX, NY, hidden=False, label="From the front (nose) end", drop=8)
     pl, w, ml = q["pin_length"] / 2, q["web"], q["main_length"]
@@ -163,7 +165,7 @@ def crank(p):
     S.dim((a[0], a[1]), (a[0], a[1] + r), a[0] + pl + w + 14, f"{r:.0f} ±0.03", along="y")
     S.note((a[0] - 4, a[1] + r + Dp / 2), (a[0] - 34, a[1] + r + Dp / 2 + 22), f"pin Ø{Dp:.0f} h5 (0/-0.013), Ra 0.1", ha="right")
     S.note((a[0] - pl - w - 24, a[1] + Dm / 2), (a[0] - 74, a[1] + 55), f"2 mains Ø{Dm:.0f} h5 (0/-0.013), Ra 0.1", ha="center")
-    S.note((a[0] - e - 20, a[1] + q["nose_diameter"] / 2), (a[0] - 92, a[1] + 40), f"nose Ø{q['nose_diameter']:.0f} h6;\nM16 x 30 deep in the end", ha="center")
+    S.note((a[0] - e - 20, a[1] + q["nose_diameter"] / 2), (a[0] - 92, a[1] + 40), f"nose Ø{q['nose_diameter']:.0f} h6;\nM16 x 30 deep in the end;\nkeyway 14 P9 x 5.5, toward the throw", ha="center")
     S.note((a[0] + pl - 0.8, a[1] + r + Dp / 2 + 0.8), (a[0] + 36, a[1] + r + Dp / 2 + 22), f"fillets R{q['fillet']:.0f} ±0.2 at pin and mains,\ndeep rolled before nitriding, Ra 0.2")
     S.note((a[0] + e + 9, a[1] + q["flange_diameter"] / 2), (a[0] + 86, a[1] + 74), f"flange Ø{q['flange_diameter']:.0f} ±0.1")
     S.note((a[0] + e + q["flange"] + 5, a[1] - q["spigot"] / 2), (a[0] + e + 16, a[1] - 58), f"spigot Ø{q['spigot']:.0f}\nh6 x 5", ha="center")
@@ -176,7 +178,7 @@ def crank(p):
     S.notes((14, 70), [
         f"Flange: {q['flange_bolts']} x {q['flange_bolt']} through, equally spaced on Ø{q['flange_bolt_circle']:.0f}, position 0.1; one dowel Ø10 m6 reamed with the flywheel.",
         "   Bolts 10.9, 60 kN each. Joint face flat within 0.01, dry.",
-        "Thrust faces on both sides of the rear main, Ø75, Ra 0.2. End float 0.10 to 0.20 there; front main 0.5 clear.",
+        f"Thrust faces on both sides of the rear main, Ø{q['thrust_diameter']:.0f}, Ra 0.2. End float 0.10 to 0.20 there; front main 0.5 clear.",
         "Turns clockwise seen from the front. The oil way leaves the pin on the side that leads.",
         "Balance with a ring on the pin equal to the rod's rotating mass, weighed. Leave below 30 g mm at each main.",
         "   Correct only on the counterweights' rims.",
@@ -188,17 +190,18 @@ def crank(p):
 def shaft(p, which, number, title):
     q, k = p[which], p["shafts"]
     v = parts.shaft(p, which).val()
-    S = Sheet(number, title, k["material"], "Bearing seats ground", 1.5, "2", mass(v))
-    s, a, b = 1.5, (130, 185), (338, 185)
+    S = Sheet(number, title, k["material"], "Bearing seats ground", 1.4, "2", mass(v), issue="B")
+    s, a, b = 1.4, (130, 185), (344, 185)
     S.view(v, a, NY, X, label="Side"); S.view(v, b, X, Y, hidden=False, label="From the drive end")
     e, w = q["span"] / 2 + q["bearing_width"] / 2, parts.shaft_width(p, which)
+    dl = k["drive_end"] - e
     sh = q["span"] / 2 - q["bearing_width"] / 2
-    S.center((a[0] - s * e - 8, a[1]), (a[0] + s * (e + k["drive_length"]) + 8, a[1]))
+    S.center((a[0] - s * e - 8, a[1]), (a[0] + s * (e + dl) + 8, a[1]))
     y0 = a[1] - s * q["radius"]
     S.dim((a[0] - s * w / 2, y0), (a[0] + s * w / 2, y0), y0 - 12, f"{w:.1f} ±0.05")
     S.dim((a[0] - s * sh, a[1] - s * q["body"] / 2), (a[0] + s * sh, a[1] - s * q["body"] / 2), y0 - 24, f"{2 * sh:.0f} ±0.1 between shoulders")
     S.dim((a[0] + s * sh, a[1] - s * q["bearing_bore"] / 2), (a[0] + s * e, a[1] - s * q["bearing_bore"] / 2), y0 - 12, f"{q['bearing_width']:.0f}")
-    S.dim((a[0] - s * e, a[1] - s * 9), (a[0] + s * (e + k["drive_length"]), a[1] - s * 9), y0 - 35, f"{2 * e + k['drive_length']:.0f}")
+    S.dim((a[0] - s * e, a[1] - s * 9), (a[0] + s * (e + dl), a[1] - s * 9), y0 - 35, f"{2 * e + dl:.0f}")
     S.note((a[0] - s * (e - 6), a[1] + s * q["bearing_bore"] / 2), (a[0] - 60, a[1] + 60), f"2 seats Ø{q['bearing_bore']:.0f} k5 (+0.011/+0.002)\nfor {q['bearing']}, Ra 0.4", ha="center")
     S.note((a[0] - s * 30, a[1] + s * q["body"] / 2), (a[0] - 6, a[1] + 48), f"Ø{q['body']:.0f}")
     S.note((a[0] + s * (e + 12), a[1] - s * k["drive_diameter"] / 2), (a[0] + 108, a[1] - 40), f"drive seat Ø{k['drive_diameter']:.0f} k6,\nkeyway 6 P9 x 3.5 deep,\nM6 x 16 in each end", ha="center")
@@ -241,11 +244,11 @@ def flywheel(p):
 
 def main() -> int:
     from matplotlib.backends.backend_pdf import PdfPages
-    p = parts.load()
+    p = housing.load()
     out = os.path.join(HERE, "out")
     os.makedirs(out, exist_ok=True)
     with PdfPages(os.path.join(out, "test_engine_drawings.pdf"), metadata={"CreationDate": None, "Title": "Open V8 test engine drawings"}) as pdf:
-        for fn in (piston, pin, liner, rod, crank, lambda q: shaft(q, "shaft_first", "TE-106", "First-order balance shaft"), lambda q: shaft(q, "shaft_second", "TE-107", "Second-order balance shaft"), flywheel):
+        for fn in (housing_sheets.assembly, piston, pin, liner, rod, crank, lambda q: shaft(q, "shaft_first", "TE-106", "First-order balance shaft"), lambda q: shaft(q, "shaft_second", "TE-107", "Second-order balance shaft"), flywheel, *housing_sheets.SHEETS):
             fn(p).save(pdf)
     return 0
 

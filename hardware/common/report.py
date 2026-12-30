@@ -44,7 +44,7 @@ class Report:
             with open(path, encoding="utf-8") as f:
                 old = f.read()
             head, rest = old.split(begin)
-            new = f"{head}{begin}\n\n{text}\n\n{END}{rest.split(END)[1]}"
+            new = f"{head}{begin}\n\n{text}\n\n{END}{rest.split(END, 1)[1]}"
             if mode == "write":
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(new)

@@ -165,7 +165,7 @@ def crank(p, counterweight: float | None = None):
         hub = cylx(Dm + 12, x0, x1)
         s = s.union(web).union(cheek).union(hull).union(fan).union(hub)
     x = a + t
-    s = s.union(cylx(Dm + 10, -x - 0.8, x + 0.8))                     # thrust faces
+    s = s.union(cylx(q["thrust_diameter"], -x - 0.8, x + 0.8))                     # thrust faces
     s = s.union(cylx(Dm, -x - q["main_length"], x + q["main_length"]))
     e = x + q["main_length"]
     F = q["fillet"]
@@ -177,6 +177,8 @@ def crank(p, counterweight: float | None = None):
     for i in range(q["flange_bolts"]):
         b = 2 * math.pi * (i + 0.5) / q["flange_bolts"]
         s = s.cut(cylx(10.8, e - 1, e + q["flange"] + 1, q["flange_bolt_circle"] / 2 * math.cos(b), q["flange_bolt_circle"] / 2 * math.sin(b)))
+    kw, kd, kl = q["nose_key"]
+    s = s.cut(cq.Workplane("XY").box(kl, kw, 20).translate((-e - 1.5 - kl / 2, 0, q["nose_diameter"] / 2 - kd + 10)))
     s = s.cut(cylx(14.0, -e - q["nose_length"] - 1, -e - q["nose_length"] + 34))      # M16 center thread, core
     # oil: straight drilling from the front main, through the web, to the pin
     o = math.radians(q["oil_exit_deg"])                               # ahead of the throw, away from the firing load
@@ -215,11 +217,12 @@ def shaft(p, which: str, width: float | None = None):
     q, k = p[which], p["shafts"]
     width = width or shaft_width(p, which)
     e = q["span"] / 2 + q["bearing_width"] / 2
+    dl = k["drive_end"] - e
     s = cylx(q["bearing_bore"], -e, e).union(cylx(q["body"], -q["span"] / 2 + q["bearing_width"] / 2, q["span"] / 2 - q["bearing_width"] / 2))
     half = cylx(2 * q["radius"], -width / 2, width / 2).intersect(cq.Workplane("XY").box(300, 200, 100, centered=(True, True, False)).translate((0, 0, -100)))
-    s = s.union(half).union(cylx(k["drive_diameter"], e, e + k["drive_length"]))
-    s = s.cut(cylx(5.0, e + k["drive_length"] - 18, e + k["drive_length"] + 1)).cut(cylx(5.0, -e - 1, -e + 18))   # M6 threads, core
-    key = cq.Workplane("XY").box(20, 6, 10).translate((e + k["drive_length"] / 2, 0, k["drive_diameter"] / 2 - 3.5 + 5))
+    s = s.union(half).union(cylx(k["drive_diameter"], e, e + dl))
+    s = s.cut(cylx(5.0, e + dl - 18, e + dl + 1)).cut(cylx(5.0, -e - 1, -e + 18))   # M6 threads, core
+    key = cq.Workplane("XY").box(k["key_length"], 6, 10).translate((k["drive_end"] - 6.5, 0, k["drive_diameter"] / 2 - 3.5 + 5))
     return s.cut(key)
 
 
@@ -327,6 +330,10 @@ def run(p: dict) -> Report:
     # clearance of the counterweight to the piston skirt at bottom dead center
     skirt = g["rod"] - rad + g["compression_height"] - p["fea"]["piston"]["skirt_length"]
     r.limit("Counterweight to piston skirt, bottom dead center", skirt - ck["counterweight_radius"], 3.0, "mm", "min", ".1f")
+    # the counterweights' widest swing under the liner: nearest metal is the liner's bore edge over the web's outer face
+    xo, bo = ck["pin_length"] / 2 + ck["web"], g["bore"] / 2 + 2
+    under = g["stroke"] / 2 + g["rod"] + g["compression_height"] + c["chamber"]["squish"] - li["length"]
+    r.limit("Counterweight to the liner's lower end", under - math.sqrt(ck["counterweight_radius"] ** 2 - bo ** 2 + xo ** 2), 5.0, "mm", "min", ".1f")
     # liner
     hoop = peak / 10 * g["bore"] / 2 / li["wall"]
     r.limit("Liner: fatigue safety under gas pressure", 1 / (hoop / 2 / li["fatigue"] + hoop / 2 / li["tensile"]), 1.5, "", "min", ".2f")

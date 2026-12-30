@@ -119,7 +119,7 @@ def build(c: dict, out: str) -> dict:
     P["head_water"] = water
     P["spark_plug"] = plug
     P["ports"] = ports.cut(roof)
-    bottom = deck - g["stroke"] - g["compression_height"] - 28
+    bottom = deck - 134.0                                      # clear of the counterweights; detail: ../test_engine
     P["liner"] = cylz(B + 2 * c["cooling"]["liner_wall_mm"], bottom, deck).cut(cylz(B, bottom - 1, deck + 1))
     jacket = cq.Workplane("XY").box(130, 156, deck - 118, centered=(True, True, False)).translate((0, 0, 118))
     P["cylinder_block"] = jacket.cut(cylz(B + 2 * c["cooling"]["liner_wall_mm"] + 14, 118, deck - 9)).cut(cylz(B + 2 * c["cooling"]["liner_wall_mm"], 100, deck + 1))

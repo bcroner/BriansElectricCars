@@ -11,7 +11,7 @@ import numpy as np
 HW = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 for d in ("cooling", "safety_cell", "engine_v8", "brakes", "gearbox", "suspension", "test_engine", "head_alloy_samples"):
     sys.path.insert(0, os.path.join(HW, d))
-import brakes, cooling, cylinder, engine, evaluate, gearbox, parts, safety_cell, samples, suspension  # noqa: E402,E401
+import brakes, cooling, cylinder, engine, evaluate, gearbox, housing, parts, safety_cell, samples, suspension  # noqa: E402,E401
 
 
 def toml(path):
@@ -260,6 +260,55 @@ class TestTestEngineParts(unittest.TestCase):
         full = 0.5 * parts.STEEL * math.pi * d ** 2 / 4 * w * (d / 2) ** 2 * 1e-6
         got = parts._inertia(parts.flywheel(p).val())[0] * 1e-6
         self.assertLess(got, full); self.assertGreater(got, 0.95 * full)
+
+
+class TestBalanceGears(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.p = housing.load()
+
+    def test_involute_tooth_thickness(self):
+        """At the pitch circle a tooth and its gap share the pitch, less a quarter of the backlash per flank."""
+        from shapely.geometry import Point, Polygon
+        G = self.p["h"]["gears"]
+        r = G["module"] * 40 / 2
+        ring = Point(0, 0).buffer(r + 0.01, 512).difference(Point(0, 0).buffer(r - 0.01, 512))
+        tooth = Polygon(housing.outline(40, G)).intersection(ring).area / 0.02 / 40
+        self.assertAlmostEqual(tooth, math.pi * G["module"] / 2 - G["backlash"] / 2, delta=0.01)
+
+    def test_teeth_mesh_through_a_turn(self):
+        """With the calculated phases no two meshing gears overlap, and half a tooth of error makes them clash."""
+        from shapely.affinity import rotate, translate
+        from shapely.geometry import Polygon
+        h = self.p["h"]
+        t, G = h["train"], h["gears"]
+        for a, b in t["chain"]:
+            A, B = t[a], t[b]
+            for d in (0.0, 1.3, 2.9, 4.4, 6.1, 7.7, 33.3):
+                g = [translate(rotate(Polygon(housing.outline(q["teeth"], G, q["phase"])), d * q["ratio"], origin=(0, 0)), *q["at"]) for q in (A, B)]
+                self.assertLess(g[0].intersection(g[1]).area, 0.02, (a, b, d))
+                self.assertLess(g[0].distance(g[1]), 0.05, (a, b, d))
+            wrong = rotate(g[1], 180 / B["teeth"], origin=B["at"])
+            self.assertGreater(g[0].intersection(wrong).area, 1.0)
+
+    def test_balance_shafts_cancel_piston(self):
+        """Shaft weights, turned by the gear train, against the piston's exact motion: no side force, small rest."""
+        p, t = self.p, self.p["h"]["train"]
+        w = {n: parts.shaft_moment(p, f"shaft_{n}") for n in ("first", "second")}
+        g, s = p["eng"]["geometry"], p["eng"]["structure"]
+        r, L, m = g["stroke"] / 2, g["rod"], s["piston_assembly_kg"] + s["rod_kg"] * s["rod_small_end_share"]
+        top = 0.0
+        for d in range(0, 360, 5):
+            a, e = math.radians(d), 1e-3
+            x = lambda q: r * math.cos(q) + math.sqrt(L ** 2 - (r * math.sin(q)) ** 2)
+            fz, fy = -m * (x(a + e) - 2 * x(a) + x(a - e)) / e ** 2, 0.0                    # per crank speed squared, kg mm
+            for n in w:
+                for sd in ("left", "right"):
+                    k = t[f"{n}_{sd}"]["ratio"]
+                    fz -= w[n] * k * k * math.cos(k * a); fy += w[n] * k * k * math.sin(k * a)  # weight down at top dead center
+            self.assertAlmostEqual(fy, 0, places=9)
+            top = max(top, abs(fz))
+        self.assertLess(top, 0.02 * m * r)
 
 
 if __name__ == "__main__":

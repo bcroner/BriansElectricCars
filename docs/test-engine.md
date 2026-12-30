@@ -3,45 +3,67 @@
 Stage E2 of the [powertrain plan](powertrain-plan.md). It tests one cylinder of
 the V8, mostly for knock ([test plan](cylinder.md#the-test-engine)).
 
-Status: **first eight drawings, issue A, for review.** They are not approved for
-manufacture. A qualified engine designer has to check them first, and the
-engine can't be built yet: the parts listed below aren't drawn.
+Status: **seventeen drawings and a general arrangement, for review.** They
+are not approved for manufacture. A qualified engine designer has to check them
+first, and the engine can't be built yet: the parts listed below aren't drawn.
 
-**[All eight drawings (PDF)](../hardware/test_engine/out/test_engine_drawings.pdf)**,
+**[All drawings (PDF)](../hardware/test_engine/out/test_engine_drawings.pdf)**,
 with 3D models in [`out/`](../hardware/test_engine/out/). Sizes come from
-[`parts.toml`](../hardware/test_engine/parts.toml), and
-[`parts.py`](../hardware/test_engine/parts.py) checks them.
+[`parts.toml`](../hardware/test_engine/parts.toml) (moving parts) and
+[`housing.toml`](../hardware/test_engine/housing.toml) (standing parts and gears).
+[`parts.py`](../hardware/test_engine/parts.py) and
+[`housing.py`](../hardware/test_engine/housing.py) check them.
 
 ## Drawn
 
-| drawing | part |
-|---|---|
-| TE-101 | piston |
-| TE-102 | piston pin |
-| TE-103 | cylinder liner |
-| TE-104 | connecting rod with cap |
-| TE-105 | crankshaft |
-| TE-106 | first-order balance shaft, 2 needed |
-| TE-107 | second-order balance shaft, 2 needed |
-| TE-108 | flywheel |
+| drawing | part | drawing | part |
+|---|---|---|---|
+| TE-100 | general arrangement, parts list | TE-109 | crankcase, 2 sheets |
+| TE-101 | piston | TE-110 | main bearing caps |
+| TE-102 | piston pin | TE-111 | cylinder block |
+| TE-103 | cylinder liner | TE-112 | balance shaft gears, set of 8 |
+| TE-104 | connecting rod with cap | TE-113 | idler spindles, front sleeve, spacers, thrust washers |
+| TE-105 | crankshaft | TE-114 | front cover |
+| TE-106 | first-order balance shafts | TE-115 | rear cover |
+| TE-107 | second-order balance shafts | TE-116 | rear bearing housings |
+| TE-108 | flywheel | TE-117 | sump |
 
 ## Not drawn yet
 
 In the order to draw them:
 
-1. crankcase, bearing caps and cylinder block, with the balance shafts' gears
-2. cylinder head: castings or prints wait for the [alloy samples](head-alloy-tests.md), so draw it but don't make it
-3. valves, seats, guides, springs, followers, camshafts and cam drive
-4. head bolts and gaskets
-5. oil and water circuits, piston cooling jet
-6. intake, exhaust and back-pressure valve
-7. sensors, test stand and the flywheel's containment
+1. cylinder head: draw it, but don't make it before the [alloy samples](head-alloy-tests.md) pass
+2. valves, seats, guides, springs, followers, camshafts and cam drive
+3. head studs and gaskets
+4. oil and water circuits, piston cooling jet, gear oil jets, pumps
+5. intake, exhaust and back-pressure valve
+6. sensors, test stand and the flywheel's containment
 
-Bought in: rings, bearing shells, roller bearings, circlips, bolts, seals, spark
-plug, injector and pump.
+Bought in: rings, bearing shells (65 x 70 x 30 and 56 x 60 x 19), roller bearings
+(NUP and NU 205 and 204, two of each), six 61904 ball bearings, oil seals
+(55 x 72 x 8 and 115 x 140 x 12), snap rings, O-rings, bolts and studs, spark
+plug, injector, pumps.
+
+## How it goes together
+
+* The crank hangs in an iron crankcase under two bolted caps, pressed into slots
+  so that they can't move sideways. Four long studs hold head and block to the
+  crankcase, so firing loads run through iron in compression.
+* One set of straight gears at the front turns the four balance shafts. All
+  gears lie in one plane. The two shafts of each pair turn opposite ways, so
+  their side forces cancel.
+* The balance shafts come out through the rear wall, weight and all, when the
+  flywheel and the bearing housings are off.
+* Block and head have separate coolant circuits, so each one's heat can be
+  measured.
 
 ## What changed while drawing
 
+* **The liner is 10 mm shorter.** The first issue would have been hit by the crank's
+  counterweights. Use issue B of TE-103.
+* The crankshaft got a keyway for its gear, larger thrust faces and a 115 mm
+  flange for the oil seal. The balance shafts got longer drive ends, and one
+  fixed bearing each. TE-105, TE-106 and TE-107 are now issue B too.
 * **The V8's rod is 0.80 kg with shells and bolts, not 0.60.** The first figure was too light for a
   strong enough rod. The V8 still passes all its checks.
 * The test engine's crank pin is 26 mm between the webs. The V8's two rods share
@@ -71,9 +93,10 @@ plug, injector and pump.
 | Crank: fatigue safety at the pin fillet | 1.34 | at least 1.30 | yes |
 | Crank: bearing pressure, big end | 71 MPa | at most 100 MPa | yes |
 | Crank: bearing pressure, mains | 19 MPa | at most 100 MPa | yes |
-| Crank: unbalance left with the rod on the pin | 61 g mm | at most 1,000 g mm | yes |
+| Crank: unbalance left with the rod on the pin | 118 g mm | at most 1,000 g mm | yes |
 | Crank flange: friction grip over the largest gas torque | 1.30 | at least 1.20 | yes |
 | Counterweight to piston skirt, bottom dead center | 9.0 mm | at least 3.0 mm | yes |
+| Counterweight to the liner's lower end | 9.9 mm | at least 5.0 mm | yes |
 | Liner: fatigue safety under gas pressure | 1.76 | at least 1.50 | yes |
 | First-order shaft: bearing life at 7,000 engine rpm | 571 h | at least 500 h | yes |
 | First-order shaft: bearing speed | 7,000 rpm | at most 15,000 rpm | yes |
@@ -89,8 +112,8 @@ plug, injector and pump.
 | piston | 0.565 |
 | piston pin | 0.133 |
 | rod, with cap, without shells and bolts | 0.728 |
-| crankshaft | 10.9 |
-| liner | 1.45 |
+| crankshaft | 11.2 |
+| liner | 1.35 |
 | flywheel | 40.9 |
 
 | balance shaft | mass times radius, g mm | weight width, mm | force at 7,000 engine rpm, kN |
@@ -100,14 +123,65 @@ plug, injector and pump.
 
 | also solved | value |
 |---|---|
-| crank counterweight, half angle | 67.6° |
+| crank counterweight, half angle | 63.4° |
+
+<!-- end of results -->
+
+<!-- results: written by hardware/test_engine/housing.py -->
+
+| check | result | requirement | met |
+|---|---:|---:|---|
+| Main bearing caps: bolt clamp over the gas load | 4.1 | at least 2.5 | yes |
+| Main bearing caps: fatigue safety in bending | 4.0 | at least 2.0 | yes |
+| Main bearing bolts: thread shear in the iron | 80 MPa | at most 192 MPa | yes |
+| Crankcase: thinnest iron between main bearing, bolts and shaft bores | 8.0 mm | at least 7.0 mm | yes |
+| Crankcase wall: fatigue safety, stress factor 3 | 5.8 | at least 3.0 | yes |
+| Head studs: clamp over the gas load | 3.18 | at least 2.70 | yes |
+| Head studs: thread shear in the iron | 113 MPa | at most 192 MPa | yes |
+| Block: pressure under the liner's flange | 116 MPa | at most 320 MPa | yes |
+| Block: shear through the ledge that holds the liner | 58 MPa | at most 124 MPa | yes |
+| Liner and piston: skirt left inside the liner at bottom dead center | 3.2 mm | at least 2.0 mm | yes |
+| Rear main: end float, smallest | 0.16 mm | at least 0.10 mm | yes |
+| Rear main: end float, largest | 0.16 mm | at most 0.20 mm | yes |
+| Gears: center distances off nominal | 0.0000 mm | at most 0.0010 mm | yes |
+| Gears that must not touch: smallest gap | 5.2 mm | at least 3.0 mm | yes |
+| Balance shafts: speed error against crank and twice crank | 0 | at most 0 | yes |
+| Gears: bending at the tooth's root | 87 MPa | at most 300 MPa | yes |
+| Gears: contact pressure | 604 MPa | at most 1,100 MPa | yes |
+| Gears: speed at the pitch circle | 29 m/s | at most 35 m/s | yes |
+| Idlers: bearing speed | 9,333 rpm | at most 20,000 rpm | yes |
+| Idlers: bearing life at 7,000 engine rpm | 1,984 h | at least 500 h | yes |
+| Parts that share space, anywhere in a turn | 0 mm³ | at most 1 mm³ | yes |
+
+| part | mass, kg |
+|---|---|
+| crankcase | 32.8 |
+| main bearing cap, each | 1.26 |
+| cylinder block | 8.0 |
+| front cover | 3.5 |
+| rear cover | 0.52 |
+| sump | 5.9 |
+
+| gear (sides seen from the front) | teeth | y, mm | z, mm | turns per crank turn | tooth from keyway |
+|---|---|---|---|---|---|
+| crank | 40 | 0.000 | 0.000 | +1.000 | +0.00° |
+| idler, right | 40 | -79.407 | 9.719 | -1.000 |  |
+| first-order shaft, right | 40 | -122.000 | -58.000 | +1.000 | +3.62° |
+| second-order shaft, right | 20 | -112.000 | 60.095 | +2.000 | +0.62° |
+| first idler, left | 30 | 66.308 | 22.432 | -1.333 |  |
+| second idler, left | 30 | 125.380 | 11.918 | +1.333 |  |
+| first-order shaft, left | 40 | 122.000 | -58.000 | -1.000 | -2.00° |
+| second-order shaft, left | 20 | 112.000 | 60.095 | -2.000 | +8.50° |
 
 <!-- end of results -->
 
 The checks use beam formulas with published stress factors, at the largest gas
-pressure and at overspeed. They don't replace stress analysis of the rod and
-crank, torsional vibration of the crank with the dynamometer, or the bearing
-maker's own calculation. Bearing ratings are typical catalog values.
+pressure and at overspeed. "Parts that share space" turns the crank, rod and
+balance shafts through a full turn and looks for any overlap. The checks don't
+replace stress analysis of the crankcase, rod and crank, vibration of the gears
+and of the crank with the dynamometer, or the bearing maker's own calculation.
+Bearing ratings are typical catalog values, and the gears' shock and drag loads
+are assumed.
 
 **Safety:** the flywheel stores about 240 kJ at 7,000 rpm. Run it only inside a
 rated containment, in a proper test cell, with trained people.
