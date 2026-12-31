@@ -1,0 +1,41 @@
+name: Design finding
+description: Something in a design, drawing, calculation or standard is wrong, unsafe or doubtful.
+title: "Finding: "
+body:
+  - type: markdown
+    attributes:
+      value: "**This is public.** Please post nothing confidential, and no prices, volumes or market plans."
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Page, drawing number or file.
+      placeholder: docs/safety-cell.md, or drawing TE-143
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong, and what could happen because of it
+    validations:
+      required: true
+  - type: dropdown
+    id: safety
+    attributes:
+      label: Could it hurt someone?
+      options:
+        - "Not sure"
+        - "Yes"
+        - "No"
+    validations:
+      required: true
+  - type: textarea
+    id: basis
+    attributes:
+      label: How you know
+      description: A standard, a calculation, a test or experience. Optional.
+  - type: textarea
+    id: instead
+    attributes:
+      label: What you would do instead
+      description: Optional.

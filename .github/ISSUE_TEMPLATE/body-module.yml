@@ -1,0 +1,26 @@
+name: Body module for the base
+description: Questions, problems or results from designing a body to the Body Mount Interface Standard (BMIS).
+title: "Body: "
+body:
+  - type: markdown
+    attributes:
+      value: "**This is public.** Please post nothing confidential, and no prices, volumes or market plans."
+  - type: input
+    id: version
+    attributes:
+      label: BMIS version
+      placeholder: "0.4"
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question, or what the standard makes hard
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What bmis_check printed
+      description: Optional.
+      render: text
