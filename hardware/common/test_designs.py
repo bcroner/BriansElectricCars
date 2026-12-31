@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Known-answer tests for the design calculations: python3 -m unittest -v"""
+import copy
 import math
 import os
 import sys
@@ -9,11 +10,12 @@ import unittest
 import numpy as np
 
 HW = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-for d in ("cooling", "safety_cell", "engine_v8", "brakes", "gearbox", "suspension", "test_engine", "head_alloy_samples"):
+for d in ("cooling", "safety_cell", "engine_v8", "brakes", "gearbox", "suspension", "test_engine", "head_alloy_samples", "cars"):
     sys.path.insert(0, os.path.join(HW, d))
 import brakes, cooling, cylinder, engine, evaluate, gearbox, head, head_clash, housing, parts, safety_cell, samples, suspension, valvetrain  # noqa: E402,E401
 import joint  # noqa: E402
 import fluids  # noqa: E402
+import cars  # noqa: E402
 
 
 def toml(path):
@@ -430,6 +432,46 @@ class TestValveTrain(unittest.TestCase):
         flow = head.outer_flow(self.p)
         for f in flow.values():                                    # same flow through every cut
             self.assertAlmostEqual(f["speed"] * f["area"] * 0.06, self.p["hd"]["water"]["outer_flow"], places=6)
+
+
+
+class TestCars(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.sedan, cls.coupe = cars.load("sedan"), cars.load("supercar")
+
+    def test_grip_limited_launch(self):
+        """With endless power, no drag and all-wheel drive, the car pulls 0.97 of its grip."""
+        c = copy.deepcopy(self.sedan)
+        c["drive"].update(input_max_nm=1e6, motor_nm=1e6, motor_kw=1e6, combined_max_kw=1e6, torque_build_s=1e-6, shift_s=0.0)
+        c["air"].update(cda=0.0, cla=0.0); c["tire"]["rolling"] = 0.0
+        self.assertAlmostEqual(cars.run_up(c, [20.0])[20.0], 20 * 1.04 / (0.97 * 1.2 * cars.G), delta=0.06)
+
+    def test_stop_without_air(self):
+        c = copy.deepcopy(self.sedan)
+        c["air"].update(cda=0.0, cla=0.0)
+        self.assertAlmostEqual(cars.stop_m(c, 100), (100 / 3.6) ** 2 / (2 * 0.95 * 1.2 * cars.G), delta=0.1)
+
+    def test_launch_model_against_production_cars(self):
+        for who, what, published, model in cars.rivals(self.sedan, self.coupe):
+            self.assertLess(abs(model / published - 1), 0.10, f"{who}, {what}")
+
+    def test_front_motors_stop_at_their_top_speed(self):
+        d = self.coupe["drive"]
+        u = d["front_motor_rpm_max"] * math.pi / 30 / d["front_ratio"] * cars.radius(self.coupe["tire"]["front"])
+        self.assertGreater(cars.push(self.coupe, u * 0.99, 7)[1], 0)
+        self.assertEqual(cars.push(self.coupe, u * 1.01, 7)[1], 0)
+
+    def test_battery_limits_the_motors(self):
+        c, u = self.coupe, 50.0
+        rear, front = cars.push(c, u, 3)
+        q = copy.deepcopy(c); q["battery"]["power_kw"] = 0.0
+        r0, f0 = cars.push(q, u, 3)
+        self.assertEqual(f0, 0)
+        self.assertLessEqual((front + rear - r0) * u, 265e3)
+
+    def test_tank_volume(self):
+        self.assertAlmostEqual(cars.tank_litres({"fuel": dict(profile=[[0, 0], [100, 0], [100, 200], [0, 200]], half_width=500, usable_share=1.0)}), 20.0, places=9)
 
 
 if __name__ == "__main__":

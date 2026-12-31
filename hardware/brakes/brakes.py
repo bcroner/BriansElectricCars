@@ -107,14 +107,14 @@ def run(c: dict) -> Report:
         one = heat_run(c, "front", mat, share, [(top, 0, 0)])
         oner = heat_run(c, "rear", mat, 1 - share, [(top, 0, 0)])
         fade = heat_run(c, "front", mat, share, [(200, 100, 25)] * int(t["fade_stops"]))
-        r.limit(f"{name.capitalize()} front disc after one stop from 196 mph", one, mat["max_c"], "°C")
+        r.limit(f"{name.capitalize()} front disc after one stop from {v['top_speed_mph']:.0f} mph", one, mat["max_c"], "°C")
         r.limit(f"{name.capitalize()} front disc after ten 200 to 100 km/h stops", fade, mat["max_c"], "°C")
         m = 2 * (ring_mass(F, mat) + ring_mass(R, mat))
         rows.append([name, f"{ring_mass(F, mat):.1f} kg", f"{ring_mass(R, mat):.1f} kg", f"{m:.0f} kg", f"{one:.0f} °C", f"{oner:.0f} °C", f"{fade:.0f} °C"])
     for n, a in (("Front", F), ("Rear", R)):
-        r.limit(f"{n} caliper inside a 22 inch wheel", a["disc_od"] / 2 + a["bridge_mm"] + s["running_clearance_mm"], s["rim_inner_radius_mm"], "mm radius")
+        r.limit(f"{n} caliper inside a {s.get('wheel_in', 22)} inch wheel", a["disc_od"] / 2 + a["bridge_mm"] + s["running_clearance_mm"], s["rim_inner_radius_mm"], "mm radius")
     r.limit("Front pad pressure", pf * 0.1 * piston_area(F) / (F["pad_height"] * F["pad_length"] * 0.9), 5.0, "MPa", "max", ".1f")
-    r.table(["disc", "front ring", "rear ring", "all four", "front, 196 mph stop", "rear, 196 mph stop", "front, ten stops"], rows)
+    r.table(["disc", "front ring", "rear ring", "all four", f"front, {v['top_speed_mph']:.0f} mph stop", f"rear, {v['top_speed_mph']:.0f} mph stop", "front, ten stops"], rows)
     r.table(["result", "value"], [["Front share of braking at the target", f"{share * 100:.0f} %"], ["Front effective radius", f"{r_eff(F):.0f} mm"],
                                   ["Piston area per side, front and rear", f"{piston_area(F):.0f} and {piston_area(R):.0f} mm²"]])
     return r

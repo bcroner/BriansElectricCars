@@ -1,0 +1,135 @@
+# Open sports sedan, concept v0.1. Licensed AGPL-3.0-or-later. Not validated.
+# Built from the SUV base's own parts. Coordinates as in BMIS (mm): origin on the ground at
+# the front axle, x rearward, y right, z up. Read by cars.py.
+
+name = "Open sports sedan"
+seats = 5
+layout = "front V8, motor in the gearbox, all-wheel drive"
+cell = "sedan_cell.toml"
+
+[size]
+wheelbase = 3000.0
+track_front = 1700.0
+track_rear = 1670.0
+front_end = -960.0
+rear_end = 3990.0
+width = 2010.0
+height = 1430.0
+ground_clearance = 130.0
+
+[tire]
+front = [285.0, 0.35, 21.0]        # width, height share, rim inches
+rear = [325.0, 0.30, 21.0]
+grip = 1.20                        # along the car; see "How far to trust it"
+grip_side = 1.10
+rolling = 0.012
+
+[air]
+cda = 0.66                         # m2
+cla = 0.25                         # downforce area, m2, sport setting
+cla_front_share = 0.45
+
+[drive]
+kind = "coupled"                   # all four wheels through one gearbox
+gearbox = "../gearbox/gearbox.toml"
+final_drive = 2.83
+efficiency = 0.93
+motor_nm = 450.0
+motor_kw = 160.0
+input_max_nm = 1050.0
+combined_max_kw = 634.0            # as in the SUV
+rpm_max = 6900.0
+launch_rpm = 2500.0
+shift_s = 0.10                     # torque halved for this long
+torque_build_s = 0.25
+powertrain_drop = 35.0             # sits this much lower than in the SUV
+
+[battery]
+gross_kwh = 24.0
+usable_kwh = 21.0
+power_kw = 175.0
+boxes = [[[2900.0, 3400.0], [-430.0, 430.0], [440.0, 640.0]]]      # over the rear differential, under the trunk floor
+kwh_per_litre_max = 0.30
+[fuel]
+litres = 70.0
+usable_share = 0.90
+boxes = [[[2300.0, 2690.0], [70.0, 400.0], [190.0, 385.0]], [[2300.0, 2690.0], [-400.0, -70.0], [190.0, 385.0]],     # a saddle over the propeller shaft
+         [[2540.0, 2800.0], [-400.0, 400.0], [440.0, 600.0]]]
+
+# Mass: the SUV base (kg, x, z), then every change from it. Estimates.
+[[mass]]
+what = "SUV base as published, lowered"
+kg = 2330.0
+x = 1470.0
+z = 540.0
+[[mass]]
+what = "safety cell: lower, no liftgate frame"
+kg = -25.0
+x = 2600.0
+z = 1050.0
+[[mass]]
+what = "battery: 24 kWh instead of 34"
+kg = -65.0
+x = 3300.0
+z = 420.0
+[[mass]]
+what = "smaller windows"
+kg = -18.0
+x = 2300.0
+z = 1150.0
+[[mass]]
+what = "trunk lid instead of a liftgate"
+kg = -22.0
+x = 3700.0
+z = 1050.0
+[[mass]]
+what = "smaller wheels, tires and front discs"
+kg = -18.0
+x = 1500.0
+z = 365.0
+[[mass]]
+what = "fuel: 70 L instead of 85, smaller tank"
+kg = -15.0
+x = 2650.0
+z = 420.0
+[[mass]]
+what = "smaller cabin: trim, carpet, seats"
+kg = -30.0
+x = 1900.0
+z = 700.0
+[[mass]]
+what = "reserve"
+kg = 30.0
+x = 1500.0
+z = 600.0
+[[mass]]
+what = "body module"
+kg = 180.0
+x = 1700.0
+z = 750.0
+
+[load]
+driver = [75.0, 1500.0, 560.0]     # kg, x, z
+gross_kg = 2850.0
+
+[suspension]                       # moves of the SUV's links and wheels
+front = [0.0, 0.0, -35.0]
+rear = [0.0, -15.0, -35.0]
+frequency_front_hz = 1.45
+frequency_rear_hz = 1.60
+roll_deg_per_g = 1.5
+[brakes]
+front_disc = 420.0
+rear_disc = 400.0
+rim_inner_radius_mm = 249.0        # inside a 21 inch wheel
+wheel_in = 21
+
+[target]
+combined_hp = 850.0
+mph60_s = 2.8                      # the Panamera Turbo S E-Hybrid's published time
+kmh200_s = 10.5
+top_mph = 202.0
+electric_miles = 50.0
+curb_kg = 2409.0                   # no heavier than the same Panamera
+front_share = [0.49, 0.54]
+stop_100_m = 35.0

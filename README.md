@@ -49,6 +49,8 @@ one published interface: the **Body Mount Interface Standard (BMIS)**, now at v0
 | [`docs/test-engine-fluids.md`](docs/test-engine-fluids.md) | the test engine's oil and water circuits and the piston cooling jet |
 | [`docs/gearbox.md`](docs/gearbox.md) | concept design: open 8-speed hybrid gearbox, with its own gear layout |
 | [`docs/powertrain-plan.md`](docs/powertrain-plan.md) | how the V8 and gearbox get built from scratch: the order of work and the test that ends each stage |
+| [`docs/sedan.md`](docs/sedan.md) | concept design: **sports sedan** on the SUV base's V8, gearbox, suspension and brakes |
+| [`docs/supercar.md`](docs/supercar.md) | concept design: **hybrid supercar**, V8 behind the seats, three electric motors |
 | [`docs/cooling.md`](docs/cooling.md) | radiators and charge-air coolers: sizes, layout in the nose, and whether the engine stays cool enough |
 | [`docs/suspension.md`](docs/suspension.md) | concept design: front double wishbones, rear five-link, steering |
 | [`docs/brakes.md`](docs/brakes.md) | concept design: calipers that take ceramic or iron discs |
@@ -83,7 +85,9 @@ Copyright (C) 2026 Brian Croner and contributors.
   meets the conditions in [`TRADEMARKS.md`](TRADEMARKS.md). The conditions are
   there so the name can't be put on an unsafe car; there is no fee.
 
-## The vehicle in one paragraph
+## The vehicles
+
+### The SUV base
 
 A five-door SUV base on a 3,000 mm wheelbase: a 650 hp twin-turbo 4.0 L V8
 with a 160 kW motor between it and an 8-speed automatic, 850 hp and 775 lb-ft
@@ -97,6 +101,14 @@ and stand the engine and exhaust heat, and must keep lamps inside the zones
 that let the finished car meet lighting rules. With the example SUV body, the
 checker estimates 76 miles on electricity and 460 more on a full tank at a
 steady 65 mph (no heating, cooling or acceleration counted).
+
+### The sports sedan and the supercar
+
+Two more cars share its engine and much of its chassis. The
+[sports sedan](docs/sedan.md) keeps the whole 850 hp drivetrain in a lower, lighter car
+(2.7 s to 60 mph, calculated). The [hybrid supercar](docs/supercar.md) puts the V8
+behind two seats with three electric motors: 981 hp and 2.4 s to 60 mph, calculated.
+Both are earlier concepts than the SUV base, and neither has rules for brand bodies yet.
 
 ## Contributing
 

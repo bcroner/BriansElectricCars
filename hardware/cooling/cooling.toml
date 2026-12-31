@@ -59,8 +59,8 @@ turbulator_factor = 1.3         # offset fins, over smooth ones
 [[unit]]
 name = "center"
 count = 1
-box_min = [-795.0, -322.0, 290.0]
-box_max = [-600.0, 322.0, 765.0]
+box_min = [-755.0, -322.0, 290.0]      # just behind the bumper beam
+box_max = [-560.0, 322.0, 765.0]
 open_area_share = 0.58
 layers = ["aux", "engine"]      # in the order the air meets them
 width = 0.58                    # tubes across the car

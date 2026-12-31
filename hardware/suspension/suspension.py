@@ -106,15 +106,16 @@ class Corner:
         return np.linalg.solve(A, b)
 
 
-def clearance_boxes() -> dict:
-    """The crash rails beside each axle, from the safety cell."""
-    with open(os.path.join(HERE, "..", "safety_cell", "cell.toml"), "rb") as f:
-        cell = tomllib.load(f)
+def clearance_boxes(cell: dict | None = None) -> dict:
+    """The crash rails beside each axle, from the safety cell (the SUV's unless another car's is given)."""
+    if cell is None:
+        with open(os.path.join(HERE, "..", "safety_cell", "cell.toml"), "rb") as f:
+            cell = tomllib.load(f)
     out = {}
     for n, (m, a, b) in dict(front=("front_rail_crush", "rail_front", "rail_mid"), rear=("rear_rail_1", "rear_rail_front", "rear_rail_mid")).items():
         w, h = cell["member"][m][3:5]
         p, q = cell["node"][a], cell["node"][b]
-        x1 = 470.0 if n == "front" else 3900.0
+        x1 = cell["node"]["rail_tower"][0] + 270.0 if n == "front" else cell["node"]["rear_rail_end"][0]
         out[n] = (np.array([p[0], p[1] - w / 2, p[2] - h / 2]), np.array([x1, p[1] + w / 2, p[2] + h / 2]))
     return out
 
@@ -156,7 +157,7 @@ def run(c: dict) -> Report:
         c.setdefault("_k", {})[n] = k
 
     # links against the crash rails, over travel (and steering at the front)
-    rails = clearance_boxes()
+    rails = clearance_boxes(c.get("cell"))
     for n in ("front", "rear"):
         k, gap, who = c["_k"][n], 1e9, ""
         for rack in ((-100, -50, 0, 50, 100) if n == "front" else (0,)):
@@ -207,7 +208,7 @@ def run(c: dict) -> Report:
     r.limit("Roll at 1 g, springs alone", passive, 9.0, "°", "max", ".1f")
     for n, share in (("front", rd["roll_moment_front_share"]), ("rear", 1 - rd["roll_moment_front_share"])):
         per_wheel = want * share / tr
-        r.limit(f"{n.capitalize()}: active bar torque for {rd['roll_target_deg_per_g']:.0f}° per g", per_wheel * rd["bar_arm_ratio_mm"] / 1000, rd["bar_actuator_max_nm"], "Nm")
+        r.limit(f"{n.capitalize()}: active bar torque for {rd['roll_target_deg_per_g']:g}° per g", per_wheel * rd["bar_arm_ratio_mm"] / 1000, rd["bar_actuator_max_nm"], "Nm")
 
     # link loads: bump, cornering and braking at gross weight
     sec = c["link_section"]

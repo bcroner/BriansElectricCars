@@ -1,0 +1,276 @@
+# Open hybrid supercar, concept v0.1. Licensed AGPL-3.0-or-later. Not validated.
+# Uses the SUV base's V8, suspension links, calipers and crash methods, with its own cell, transaxle,
+# front motors and battery. Coordinates as in BMIS (mm). Read by cars.py.
+
+name = "Open hybrid supercar"
+seats = 2
+layout = "V8 behind the seats, one motor in the transaxle, two on the front axle"
+cell = "supercar_cell.toml"
+
+[size]
+wheelbase = 2740.0
+track_front = 1670.0
+track_rear = 1650.0
+front_end = -980.0
+rear_end = 3740.0
+width = 2010.0
+height = 1170.0
+ground_clearance = 110.0
+
+[tire]
+front = [265.0, 0.35, 20.0]
+rear = [345.0, 0.30, 21.0]
+grip = 1.20                        # at launch, fitted to two production supercars; see "How far to trust it"
+grip_side = 1.25
+grip_stop = 1.27                   # fitted to the Temerario's published stop
+rolling = 0.012
+
+[air]
+cda = 0.72
+cla = 1.35                         # downforce area, m2, high-downforce setting
+cla_front_share = 0.42
+cda_high_downforce = 0.85
+
+[drive]
+kind = "split"                     # engine and one motor drive the rear axle, two motors the front
+efficiency = 0.93
+rpm_max = 6900.0
+launch_rpm = 2800.0
+shift_s = 0.04                     # dual clutch
+torque_build_s = 0.20
+first = 2.80                       # transaxle ratios are spread between these
+last = 0.60
+gears = 8
+final_drive = 3.75
+rear_motor_nm = 105.0
+rear_motor_kw = 110.0
+rear_motor_ratio = 2.6             # onto the shaft of gears 1, 3, 5 and 7
+input_max_nm = 1000.0
+front_motor_nm = 160.0             # each
+front_motor_kw = 110.0             # each
+front_ratio = 8.0
+front_motor_rpm_max = 21000.0
+front_efficiency = 0.95
+
+[battery]
+gross_kwh = 9.0
+usable_kwh = 8.0
+power_kw = 265.0                   # for 10 seconds; needs high-power cells
+boxes = [[[480.0, 950.0], [-140.0, 140.0], [130.0, 390.0]], [[1050.0, 1500.0], [-140.0, 140.0], [130.0, 390.0]]]     # in the tunnel, either side of the seat crossmember
+kwh_per_litre_max = 0.15
+[fuel]
+litres = 65.0
+profile = [[1615.0, 160.0], [1815.0, 160.0], [1815.0, 290.0], [1890.0, 600.0], [1785.0, 600.0], [1615.0, 300.0]]    # side view (x, z), between the seats and the engine
+half_width = 515.0
+usable_share = 0.92
+
+[transaxle]
+clutch_housing_length = 110.0
+clutch_outer = [112.0, 88.0]       # friction rings, outside and inside radius
+clutch_inner = [84.0, 60.0]
+clutch_faces = 6
+clutch_pressure_mpa = 2.5
+friction = 0.11
+clutch_margin = 1.25
+bell_radius = 142.0
+input_shaft_radius = 26.0
+differential_neck_radius = 50.0    # housing around the half-shaft, where it passes over the input shaft
+gap = 8.0
+half_shaft_drop = 90.0             # half-shafts run this far above the crank line
+ring_gear_radius = 112.0
+center_distance = 148.0            # input shaft to each of the two output shafts
+face_width = 34.0
+planes = 4                         # two gears share each
+synchronizer = 48.0
+synchronizers = 2
+bearings_and_motor_gear = 85.0
+dynamic_factor = 1.25
+contact_limit_mpa = 1500.0
+contact_limit_first_mpa = 1700.0   # first gear carries full load only for seconds
+belly = 13.0                       # undertray and clearance under the bell
+
+[cabin]
+heel_x = 560.0
+hip_to_heel = 850.0
+torso = 760.0                      # hip to the middle of the head along the back, a 95th percentile man
+recline_deg = 27.0
+floor_z = 150.0
+hip_above_floor = 120.0
+head_radius = 130.0                # with helmet
+
+[[mass]]
+what = "engine, dressed, on a dry sump"
+kg = 270.0
+x = 2250.0
+z = 400.0
+[[mass]]
+what = "transaxle with its motor"
+kg = 150.0
+x = 2860.0
+z = 330.0
+[[mass]]
+what = "front motors, gears and half-shafts"
+kg = 68.0
+x = 0.0
+z = 330.0
+[[mass]]
+what = "inverters, charger and converter, front and rear"
+kg = 34.0
+x = 1300.0
+z = 420.0
+[[mass]]
+what = "battery"
+kg = 115.0
+x = 990.0
+z = 260.0
+[[mass]]
+what = "safety cell and crash structure"      # replaced by the calculated value
+kg = 0.0
+x = 1250.0
+z = 430.0
+[[mass]]
+what = "body module"
+kg = 150.0
+x = 1350.0
+z = 620.0
+[[mass]]
+what = "doors, glass and lids"
+kg = 80.0
+x = 1250.0
+z = 760.0
+[[mass]]
+what = "suspension and steering"
+kg = 125.0
+x = 1450.0
+z = 350.0
+[[mass]]
+what = "wheels and tires"
+kg = 92.0
+x = 1450.0
+z = 358.0
+[[mass]]
+what = "brakes"
+kg = 64.0
+x = 1250.0
+z = 355.0
+[[mass]]
+what = "cooling, front and side"
+kg = 48.0
+x = 250.0
+z = 380.0
+[[mass]]
+what = "fuel system"
+kg = 20.0
+x = 1750.0
+z = 340.0
+[[mass]]
+what = "exhaust after the catalysts"
+kg = 28.0
+x = 3190.0
+z = 520.0
+[[mass]]
+what = "seats, airbags, trim, air conditioning"
+kg = 145.0
+x = 1050.0
+z = 480.0
+[[mass]]
+what = "wiring, controllers and 12 V battery"
+kg = 50.0
+x = 900.0
+z = 420.0
+[[mass]]
+what = "coolant and other liquids"
+kg = 24.0
+x = 900.0
+z = 330.0
+[[mass]]
+what = "reserve"
+kg = 35.0
+x = 1450.0
+z = 450.0
+[[mass]]
+what = "fuel, 65 L"
+kg = 48.0
+x = 1750.0
+z = 340.0
+
+[load]
+driver = [75.0, 1350.0, 420.0]
+gross_kg = 2100.0
+
+[suspension]
+front = [0.0, -15.0, -55.0]
+rear = [-260.0, -25.0, -35.0]
+frequency_front_hz = 1.90
+frequency_rear_hz = 2.10
+roll_deg_per_g = 1.0
+[brakes]
+front_disc = 410.0
+rear_disc = 390.0
+rim_inner_radius_mm = 236.5        # inside the 20 inch front wheel
+wheel_in = 20
+
+[target]
+combined_hp = 907.0                # the Lamborghini Temerario
+mph60_s = 2.6
+kmh200_s = 7.1
+top_mph = 213.0
+electric_miles = 16.0              # 25 km, the Ferrari 849 Testarossa
+curb_kg = 1850.0
+front_share = [0.40, 0.46]
+stop_100_m = 32.0
+
+# Radiators: no engine in the nose, charge-air coolers beside the engine. Read by cooling.py's model.
+[cooling]
+hoses_kpa = 45.0
+open_area_m2 = 0.42                # nose and side openings together
+[[cooling.unit]]
+name = "center"
+count = 1
+box_min = [-755.0, -317.0, 170.0]
+box_max = [-555.0, 317.0, 560.0]
+open_area_share = 0.40
+layers = ["aux", "engine"]
+width = 0.56
+height = 0.38
+passes = 2
+tank = 0.030
+turn_deg = 0.0
+depth_aux = 0.018
+depth_engine = 0.080
+depth_fan = 0.065
+fan_pa = 700.0
+fan_m3_s = 2.6
+[[cooling.unit]]
+name = "front corner"
+count = 2
+box_min = [-800.0, 445.0, 160.0]
+box_max = [-400.0, 770.0, 550.0]
+open_area_share = 0.14
+layers = ["engine"]
+width = 0.32
+height = 0.34
+passes = 2
+tank = 0.030
+turn_deg = 60.0
+depth_engine = 0.050
+depth_fan = 0.040
+fan_pa = 450.0
+fan_m3_s = 1.3
+[[cooling.unit]]
+name = "side"
+count = 2
+box_min = [1870.0, 600.0, 330.0]
+box_max = [2300.0, 900.0, 780.0]
+open_area_share = 0.16
+layers = ["charge", "engine"]
+width = 0.385
+height = 0.34
+passes = 2
+tank = 0.030
+turn_deg = 66.0
+depth_charge = 0.064
+depth_engine = 0.018
+depth_fan = 0.040
+fan_pa = 450.0
+fan_m3_s = 1.4

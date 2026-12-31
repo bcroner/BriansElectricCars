@@ -1,0 +1,138 @@
+# Safety cell of the open hybrid supercar, concept v0.1. Licensed AGPL-3.0-or-later. Not validated.
+# Nodes and members are for the right side; the left side is mirrored. Members named *_cross
+# join a node to its mirror image. Read by hardware/safety_cell/safety_cell.py's model.
+
+[mass]
+unloaded_kg = 1800.0
+test_kg = 1980.0
+gvwr_kg = 2100.0
+
+[material]                 # yield, mean crush flow stress (MPa), E (MPa), density (kg/m3)
+boron = { yield = 1000.0, flow = 1250.0, E = 205000.0, rho = 7850.0 }
+dp800 = { yield = 500.0, flow = 680.0, E = 205000.0, rho = 7850.0 }
+al6000 = { yield = 215.0, flow = 235.0, E = 70000.0, rho = 2700.0 }
+
+[node]
+rail_front = [-820, 362, 430]
+rail_mid = [-230, 362, 430]
+rail_tower = [150, 362, 430]
+rail_dash = [430, 362, 380]
+dash_high = [430, 362, 660]
+upper_front = [-700, 540, 570]
+upper_mid = [-250, 440, 650]
+tower_front = [0, 420, 690]
+upper_dash = [380, 430, 720]
+sill_front = [500, 780, 235]
+hinge_top = [500, 800, 760]
+a_top = [1130, 560, 1095]
+seat = [1000, 780, 235]
+seat_tunnel = [1000, 180, 235]
+b_base = [1560, 780, 235]
+b_tunnel = [1560, 180, 235]
+b_belt = [1720, 780, 760]
+b_top = [1800, 540, 1085]
+sill_rear = [1840, 700, 300]
+bulk_top = [1940, 480, 760]
+rear_rail_front = [1930, 495, 430]
+tower_rear = [2740, 500, 690]
+rear_rail_mid = [2990, 495, 430]
+rear_rail_end = [3620, 495, 430]
+
+# [from, to, material, width mm, height mm, wall mm, webs]
+[member]
+front_rail_crush = ["rail_front", "rail_mid", "al6000", 90, 110, 4.2]
+front_rail = ["rail_mid", "rail_tower", "al6000", 90, 110, 7.0]
+front_rail_back = ["rail_tower", "rail_dash", "boron", 90, 110, 2.0]
+rail_to_sill = ["rail_dash", "sill_front", "boron", 100, 120, 2.0]
+tunnel_side_1 = ["rail_dash", "seat_tunnel", "boron", 70, 100, 1.6]
+tunnel_side_2 = ["seat_tunnel", "b_tunnel", "dp800", 60, 100, 1.6]
+dash_riser = ["rail_dash", "dash_high", "boron", 80, 90, 1.8]
+dash_high_to_hinge = ["dash_high", "hinge_top", "dp800", 80, 90, 1.6]
+upper_rail_front = ["upper_front", "upper_mid", "al6000", 60, 70, 2.5]
+upper_rail_mid = ["upper_mid", "tower_front", "al6000", 70, 90, 3.5]
+upper_rail = ["tower_front", "upper_dash", "al6000", 70, 90, 4.0]
+upper_to_hinge = ["upper_dash", "hinge_top", "al6000", 80, 90, 4.0]
+upper_to_dash = ["upper_dash", "dash_high", "al6000", 80, 80, 4.0]
+tower_to_rail = ["tower_front", "rail_mid", "al6000", 50, 90, 5.0]
+tower_to_rail_rear = ["tower_front", "rail_tower", "al6000", 50, 90, 5.0]
+hinge_pillar = ["sill_front", "hinge_top", "boron", 100, 120, 1.6]
+a_pillar = ["hinge_top", "a_top", "boron", 60, 75, 2.4]
+sill_1 = ["sill_front", "seat", "boron", 140, 190, 1.8, 1]
+sill_2 = ["seat", "b_base", "boron", 140, 190, 1.8, 1]
+sill_3 = ["b_base", "sill_rear", "boron", 140, 170, 1.8, 1]
+b_pillar_low = ["b_base", "b_belt", "boron", 90, 110, 1.8]
+b_pillar_top = ["b_belt", "b_top", "boron", 70, 80, 2.0]
+roof_rail = ["a_top", "b_top", "boron", 65, 65, 2.0]
+bulk_side = ["sill_rear", "bulk_top", "dp800", 80, 80, 1.6]
+belt_to_bulk = ["b_belt", "bulk_top", "dp800", 70, 80, 1.6]
+roof_to_bulk = ["b_top", "bulk_top", "dp800", 60, 70, 1.6]
+sill_to_rear_rail = ["sill_rear", "rear_rail_front", "boron", 90, 120, 2.0]
+bulk_to_rail = ["bulk_top", "rear_rail_front", "dp800", 70, 80, 1.6]
+bulk_to_tower = ["bulk_top", "tower_rear", "al6000", 80, 100, 5.0]
+rear_rail_1 = ["rear_rail_front", "rear_rail_mid", "al6000", 100, 130, 7.0]
+rear_rail_crush = ["rear_rail_mid", "rear_rail_end", "al6000", 100, 130, 4.4]
+tower_rear_1 = ["tower_rear", "rear_rail_front", "al6000", 90, 100, 6.0]
+tower_rear_2 = ["tower_rear", "rear_rail_mid", "al6000", 90, 100, 6.0]
+front_beam_cross = ["rail_front", "*", "al6000", 80, 150, 4.0]
+rail_mid_cross = ["rail_mid", "*", "al6000", 60, 60, 3.0]
+dash_cross = ["dash_high", "*", "boron", 80, 100, 1.6]
+cowl_cross = ["hinge_top", "*", "dp800", 70, 80, 1.6]
+header_cross = ["a_top", "*", "boron", 80, 45, 2.2]
+seat_cross = ["seat", "seat_tunnel", "boron", 90, 90, 1.8]
+tunnel_cross = ["seat_tunnel", "*", "dp800", 80, 40, 1.6]
+b_cross = ["b_base", "b_tunnel", "boron", 90, 90, 1.6]
+b_tunnel_cross = ["b_tunnel", "*", "dp800", 80, 40, 1.6]
+belt_cross = ["bulk_top", "*", "boron", 80, 80, 1.8]
+roof_bow_cross = ["b_top", "*", "boron", 90, 50, 2.2]
+rear_rail_front_cross = ["rear_rail_front", "*", "dp800", 80, 60, 1.6]
+tower_rear_cross = ["tower_rear", "*", "al6000", 70, 80, 4.0]
+rear_beam_cross = ["rear_rail_end", "*", "al6000", 80, 130, 3.5]
+
+[panel]
+dash_panel = [["dash_high", "~dash_high", "~hinge_top", "hinge_top"], 2.0, "al6000"]
+floor_1 = [["sill_front", "~sill_front", "~seat", "seat"], 2.0, "al6000"]
+floor_2 = [["seat", "~seat", "~b_base", "b_base"], 2.0, "al6000"]
+floor_3 = [["b_base", "~b_base", "~sill_rear", "sill_rear"], 2.0, "al6000"]
+bulkhead = [["b_tunnel", "~b_tunnel", "~bulk_top", "bulk_top"], 2.0, "al6000"]
+roof = [["a_top", "~a_top", "~b_top", "b_top"], 1.2, "al6000"]
+quarter = [["b_base", "b_belt", "bulk_top", "sill_rear"], 2.0, "al6000"]
+rear_wall = [["sill_rear", "~sill_rear", "~bulk_top", "bulk_top"], 2.0, "al6000"]
+rear_floor = [["sill_rear", "~sill_rear", "~rear_rail_front", "rear_rail_front"], 2.0, "al6000"]
+toe_board = [["rail_dash", "~rail_dash", "~dash_high", "dash_high"], 2.0, "al6000"]
+toe_floor = [["rail_dash", "~rail_dash", "~sill_front", "sill_front"], 2.0, "al6000"]
+front_side = [["rail_tower", "tower_front", "upper_dash", "rail_dash"], 2.5, "al6000"]
+front_top = [["upper_dash", "~upper_dash", "~tower_front", "tower_front"], 2.0, "al6000"]
+front_undertray = [["rail_mid", "~rail_mid", "~rail_dash", "rail_dash"], 2.0, "al6000"]
+engine_bay_brace = [["bulk_top", "~bulk_top", "~tower_rear", "tower_rear"], 1.5, "al6000"]    # bolted X-brace over the engine
+engine_undertray = [["rear_rail_front", "~rear_rail_front", "~rear_rail_mid", "rear_rail_mid"], 2.0, "al6000"]
+engine_bay_side = [["bulk_top", "tower_rear", "rear_rail_mid", "rear_rail_front"], 2.5, "al6000"]
+front_apron = [["rail_mid", "upper_mid", "upper_dash", "rail_dash"], 3.0, "al6000"]
+
+[target]
+torsion_knm_per_deg = 30.0
+roof_strength_to_weight = 4.0     # internal goal; FMVSS 216a asks 3.0 at or below 2,722 kg GVWR
+roof_travel_mm = 127.0
+
+[front_crash]                     # full-width rigid barrier; no engine in front
+speed_kmh = 56.0
+space_ahead_of_engine_mm = 700.0  # bumper beam (x -860) to the front motors (x -160)
+solid_stack_mm = 150.0            # radiators and beam once flattened
+engine_travel_mm = 0.0            # the front motors are not counted on to move
+fascia_mm = 60.0
+engine_and_subframe_kn = 60.0     # radiators, fans and steering; an assumption
+upper_rail_share_kn = 35.0
+mean_decel_max_g = 26.0
+
+[rear_crash]                      # moving deformable barrier, 70 % overlap
+speed_kmh = 80.0
+barrier_kg = 1368.0
+crush_mm = 520.0                  # rear face of the body to the end of the transaxle
+barrier_face_share = 0.25
+loaded_rails = 1.4
+other_structure_kn = 60.0
+
+[side_pole]
+speed_kmh = 32.0
+stroke_mm = 330.0
+pole_x = 1400.0
+door_and_seat_kn = 60.0

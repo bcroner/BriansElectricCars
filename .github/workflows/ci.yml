@@ -53,6 +53,8 @@ jobs:
         run: python3 hardware/engine_v8/cylinder.py --check --cad
       - name: Test engine's detailed parts meet their checks, and its drawings build
         run: pip install matplotlib && python3 hardware/test_engine/parts.py --check && python3 hardware/test_engine/housing.py --check && python3 hardware/test_engine/head.py --check && python3 hardware/test_engine/joint.py --check && python3 hardware/test_engine/fluids.py --check && python3 hardware/test_engine/drawings.py
+      - name: Sports sedan and supercar meet their checks, and nothing heavy shares space
+        run: python3 hardware/cars/cars.py --check --cad
       - name: Head alloy samples and their drawings build
         run: python3 hardware/head_alloy_samples/samples.py
       - name: Piston and head temperature and stress, on a coarse mesh
