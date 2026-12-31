@@ -41,4 +41,4 @@ body:
     id: contact
     attributes:
       label: Public work contact
-      description: Optional. Anyone can see it. Without one, we answer here.
+      description: Optional. Anyone can see it. Without one, we answer here. To make contact privately, write to brian@rznai.com instead.

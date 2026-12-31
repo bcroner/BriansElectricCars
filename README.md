@@ -120,6 +120,7 @@ Both are earlier concepts than the SUV base, and neither has rules for brand bod
 ## Contributing
 
 Issues and pull requests are welcome. The [open letter](OPEN-LETTER.md#how-to-take-part) shows how, step by
-step. Changes to BMIS are versioned: a body
+step. Contact: Brian Edward Croner, owner of RZN AI, LLC, [brian@rznai.com](mailto:brian@rznai.com),
+[949-316-7969](tel:+19493167969). Changes to BMIS are versioned: a body
 module declares which BMIS version it was designed for, and bases declare which
 versions they accept.
