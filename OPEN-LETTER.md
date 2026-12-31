@@ -29,8 +29,10 @@ is as welcome as one that moves us forward.
 
 Thank you for reading.
 
-Brian Croner
-BriansElectricCars
+**Brian Edward Croner**<br>
+Owner, RZN AI, LLC<br>
+BriansElectricCars<br>
+[brian@rznai.com](mailto:brian@rznai.com) · [949-316-7969](tel:+19493167969)
 
 ---
 
@@ -56,6 +58,9 @@ Nothing to install. Every link opens in a browser; CAD files are STEP and downlo
 Reviewing in depth? The [review guide](docs/review-guide.md) ranks the open problems and thinnest margins.
 
 ## How to take part
+
+**Rather not post in public first?** Write to Brian Edward Croner at [brian@rznai.com](mailto:brian@rznai.com) or call
+[949-316-7969](tel:+19493167969) (+1 from outside the US; California time). Please send nothing confidential that way either.
 
 **1. Report a finding.** Open the [design finding form](https://github.com/bcroner/BriansElectricCars/issues/new?template=design-finding.yml),
 say where and what, and submit. You need a free GitHub account. One sentence is enough.
