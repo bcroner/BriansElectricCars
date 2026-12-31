@@ -27,6 +27,8 @@ def load() -> dict:
         p["h"] = tomllib.load(f)
     with open(os.path.join(HERE, "joint.toml"), "rb") as f:
         p["j"] = tomllib.load(f)
+    with open(os.path.join(HERE, "fluids.toml"), "rb") as f:
+        p["fl"] = tomllib.load(f)
     g = p["eng"]["geometry"]
     p["h"]["deck"] = g["stroke"] / 2 + g["rod"] + g["compression_height"] + p["cyl"]["chamber"]["squish"]
     p["h"]["studs"] = p["fea"]["head"]["bolt"]
@@ -192,6 +194,8 @@ def case(p):
         s = s.cut(tapped(CORE["M8"], (x, y, bot), (0, 0, 1), 14.0))
     for y, z in rear_bolts(h):
         s = s.cut(tapped(CORE["M5"], (X, y, z), (-1, 0, 0), 12.0))
+    j = p["fl"]["jet"]                                              # piston cooling jet, from inside
+    s = s.cut(cylz(j["shank"] + 0.5, top - c["roof"] - 1, top + 1, *j["at"])).cut(cylz(3.0, top - c["roof"] - 1, top - c["roof"] + 5, *j["pin"]))
     return s.cut(cylz(24.1, top - 20, top + 1, 0, -130.0))          # breather, G3/4
 
 
@@ -262,6 +266,17 @@ def front_cover(p):
     s = s.cut(cylx(f["seal"][1], f["end"] - 1, f["end"] + f["seal"][2])).cut(cylx(f["seal"][0] + 5, -200, 0))
     for yb, z, b in front_bolts(p["h"]):
         s = s.cut(cylx(9.0 if b == "M8" else 6.6, -200, 0, yb, z))
+    from fluids import gear_jets
+    g = p["fl"]["gear_oil"]                                         # oil for the gears: drillings in the floor, one jet at each mesh
+    rod = lambda a, b, d: (lambda A, B: cq.Workplane(cq.Plane(origin=A, normal=B - A)).circle(d / 2).extrude((B - A).Length))(cq.Vector(*a), cq.Vector(*b))
+    for a, b in g["lines"]:
+        k = 2.0 / math.dist(a, b)
+        s = s.cut(rod((g["x"], a[0] - k * (b[0] - a[0]), a[1] - k * (b[1] - a[1])), (g["x"], *b), g["hole"]))
+    for y, z in g["feeds"]:
+        s = s.cut(cylx(8.8, f["end"] - 1, f["end"] + 11, y, z))
+    face = p["h"]["gears"]["face"][0]
+    for m in gear_jets(p):
+        s = s.cut(rod((g["x"], *m["start"]), (face, *m["to"]), g["jet"]))
     return s
 
 
@@ -286,7 +301,11 @@ def sump(p):
     s = s.cut(cq.Workplane("XY").box(2 * c["inner"], 2 * c["inner_width"], q["depth"], centered=(True, True, False)).translate((0, 0, top - q["depth"] + q["wall"])).edges("|Z").fillet(8.0))
     for x, y in sump_bolts(p["h"]):
         s = s.cut(cylz(9.0, -400, 0, x, y)).cut(cylz(15.0, -400, top - 20.0, x, y))
-    return s.cut(tapped(18.6, (28.0, c["half_width"] + 1, top - q["depth"] + q["wall"] + 10), (0, -1, 0), 40.0))       # oil out, G1/2
+    u = p["fl"]["sump_ports"]
+    s = s.cut(tapped(30.3, (u["scavenge"][0], c["half_width"] + 1, u["scavenge"][1]), (0, -1, 0), 40.0))       # oil out, G1
+    for x, z in u["returns"]:                                       # oil back from the head, G1/2
+        s = s.cut(tapped(18.6, (x, -c["half_width"] - 1, z), (0, 1, 0), 40.0))
+    return s
 
 
 def spindle(p):

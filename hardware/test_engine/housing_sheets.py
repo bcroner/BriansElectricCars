@@ -32,7 +32,7 @@ def comp(solids):
 def assembly(p):
     import head as M
     h, g = p["h"], p["eng"]["geometry"]
-    S = Sheet("TE-100", "General arrangement and parts list", "", "", 1 / 3, "", None, issue="C")
+    S = Sheet("TE-100", "General arrangement and parts list", "", "", 1 / 3, "", None, issue="D")
     r, k = g["stroke"] / 2, p["crank"]
     t = h["train"]
     put = lambda s, x=0.0, y=0.0, z=0.0: s.translate((x, y, z))
@@ -58,9 +58,9 @@ def assembly(p):
     S.dim((a[0] - s * 141, a[1] - 60), (a[0] + s * 139, a[1] - 66), a[1] - 76, "280 over the flywheel", size=6); S.dim((b[0] - 190 * s, b[1] + 40), (b[0] + 190 * s, b[1] + 40), b[1] + 48, "380", size=6)
     rows = [("no.", "part", "qty")] + [("TE-101", "piston", "1"), ("TE-102", "piston pin", "1"), ("TE-103", "cylinder liner", "1"), ("TE-104", "connecting rod", "1"), ("TE-105", "crankshaft", "1"), ("TE-106", "first-order balance shaft", "2"), ("TE-107", "second-order balance shaft", "2"), ("TE-108", "flywheel", "1"), ("TE-109", "crankcase", "1"),
              ("TE-110", "main bearing cap", "2"), ("TE-111", "cylinder block", "1"), ("TE-112", "balance shaft gears", "8"), ("TE-113", "spindles, spacers, thrust washers", "set"), ("TE-114", "front cover", "1"), ("TE-115", "rear cover", "1"), ("TE-116", "rear bearing housings", "2 + 2"), ("TE-117", "sump", "1"),
-             ("TE-118", "cylinder head", "1"), ("TE-119", "valves", "2 + 2"), ("TE-120", "guides, springs, retainers, keepers", "4 each"), ("TE-121", "roller finger follower", "4"), ("TE-122", "camshafts", "1 + 1"), ("TE-123", "cam carrier", "1"), ("TE-124", "cam lid, end plates, plug tube", "set"), ("TE-125", "crank pulley", "1"), ("TE-126", "cam pulley and hub", "2"), ("TE-127", "belt drive, tensioner bracket", "1"), ("TE-128", "head studs, nuts, sleeves", "4 each"), ("TE-129", "head gasket", "1"), ("TE-130", "lid gasket; what seals each joint", "1")]
+             ("TE-118", "cylinder head", "1"), ("TE-119", "valves", "2 + 2"), ("TE-120", "guides, springs, retainers, keepers", "4 each"), ("TE-121", "roller finger follower", "4"), ("TE-122", "camshafts", "1 + 1"), ("TE-123", "cam carrier", "1"), ("TE-124", "cam lid, end plates, plug tube", "set"), ("TE-125", "crank pulley", "1"), ("TE-126", "cam pulley and hub", "2"), ("TE-127", "belt drive, tensioner bracket", "1"), ("TE-128", "head studs, nuts, sleeves", "4 each"), ("TE-129", "head gasket", "1"), ("TE-130", "lid gasket; what seals each joint", "1"), ("TE-131", "oil circuit", "1"), ("TE-132", "piston cooling jet", "1"), ("TE-133", "oil manifold", "1"), ("TE-134", "water circuits", "1")]
     table(S, (308, 286), (18, 62, 14), rows, 6.0, 4.6)
-    S.notes((308, 137), ["Bought-in parts: see docs/test-engine.md.", "Not in this set yet: oil and water circuits,", "   intake, exhaust, belt guard, sensors", "   and test stand.",
+    S.notes((308, 118), ["Bought-in parts: see docs/test-engine.md.", "Not in this set yet: intake, exhaust,", "   belt guard, sensors, test stand.",
                          "Sides are named as seen from the front.", "   The crank turns clockwise from there."], 6.2)
     return S
 
@@ -68,7 +68,7 @@ def assembly(p):
 def case_front(p):
     h = p["h"]; c, t, bf = h["case"], h["train"], h["bearing_fit"]
     v = H.case(p).val()
-    S = Sheet("TE-109", "Crankcase, sheet 1 of 2", c["material"], "Machined at joints and bores; seal and paint the rest", 0.5, "1", v.Volume() * c["density"])
+    S = Sheet("TE-109", "Crankcase, sheet 1 of 2", c["material"], "Machined at joints and bores; seal and paint the rest", 0.5, "1", v.Volume() * c["density"], issue="B")
     s, a, b, d = 0.5, (122, 186), (276, 186), (366, 186)
     S.view(v, a, NX, NY, hidden=False, label="From the front", drop=22)
     S.section(v, b, (0, 0, 0), NY, X, "Section along the crank", drop=22); S.section(v, d, (0, 122.0, 0), NY, X, "Section, first-order shaft, left", drop=22)
@@ -113,7 +113,7 @@ def case_front(p):
 def case_back(p):
     h = p["h"]; c = h["case"]
     v = H.case(p).val()
-    S = Sheet("TE-109", "Crankcase, sheet 2 of 2: holes", c["material"], "See sheet 1", 0.5, "1", v.Volume() * c["density"])
+    S = Sheet("TE-109", "Crankcase, sheet 2 of 2: holes", c["material"], "See sheet 1", 0.5, "1", v.Volume() * c["density"], issue="B")
     a, b, d = (112, 214), (314, 240), (314, 140)
     S.view(v, a, X, Y, hidden=False, label="From the rear"); S.view(v, b, Z, Y, hidden=False, label="From above, front at the top"); S.view(v, d, NZ, NY, hidden=False, label="From below")
     pm = lambda q: ", ".join(q)
@@ -126,6 +126,7 @@ def case_back(p):
             ("top", f"4 x {h['block']['stud']} x {c['stud_depth'] - 4:.0f}, drill {c['stud_depth']:.0f}, head studs", f"x ±{studs[0]:.0f}, y ±{studs[1]:.0f}"),
             ("top", "2 x G1/4 x 12, oil to the mains; Ø8 beyond", f"x ±56, y {pt[0]:.0f}; aim at y {c['oil_to'][0]:.0f}, z {c['oil_to'][1]:.0f}"),
             ("top", "G3/4 through, breather", "x 0, y -130"),
+            ("top", "Ø16.5 through, piston cooling jet; from inside Ø3 H7 x 5, its pin", "x {:g}, y {:g} ±0.05; x {:g}, y {:g}".format(*p["fl"]["jet"]["at"], *p["fl"]["jet"]["pin"])),
             ("front", f"{sum(k == 'M8' for *_, k in fb)} x M8 x 14, cover", "y, z: " + f(m8)),
             ("front", f"{sum(k == 'M6' for *_, k in fb)} x M6 x 10, cover", "y, z: " + f(m6)),
             ("rear", f"{len(rb)} x M5 x 12, rear cover", "y, z: " + f(sorted({(abs(y), z) for y, z in rb}))),
@@ -200,7 +201,7 @@ def block(p):
 
 def gears(p):
     h = p["h"]; G, t = h["gears"], h["train"]
-    S = Sheet("TE-112", "Balance shaft gears", G["material"], "Tooth flanks ground after hardening, Ra 0.4", 1.0, "1 set of 8", None)
+    S = Sheet("TE-112", "Balance shaft gears", G["material"], "Tooth flanks ground after hardening, Ra 0.4", 1.0, "1 set of 8", None, issue="B")
     spots = {"crank": (56, 236), "idler_right": (148, 236), "first_right": (240, 236), "idler_left_1": (320, 236), "second_right": (384, 236)}
     lab = {"crank": "crank gear, 40", "idler_right": "idler, 40", "first_right": "first-order gears, 40", "idler_left_1": "idlers, 30", "second_right": "second-order gears, 20"}
     for n, at in spots.items():
@@ -220,9 +221,10 @@ def gears(p):
                         "The keyway angle sets the balance. A 1° error on one first-order shaft leaves about 195 N of shaking force at 7,000 rpm.",
                         "Bores round within 0.004. Side faces square to the bore within 0.01. Runout of the teeth to the bore: 0.015.",
                         "Each tooth's flanks inspected for grinding burn (nital etch). Magnetic particle inspection, 100 %.",
-                        "Each mesh needs an oil jet on the side where the teeth meet, Ø1.0 at 4 bar.",
+                        "Each mesh gets an oil jet from the front cover, TE-114.",
                         "Mirror pairs do not swap sides: 1L and 1R, and 2L and 2R, have different keyway angles.",
-                        "The crank pulley (TE-125) and its M16 screw hold the crank gear; an M6 screw and a 3 mm washer hold each shaft gear."], 6.2)
+                        "The crank pulley (TE-125) and its M16 screw hold the crank gear; a countersunk M6 screw and a 4 mm washer hold each",
+                        "   shaft gear. A screw with a raised head would touch the front cover."], 6.2)
     return S
 
 
@@ -265,7 +267,7 @@ def H_x(p):
 def front_cover(p):
     h = p["h"]; c, f = h["case"], h["front_cover"]
     v = H.front_cover(p).val()
-    S = Sheet("TE-114", "Front cover", f["material"], "Machined all over, clear anodized", 0.5, "1", v.Volume() * H.ALUMINUM)
+    S = Sheet("TE-114", "Front cover, sheet 1 of 2", f["material"], "Machined all over, clear anodized", 0.5, "1", v.Volume() * H.ALUMINUM, issue="B")
     a, b = (125, 190), (330, 190)
     S.view(v, a, X, Y, hidden=False, label="Inside, from the rear", drop=14); S.section(v, b, (0, 0, 0), NY, X, None)
     S.ax.text(b[0] - 45, b[1] - 75, "Section", ha="center", va="top", fontsize=7.5, weight="bold")
@@ -329,13 +331,15 @@ def rear_housings(p):
 def sump(p):
     h = p["h"]; c, q = h["case"], h["sump"]
     v = H.sump(p).val()
-    S = Sheet("TE-117", "Sump", "Aluminum EN AW-6082-T6", "Machined all over, clear anodized", 0.5, "1", v.Volume() * H.ALUMINUM)
+    S = Sheet("TE-117", "Sump", "Aluminum EN AW-6082-T6", "Machined all over, clear anodized", 0.5, "1", v.Volume() * H.ALUMINUM, issue="B")
+    u = p["fl"]["sump_ports"]
     a, b = (130, 220), (130, 210)
     S.view(v, a, Z, Y, hidden=False, label="From above, front at the top"); S.section(v, b, (0, 0, 0), X, Y, "Section across", drop=16)
     lo, hi = b[1] + 0.5 * (c["bottom"] - q["depth"]), b[1] + 0.5 * c["bottom"]
     S.dim((a[0] - 95, a[1] + 43), (a[0] + 95, a[1] + 43), a[1] + 51, "380"); S.dim((a[0] - 95, a[1] - 43), (a[0] - 95, a[1] + 43), a[0] - 104, "172", along="y")
     S.dim((b[0] - 95, lo), (b[0] - 95, hi), b[0] - 104, "50", along="y"); S.dim((b[0] - 85.5, lo), (b[0] + 85.5, lo), lo - 8, "342 inside")
-    S.note((b[0] + 90, lo + 12), (b[0] + 112, lo + 24), "G1/2, 28 behind the center plane:\noil out to the scavenge pump")
+    S.note((b[0] + 90, lo + 14), (b[0] + 112, lo + 24), f"G1, x {u['scavenge'][0]:.0f}, {u['scavenge'][1] - c['bottom'] + q['depth']:.0f} above the bottom:\noil out to the scavenge pump")
+    S.note((b[0] - 90, lo + 12), (b[0] - 60, lo - 20), f"2 x G1/2, x ±{u['returns'][1][0]:.0f}, {u['returns'][0][1] - c['bottom'] + q['depth']:.0f} above the bottom:\noil back from the head", ha="left")
     S.notes((250, 262), ["14 x Ø9 for M8, head recess Ø15 from below. Places: TE-109 sheet 2.",
                          "Joint face flat within 0.05. Seal with RTV where case, covers and sump meet.",
                          "Dry sump: the outside pump must move at least twice the oil that comes in.",
@@ -343,4 +347,26 @@ def sump(p):
     return S
 
 
-SHEETS = (case_front, case_back, main_cap, block, gears, small, front_cover, rear_cover, rear_housings, sump)
+def cover_oil(p):
+    from fluids import gear_jets
+    g, f = p["fl"]["gear_oil"], p["h"]["front_cover"]
+    v = H.front_cover(p).val()
+    S = Sheet("TE-114", "Front cover, sheet 2 of 2: oil for the gears", f["material"], "See sheet 1", 0.75, "1", None, issue="B")
+    s, a = 0.75, (160, 196)
+    S.section(v, a, (g["x"], 0, 0), X, Y, "Section through the floor's middle, from the rear", scale=s, behind=False, drop=6)
+    P = lambda q: (a[0] + s * q[0], a[1] + s * q[1])
+    J = gear_jets(p)
+    for i, m in enumerate(J, 1):
+        q = P(m["start"])
+        S.ax.plot(*q, "o", ms=3.4, color="#a02020", zorder=9); S.ax.text(q[0] + (3.5 if m["at"][0] < 0 else -3.5), q[1] + 3.5, str(i), color="#a02020", fontsize=7, weight="bold", ha="center", va="center", bbox=dict(fc="white", ec="none", pad=0.4), zorder=10)
+    for (q, t) in zip(g["feeds"], ("right", "left")):
+        S.note(P(q), (P(q)[0] + 24, P(q)[1] - 22), "G1/8 x 10 from\nthe front, oil in", ha="center")
+    rows = [("line", "starts at the edge, y, z", "ends at y, z", "")] + [(str(i), "{:.1f}, {:.1f}".format(*A), "{:.1f}, {:.1f}".format(*B), t) for i, ((A, B), t) in enumerate(zip(g["lines"], ("right, level", "right, down", "left", "left, down")), 1)]
+    y0 = table(S, (14, 92), (12, 44, 34, 40), rows, 6.0, 4.6)
+    rows = [("jet", "gears", "starts at y, z", "aims at y, z, 13 behind", "angle")] + [(str(i), " to ".join(n.replace("_", " ") for n in m["name"]), "{:.1f}, {:.1f}".format(*m["start"]), "{:.1f}, {:.1f}".format(*m["to"]), f"{m['angle']:.0f}°") for i, m in enumerate(J, 1)]
+    table(S, (14, y0 - 6), (10, 54, 32, 42, 14), rows, 6.0, 4.6)
+    S.notes((322, 262), [f"Drillings Ø{g['hole']:.0f}, {g['x'] - f['end']:.0f} behind the front face:", f"   in the middle of the {f['floor']:.0f} thick floor, ±0.5.", "Close all four at the edge with pressed", "   steel sealing plugs Ø5, 100 bar.", f"Jets Ø{g['jet']:.1f} +0.05/0, seven, from the inside", "   face into a drilling, by EDM.", "Each jet strikes the front of the gears", "   just before the teeth meet.", "Test before fitting: 5 bar of oil, every", "   jet solid and on its mark on a plate", "   13 behind the drillings.", "Pressure test at 20 bar, jets plugged."], 6.0)
+    return S
+
+
+SHEETS = (case_front, case_back, main_cap, block, gears, small, front_cover, cover_oil, rear_cover, rear_housings, sump)

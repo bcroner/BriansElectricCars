@@ -121,7 +121,7 @@ The cylinder is full size with its own crankcase, flywheel and four balance
 shafts: two at crank speed and two at twice crank speed. Shop air replaces the
 turbochargers, and a valve in the exhaust sets the back pressure they would
 make. The lower half has [detailed drawings](test-engine.md); the rest is a layout,
-and the followers, cam drive, bearings and oil and water circuits aren't drawn.
+and the intake, exhaust and test stand aren't drawn.
 
 It needs: 3.4 bar dry air at 100 g/s, heated to between 30 and 70 °C; a
 dynamometer for 90 kW and 160 Nm; a cylinder pressure sensor sampled every 0.1°;

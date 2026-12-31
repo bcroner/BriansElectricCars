@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Test engine: oil and water circuits. mm, kPa, L/min, C. Pumps, tanks and coolers stand beside the engine and are bought in.
+
+[oil]
+name = "SAE 5W-40, fully synthetic, ACEA A3/B4"
+density = 800.0                  # kg/m3 at 100 C
+heat_capacity = 2150.0
+visc_40 = 0.068                  # Pa s
+visc_100 = 0.0110
+shear_factor = 0.72              # viscosity left at a bearing's shear rate
+in_c = 90.0
+pressure = 500.0                 # gauge, at the manifold; relief valve
+pressure_min = 300.0             # stops the engine
+bearing_rise_max = 45.0          # K, oil through a bearing
+gallery_rise_max = 40.0
+side_flow = 4.3                  # Raimondi and Boyd: side flow / (radius x radial clearance x speed x length), short loaded bearing
+discharge = 0.82
+wear_margin = 1.3                # pump over the flow computed at the loosest clearances
+scavenge_ratio = 2.5
+scavenge_bore = 28.0
+dwell_s = 30.0                   # in the tank, to lose its air
+other_heat_kw = 2.0              # gears, rollers, windage: assumed
+drain_depth = 0.025              # m of oil allowed over the middle of the head's drains: the cams turn 48 mm above the floor
+adjuster_l_min = 0.15            # each lash adjuster with its roller's oil, assumed
+pressure_speed_max = 6.0         # m/s in pressure lines
+suction_speed_max = 1.8
+steel_clearances = [[0.050, 0.075], [0.045, 0.065]]          # on diameter: mains, big end
+rod_shell_width = 19.0
+
+[piston_heat_kw]                 # from ../engine_v8/fea.py, run_piston
+gallery = 3.2
+underside = 1.2
+rings_and_skirt = 0.6
+
+[jet]                            # piston cooling jet, screwed up through the crankcase's roof from inside
+at = [19.0, 94.0]                # x, y of its shank
+aim = [19.0, 28.0]               # under the piston gallery's inlet
+nozzle = 2.2
+bore = [4.5, 3.5]                # along the arm; the last stretch is smaller
+bore_z = 83.2
+step_y = 38.0
+arm_x = 10.0                     # width along the crank
+arm_top = 86.8
+tip_bottom = 80.2
+root_bottom = 76.0
+nozzle_top = 88.0
+shank = 16.0
+shoulder = [24.0, 96.0]          # diameter, lower face
+shank_top = 134.0
+pin = [29.0, 94.0]               # x, y of the 3 mm pin that sets its direction
+catch = 0.6                      # share of the jet that gets into the gallery, assumed; measure it on the bench
+material = "Steel 42CrMo4, quenched and tempered, 900 MPa"
+
+[gear_oil]                       # drillings inside the front cover's floor
+hole = 5.0
+x = -103.0
+jet = 1.0
+ahead = 3.5                      # aimed this far before the point where the teeth meet
+lines = [[[-190.0, 8.3], [-39.5, 8.3]], [[-111.0, 118.0], [-97.2, -29.0]], [[190.0, 33.2], [39.5, 10.6]], [[109.4, 118.0], [125.0, -21.5]]]    # from the edge (y, z) to the closed end
+feeds = [[-182.0, 8.3], [182.0, 32.0]]                       # G1/8 from the front
+angle_max = 20.0
+
+[manifold]                       # spreads the oil to the engine
+size = [40.0, 40.0, 190.0]
+gallery = 14.0
+pitch = 28.0
+material = "Aluminum EN AW-6082-T6"
+
+[sump_ports]
+scavenge = [28.0, -142.0]        # x, z; G1, +y side
+returns = [[-28.0, -146.0], [28.0, -146.0]]                  # G1/2 from the head, -y side
+
+[water]                          # half water, half glycol
+density = 1015.0
+heat_capacity = 3700.0
+viscosity = 0.7e-3
+head_in_c = 95.0
+block_in_c = 80.0
+boiling_c = 128.0
+header_abs = 210.0               # kPa absolute at the return header, set by the air over the header tank
+abs_min = 200.0
+abs_max = 400.0
+block_flow = 60.0
+liner_heat_kw = 5.0              # assumed
+liner_peak = 2.0                 # hottest zone over the mean
+steam_limit = 1.0                # MW/m2 at the liner: under the head's limit, the water is slower here
+liner_inside_max = 200.0         # the oil film at the top ring
+iron_conductivity = 42.0
+hose = [19.0, 2.0]               # bore, m each way
+inner_hose = [10.0, 1.0]
+port = 15.5
+port_speed_max = 8.0             # as the passages in the head
+outer_path_k = 6.0               # losses round the head's outer space in speed heads: three turns, assumed

@@ -3,7 +3,7 @@
 Stage E2 of the [powertrain plan](powertrain-plan.md). It tests one cylinder of
 the V8, mostly for knock ([test plan](cylinder.md#the-test-engine)).
 
-Status: **30 drawings and a general arrangement, for review.** They are not
+Status: **34 drawings and a general arrangement, for review.** They are not
 approved for manufacture. A qualified engine designer has to check them first,
 and the engine can't be built yet: the parts listed below aren't drawn.
 
@@ -41,13 +41,15 @@ The [cylinder head, valves and cam drive](test-engine-head.md) have their own pa
 So do the [head studs and gaskets](test-engine-joint.md): TE-128 studs, nuts and
 sleeves, TE-129 head gasket, TE-130 lid gasket and what seals each joint.
 
+The [oil and water circuits](test-engine-fluids.md) are TE-131 to TE-134: oil
+circuit, piston cooling jet, oil manifold and water circuits.
+
 ## Not drawn yet
 
 In the order to draw them:
 
-1. oil and water circuits, piston cooling jet, gear oil jets, pumps
-2. intake, exhaust and back-pressure valve
-3. belt guard, sensors, test stand and the flywheel's containment
+1. intake, exhaust and back-pressure valve
+2. belt guard, sensors, test stand and the flywheel's containment
 
 Bought in: rings, bearing shells (65 x 70 x 30 and 56 x 60 x 19), roller bearings
 (NUP and NU 205 and 204, two of each), six 61904 ball bearings, oil seals
@@ -88,6 +90,8 @@ adjusters, valve springs, valve stem seals, two cam seals (30 x 42 x 7).
   and the bolt heads had no room under the lid. Don't use issue A.
 * **The head studs pull with 52 kN each, not 60** ([why](test-engine-joint.md#what-the-analysis-changed)).
   TE-111 is now issue C.
+* **TE-101, TE-109, TE-112, TE-114 and TE-117 are now issue B,** for the
+  [oil circuit](test-engine-fluids.md#what-changed-in-other-parts). Don't use issue A.
 * The flywheel grew to 400 mm. The earlier layout's was far too light.
 
 ## Checks
@@ -179,7 +183,7 @@ adjusters, valve springs, valve stem seals, two cam seals (30 x 42 x 7).
 | cylinder block | 8.0 |
 | front cover | 3.5 |
 | rear cover | 0.52 |
-| sump | 5.9 |
+| sump | 5.8 |
 
 | gear (sides seen from the front) | teeth | y, mm | z, mm | turns per crank turn | tooth from keyway |
 |---|---|---|---|---|---|

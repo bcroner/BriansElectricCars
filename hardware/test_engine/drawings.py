@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Drawing set TE-100 to TE-130: out/test_engine_drawings.pdf, from the solids in parts.py, housing.py and head.py."""
+"""Drawing set TE-100 to TE-134: out/test_engine_drawings.pdf, from the solids in parts.py, housing.py and head.py."""
 from __future__ import annotations
 
 import math
@@ -14,6 +14,7 @@ import housing  # noqa: E402
 import head as head_parts  # noqa: E402
 import head_sheets  # noqa: E402
 import joint_sheets  # noqa: E402
+import fluids_sheets  # noqa: E402
 import housing_sheets  # noqa: E402
 from sheet import Sheet  # noqa: E402
 
@@ -26,7 +27,7 @@ def mass(v, rho=parts.STEEL):
 
 def piston(p):
     v, Q, g, P = parts.piston(p).val(), p["fea"]["piston"], p["eng"]["geometry"], p["piston"]
-    S = Sheet("TE-101", "Piston", P["material"], "Crown: 0.3 plasma-sprayed zirconia over bond coat. Skirt: graphite coating", 1.5, "2 (1 spare)", mass(v))
+    S = Sheet("TE-101", "Piston", P["material"], "Crown: 0.3 plasma-sprayed zirconia over bond coat. Skirt: graphite coating", 1.5, "2 (1 spare)", mass(v), issue="B")
     s, a, b, top = 1.5, (95, 185), (262, 185), g["compression_height"]
     S.section(v, a, (0, 0, 0), NY, X, "Section A-A, along the pin", drop=16)
     S.section(v, b, (0, 0, 0), X, Y, "Section B-B, across the pin")
@@ -59,7 +60,8 @@ def piston(p):
         f"   temperatures: crown edge 476 °C, top groove 262 °C, skirt about 130 °C.",
         f"Ring groove bottoms Ø{2 * (g['bore'] / 2 - 0.05 - Q['groove_depth']):.1f} -0.1. Groove sides Ra 0.4, square to the skirt axis within 0.02.",
         "Gallery wall to bowl is 1.2 at its thinnest. Reject below 1.0 after machining, by ultrasound.",
-        "Gallery feed and drain: 2 x Ø6 at 28 from the center line, at 56° from the pin axis, one each side.",
+        "Gallery feed and drain: 2 x Ø6, one at x 19, y 28, one at x -19, y -28 (x along the pin, from the piston's axis), position 0.1.",
+        "   The one at x 19, y 28 goes over the cooling jet, TE-132. Mark that side of the crown: it goes to the rear and the intake side.",
         f"Two pistons and pins must match within 2 g."], 6.2)
     return S
 
@@ -251,7 +253,7 @@ def main() -> int:
     out = os.path.join(HERE, "out")
     os.makedirs(out, exist_ok=True)
     with PdfPages(os.path.join(out, "test_engine_drawings.pdf"), metadata={"CreationDate": None, "Title": "Open V8 test engine drawings"}) as pdf:
-        for fn in (housing_sheets.assembly, piston, pin, liner, rod, crank, lambda q: shaft(q, "shaft_first", "TE-106", "First-order balance shaft"), lambda q: shaft(q, "shaft_second", "TE-107", "Second-order balance shaft"), flywheel, *housing_sheets.SHEETS, *head_sheets.SHEETS, *joint_sheets.SHEETS):
+        for fn in (housing_sheets.assembly, piston, pin, liner, rod, crank, lambda q: shaft(q, "shaft_first", "TE-106", "First-order balance shaft"), lambda q: shaft(q, "shaft_second", "TE-107", "Second-order balance shaft"), flywheel, *housing_sheets.SHEETS, *head_sheets.SHEETS, *joint_sheets.SHEETS, *fluids_sheets.SHEETS):
             fn(p).save(pdf)
     return 0
 

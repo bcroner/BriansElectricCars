@@ -13,6 +13,7 @@ for d in ("cooling", "safety_cell", "engine_v8", "brakes", "gearbox", "suspensio
     sys.path.insert(0, os.path.join(HW, d))
 import brakes, cooling, cylinder, engine, evaluate, gearbox, head, head_clash, housing, parts, safety_cell, samples, suspension, valvetrain  # noqa: E402,E401
 import joint  # noqa: E402
+import fluids  # noqa: E402
 
 
 def toml(path):
@@ -340,6 +341,35 @@ class TestHeadJoint(unittest.TestCase):
         for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
             a = up.translate((sx * 48.0, sy * 53.0, 0)).val()
             self.assertGreater(a.distance(C), 3); self.assertGreater(min(a.distance(f) for f in F), 5)
+
+
+class TestFluids(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.p = head.load()
+
+    def test_viscosity_and_orifice(self):
+        o = self.p["fl"]["oil"]
+        self.assertAlmostEqual(fluids.viscosity(o, 40), o["visc_40"], places=6)
+        self.assertAlmostEqual(fluids.viscosity(o, 100), o["visc_100"], places=6)
+        self.assertLess(fluids.viscosity(o, 120), o["visc_100"])
+        self.assertAlmostEqual(fluids.orifice({"discharge": 1.0, "density": 1000.0}, 10.0, 50.0), 47.12, places=2)       # 10 m/s through 78.5 mm2
+
+    def test_meshes_lie_on_both_pitch_circles(self):
+        t, G = self.p["h"]["train"], self.p["h"]["gears"]
+        for m in fluids.meshes(self.p):
+            for n in m["name"]:
+                self.assertAlmostEqual(math.dist(m["at"], t[n]["at"]), G["module"] * t[n]["teeth"] / 2, places=3)
+
+    def test_jet_aims_at_the_hole_in_the_piston(self):
+        j = self.p["fl"]["jet"]
+        ray = parts.cylz(1.0, -40, self.p["eng"]["geometry"]["compression_height"] + self.p["fea"]["piston"]["gallery"][2] + 1, *j["aim"])
+        self.assertLess(sum(s.Volume() for s in ray.intersect(parts.piston(self.p)).solids().vals()), 1e-6)
+
+    def test_jet_shares_no_space(self):
+        v = fluids.jet(self.p).val()
+        self.assertGreater(min(g for _, g in fluids.clashes(self.p)), 0.9)
+        self.assertLess(sum(s.Volume() for s in v.intersect(housing.case(self.p).val()).Solids()), 1e-6)
 
 
 class TestValveTrain(unittest.TestCase):
