@@ -1,0 +1,109 @@
+# Test engine: flywheel enclosure, belt guard, stand and sensors' bracket. Licensed AGPL-3.0-or-later. Not validated.
+# mm, N, MPa unless the name says otherwise. x along the crank, + toward the flywheel; y + intake side; z up; origin at the crank's axis.
+
+[ring]                          # stops the pieces of a burst flywheel. One piece: no weld, no hole
+inside = 524.0
+wall = 43.0
+x = [74.0, 174.0]
+material = "Steel P355NH (EN 10222-4), seamless rolled ring, normalized"
+flow_mpa = 480.0                # middle of yield and tensile strength at high strain rate
+shear_mpa = 280.0
+strain = 0.10                   # allowed on average round the ring; it breaks above 0.22
+shear_share = 0.45              # of the wall, that the plug is pushed through before it breaks: Hagg and Sankey's empirical K
+contact = [46.0, 100.0]         # width and length of a piece's first contact, assumed
+nasa_kj_kg = 14.8               # burst energy a kilogram of steel ring stopped, or nearly, 0.79 m rotor: NTRS 19780002134; 29 with a 0.36 m rotor
+burst_over = 1.25               # burst speed designed for, over the overspeed trip: where the flywheel has only just not yielded
+trip_rpm = 7400.0
+
+[plates]                        # hold the ring loosely on both sides
+radius = 335.0
+front = [66.0, 74.0]            # x
+rear = [174.4, 186.4]
+rod_circle = 315.5
+rod = 12.0
+spacer = 20.0                   # tube round each rod; the ring lies on the lower ones
+rod_deg = [12.0, 28.0, 112.0, 140.0, 168.0, 205.0, 240.0, 300.0, 335.0]          # from +y toward +z
+hole = 250.0                    # in the rear plate, for the shaft
+tank_gap = 8.0                  # trimmed round the intake tank
+leg_half_width = 270.0
+foot = [70.0, 20.0]             # length along x, thickness
+material = "Steel S355J2, welded"
+
+[bed]                           # T-slotted cast iron, on air springs; bought
+top = -380.0
+size = [2250.0, 1500.0, 250.0]
+x0 = -500.0
+y0 = -875.0
+slot_pitch = 125.0              # slots run along the crank, one under it
+mass_kg = 4300.0
+air_spring_hz = 2.5
+bolt_kn = 90.0                  # M16, 8.8
+
+[mount]                         # engine bracket, one each side
+plate = 20.0
+top = 100.0
+half_x = 64.0
+upper_half_x = 70.0
+upper_from = -125.0
+window = [-178.0, -112.0]       # between the ribs, z from, to: hoses to the sump
+base = [25.0, 410.0]            # thickness, reaches to this y
+rib = 20.0
+rib_x = 48.0                    # middle of each
+rib_top = [60.0, 230.0]         # z, y
+engine_kg = 146.0               # with the flywheel
+engine_middle = 95.0            # z of its middle of mass, estimated
+engine_radius = 170.0           # of gyration about the crank's direction, estimated
+relief = 3.0                    # beside the sump, which must not carry load
+bolt_kn = 40.0                  # M12, 8.8
+material = "Steel S355J2, welded, stress relieved, then machined"
+
+[shaft]                         # flywheel to dynamometer
+length = 420.0
+outside = 90.0
+wall = 4.0
+stiffness = 380.0               # Nm per radian, whole line: two rubber elements in series
+dyno_inertia = 0.16             # kg m2, with half the coupling
+dyno = [[760.0, 1420.0], [-260.0, 260.0], [-380.0, 270.0]]          # space kept for it
+guard = [273.0, 8.0]
+
+[guard]                         # belt guard
+sheet = 2.5
+front = -160.5
+back = [-106.0, -104.0]
+crank_r = 60.0
+cam_r = 88.0
+tension_r = 54.0
+hub_hole = 64.0
+bracket_window = [-54.0, 78.0, 126.0, 214.0]
+nose_hole = 50.0
+lip = 15.0
+material = "Stainless steel 1.4301 sheet"
+
+[encoder]                       # bracket for the crank angle encoder
+x = [-195.0, -165.0]
+posts = [[120.0, 111.0], [-120.0, 111.0], [182.0, -80.0], [-182.0, -80.0]]       # on the front cover's M8 screws
+post = 20.0
+hub = 100.0
+bore = 60.0
+arm = 44.0
+mass_kg = 0.5                   # the encoder
+material = "Aluminum EN AW-6082-T6"
+
+[exhaust_stand]
+ring = [510.0, 322.0, 15.0]
+tube = 60.0
+tube_wall = 4.0
+half = 170.0                    # legs' middle from the tank's axis, along x
+row = 125.0                     # the same across, onto the bed's slots
+base = 12.0
+
+[saddle]
+x = [330.0, 500.0]
+width = 50.0
+column = 80.0
+column_wall = 5.0
+plate = 12.0
+wrap_deg = 50.0                 # each side of the lowest point
+
+[trip]
+reaction_s = 0.15               # from passing the trip speed to no more fuel burning

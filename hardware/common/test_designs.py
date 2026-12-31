@@ -16,6 +16,7 @@ import brakes, cooling, cylinder, engine, evaluate, gearbox, head, head_clash, h
 import joint  # noqa: E402
 import fluids  # noqa: E402
 import gas  # noqa: E402
+import stand  # noqa: E402
 import waves  # noqa: E402
 import cars  # noqa: E402
 
@@ -558,6 +559,40 @@ class TestCars(unittest.TestCase):
 
     def test_tank_volume(self):
         self.assertAlmostEqual(cars.tank_litres({"fuel": dict(profile=[[0, 0], [100, 0], [100, 200], [0, 200]], half_width=500, usable_share=1.0)}), 20.0, places=9)
+
+
+class TestStand(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.p = stand.load()
+
+    def test_burst_energy_adds_up(self):
+        b = stand.burst(self.p)
+        w = b["rpm"] * math.pi / 30
+        self.assertAlmostEqual(b["total"], 0.5 * b["J"] * w * w, places=3)
+        about_own = b["J"] - b["mass"] * (b["speed"] / w) ** 2          # parallel axes
+        self.assertAlmostEqual(b["spin"], 0.5 * about_own * w * w, delta=0.02 * b["total"])
+        self.assertAlmostEqual(b["e1"] + b["e2"], 0.5 * b["piece"] * b["speed"] ** 2, places=3)
+
+    def test_ring_touches_no_rod(self):
+        r, q = self.p["s"]["ring"], self.p["s"]["plates"]
+        self.assertGreaterEqual(q["rod_circle"] - q["spacer"] / 2, r["inside"] / 2 + r["wall"])
+
+    def test_foot_bolts_sit_on_slots(self):
+        b = self.p["s"]["bed"]
+        for q in (stand.mount(self.p), stand.saddle(self.p)):
+            hole = q.faces("<Z").val()
+            for w in hole.innerWires():
+                y = w.BoundingBox().center.y
+                self.assertAlmostEqual(y / b["slot_pitch"], round(y / b["slot_pitch"]), places=3)
+
+    def test_bracket_bolts_clear_the_ribs(self):
+        m = self.p["s"]["mount"]
+        v = stand.mount(self.p).val()
+        for w in stand.mount(self.p).faces("<Z").val().innerWires():
+            c = w.BoundingBox().center
+            washer = stand.cylz(30.0, m["base"][0] + self.p["s"]["bed"]["top"] + 0.1, m["base"][0] + self.p["s"]["bed"]["top"] + 20, c.x, c.y)
+            self.assertLess(sum(x.Volume() for x in washer.intersect(stand.mount(self.p)).solids().vals()), 1.0)
 
 
 if __name__ == "__main__":

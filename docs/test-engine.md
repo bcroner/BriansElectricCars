@@ -3,9 +3,9 @@
 Stage E2 of the [powertrain plan](powertrain-plan.md). It tests one cylinder of
 the V8, mostly for knock ([test plan](cylinder.md#the-test-engine)).
 
-Status: **41 drawings and a general arrangement, for review.** They are not
+Status: **50 drawings and a general arrangement, for review.** They are not
 approved for manufacture. A qualified engine designer has to check them first,
-and the engine can't be built yet: the parts listed below aren't drawn.
+and its flywheel enclosure has to pass a burst test before it runs fast.
 
 **[All drawings (PDF)](../hardware/test_engine/out/test_engine_drawings.pdf)**,
 with 3D models in [`out/`](../hardware/test_engine/out/). Sizes come from
@@ -46,16 +46,21 @@ circuit, piston cooling jet, oil manifold and water circuits.
 
 The [intake, exhaust and back-pressure valve](test-engine-gas.md) are TE-135 to TE-141.
 
+The [test stand](test-engine-stand.md) is TE-142 to TE-150: flywheel enclosure, engine
+brackets, belt guard, shaft, stands for both tanks, encoder bracket, sensors and stop chain.
+
 ## Not drawn yet
 
-Belt guard, sensors, test stand and the flywheel's containment.
+Small things: the holes and sleeves for the thermocouples in liner, block and bearing caps, the
+holders of the speed pickups, and an adapter from the crank's nose to the encoder you buy.
 
 Bought in: rings, bearing shells (65 x 70 x 30 and 56 x 60 x 19), roller bearings
 (NUP and NU 205 and 204, two of each), six 61904 ball bearings, oil seals
 (55 x 72 x 8 and 115 x 140 x 12), snap rings, O-rings, bolts, spark
 plug with pressure sensor, injector, pumps, timing belt and tensioner, lash
 adjusters, valve springs, valve stem seals, two cam seals (30 x 42 x 7), exhaust bellows,
-burst disc, relief valve, and the actuator of the back-pressure valve.
+burst disc, relief valve, the actuator of the back-pressure valve, the bed, dynamometer, shaft
+with rubber elements, encoder and all sensors.
 
 ## How it goes together
 
@@ -209,5 +214,5 @@ and of the crank with the dynamometer, or the bearing maker's own calculation.
 Bearing ratings are typical catalog values, and the gears' shock and drag loads
 are assumed.
 
-**Safety:** the flywheel stores about 240 kJ at 7,000 rpm. Run it only inside a
-rated containment, in a proper test cell, with trained people.
+**Safety:** the flywheel stores about 240 kJ at 7,000 rpm. Run it only inside the
+[enclosure](test-engine-stand.md), once a burst test has proven it, in a proper test cell, with trained people.

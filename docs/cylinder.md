@@ -120,8 +120,7 @@ more than it predicts. The benchmark engine also runs hotter in the model
 The cylinder is full size with its own crankcase, flywheel and four balance
 shafts: two at crank speed and two at twice crank speed. Shop air replaces the
 turbochargers, and a valve in the exhaust sets the back pressure they would
-make. It has [detailed drawings](test-engine.md), apart from the test stand, belt guard,
-sensors and the flywheel's containment.
+make. It has [detailed drawings](test-engine.md), including its test stand.
 
 It needs: 3.4 bar dry air at 100 g/s, heated to between 30 and 70 °C; a
 dynamometer for 90 kW and 160 Nm; a cylinder pressure sensor sampled every 0.1°;

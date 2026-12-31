@@ -95,7 +95,7 @@ class Sheet:
     # -- geometry. Views sit at a sheet position `at`, which is where the model's origin lands.
     def view(self, solid, at, direction, right, hidden: bool = True, label: str | None = None, scale: float | None = None, drop: float = 5):
         s = scale or self.s
-        vis, hid = project(solid, direction, right)
+        vis, hid = project(solid.val() if hasattr(solid, "val") else solid, direction, right)
         for group, st in ((hid if hidden else [], dict(lw=THIN, ls=(0, (6, 3)), color="#777777")), (vis, dict(lw=THICK, color="k"))):
             for p in group:
                 self.ax.plot([at[0] + s * x for x, _ in p], [at[1] + s * y for _, y in p], solid_capstyle="round", **st)

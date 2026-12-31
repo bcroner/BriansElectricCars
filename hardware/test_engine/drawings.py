@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Drawing set TE-100 to TE-141: out/test_engine_drawings.pdf, from the solids in parts.py, housing.py and head.py."""
+"""Drawing set TE-100 to TE-150: out/test_engine_drawings.pdf, from the solids in parts.py, housing.py and head.py."""
 from __future__ import annotations
 
 import math
@@ -16,6 +16,7 @@ import head_sheets  # noqa: E402
 import joint_sheets  # noqa: E402
 import fluids_sheets  # noqa: E402
 import gas_sheets  # noqa: E402
+import stand_sheets  # noqa: E402
 import housing_sheets  # noqa: E402
 from sheet import Sheet  # noqa: E402
 
@@ -239,8 +240,8 @@ def flywheel(p):
     S.note((b[0] + s * 40.6, b[1] + s * 16.8), (b[0] + 84, b[1] + 78), f"{k['flange_bolts']} x Ø12.5 on Ø{k['flange_bolt_circle']:.0f}, position 0.1;\ndowel Ø10 H7 reamed with the crank")
     S.note((b[0] + s * 70.7, b[1] - s * 70.7), (b[0] + 84, b[1] - 74), "8 x M12 x 24 deep on Ø200,\nfor the dynamometer coupling")
     S.notes((14, 72), [
-        "SAFETY: this stores about 240 kJ at 7,000 rpm. Run it only inside a rated containment ring",
-        "   and guard, approved by the test house.",
+        "SAFETY: this stores about 240 kJ at 7,000 rpm. Run it only inside the enclosure TE-143,",
+        "   proven by a burst test and accepted by the test house.",
         "Ultrasonic test the forging and magnetic particle inspect the finished part. No cracks, no weld repair.",
         "Balance alone to G2.5 at 7,000 rpm, by drilling the rim face only, at most Ø12 x 15 deep.",
         "Mounting face runout 0.02 and rim runout 0.05, to the bore.",
@@ -254,7 +255,7 @@ def main() -> int:
     out = os.path.join(HERE, "out")
     os.makedirs(out, exist_ok=True)
     with PdfPages(os.path.join(out, "test_engine_drawings.pdf"), metadata={"CreationDate": None, "Title": "Open V8 test engine drawings"}) as pdf:
-        for fn in (housing_sheets.assembly, piston, pin, liner, rod, crank, lambda q: shaft(q, "shaft_first", "TE-106", "First-order balance shaft"), lambda q: shaft(q, "shaft_second", "TE-107", "Second-order balance shaft"), flywheel, *housing_sheets.SHEETS, *head_sheets.SHEETS, *joint_sheets.SHEETS, *fluids_sheets.SHEETS, *gas_sheets.SHEETS):
+        for fn in (housing_sheets.assembly, piston, pin, liner, rod, crank, lambda q: shaft(q, "shaft_first", "TE-106", "First-order balance shaft"), lambda q: shaft(q, "shaft_second", "TE-107", "Second-order balance shaft"), flywheel, *housing_sheets.SHEETS, *head_sheets.SHEETS, *joint_sheets.SHEETS, *fluids_sheets.SHEETS, *gas_sheets.SHEETS, *stand_sheets.SHEETS):
             fn(p).save(pdf)
     return 0
 

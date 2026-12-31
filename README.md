@@ -43,11 +43,12 @@ one published interface: the **Body Mount Interface Standard (BMIS)**, now at v0
 | [`docs/cylinder.md`](docs/cylinder.md) | one cylinder of the V8 in detail, checked against a production engine, and the single-cylinder test engine |
 | [`docs/piston-and-head.md`](docs/piston-and-head.md) | temperature and stress in the V8's piston and cylinder head |
 | [`docs/head-alloy-tests.md`](docs/head-alloy-tests.md) | **the first physical test**: samples of the cylinder head's alloy, with drawings and a request to send to a lab |
-| [`docs/test-engine.md`](docs/test-engine.md) | detailed drawings of the single-cylinder test engine: which parts are drawn, and which aren't yet |
+| [`docs/test-engine.md`](docs/test-engine.md) | detailed drawings of the single-cylinder test engine |
 | [`docs/test-engine-head.md`](docs/test-engine-head.md) | the test engine's cylinder head, valves, cams and cam drive |
 | [`docs/test-engine-joint.md`](docs/test-engine-joint.md) | the test engine's head studs and gaskets, and what seals each joint |
 | [`docs/test-engine-fluids.md`](docs/test-engine-fluids.md) | the test engine's oil and water circuits and the piston cooling jet |
 | [`docs/test-engine-gas.md`](docs/test-engine-gas.md) | the test engine's intake, exhaust and back-pressure valve, with a pressure-wave model |
+| [`docs/test-engine-stand.md`](docs/test-engine-stand.md) | the test engine's stand, flywheel enclosure, belt guard, sensors and what stops the engine |
 | [`docs/gearbox.md`](docs/gearbox.md) | concept design: open 8-speed hybrid gearbox, with its own gear layout |
 | [`docs/powertrain-plan.md`](docs/powertrain-plan.md) | how the V8 and gearbox get built from scratch: the order of work and the test that ends each stage |
 | [`docs/sedan.md`](docs/sedan.md) | concept design: **sports sedan** on the SUV base's V8, gearbox, suspension and brakes |
