@@ -36,6 +36,29 @@ BriansElectricCars<br>
 
 ---
 
+## Why this could pay for you
+
+* **The designs are free.** You pay to build the car. You set your own price and keep your own profit, and none
+  of it comes to me.
+* **Building one base is estimated at about $270,000** at 500 a year: parts, labor, plant and end-of-line tests. Your
+  body, wheels, warranty, financing and profit come on top.
+* **Proving it is the big bill, and it isn't paid yet.** Detailed engineering, prototypes, crash tests, tooling and
+  certification are estimated at about $536 million, once. What exists today is the concept work before that.
+* **That bill can be shared.** The same base needs most of it only once, however many brands use it:
+
+| who carries the one-time costs | bases a year | added to each base, over five years |
+|---|---:|---:|
+| one maker alone | 500 | about $214,000 |
+| five makers together | 2,500 | about $43,000 |
+
+* **Coming early has a point.** The base is still on paper, so what you need can still shape it.
+
+These are middle estimates without supplier quotes. The one-time costs could be anywhere from $219 million to
+$1.1 billion, and more volume may need more tooling than is counted here. No cars have been ordered,
+and demand hasn't been tested. The [cost model](docs/cost-breakdown.md) is open: change its
+numbers for your own and see what comes out. If companies want to share costs, that
+agreement is theirs to make, through their own lawyers and not in this project's public pages.
+
 ## Start here: find your job
 
 Nothing to install. Every link opens in a browser; CAD files are STEP and download from the page.
