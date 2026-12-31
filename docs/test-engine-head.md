@@ -9,7 +9,8 @@ now issue B. **Don't make the head yet.** Two things come first:
 2. The valve seats' coating must be proven on samples of the head's alloy.
 
 The [heat and stress analysis](#heat-and-stress-at-full-power) has now been
-repeated on the head as drawn. It passes, after three changes to the shape.
+made on the head as drawn, held down by its [real studs](test-engine-joint.md).
+It passes, after three changes to the shape and gentler clamping.
 
 Files: [`head_fea.py`](../hardware/test_engine/head_fea.py) has the heat and
 stress analysis, [`head.toml`](../hardware/test_engine/head.toml) has the sizes,
@@ -53,7 +54,7 @@ clashes. The cams' full shape is in
 | Head's coolant: warms by | 1.8 °C | at most 8.0 °C | yes |
 | Head's coolant: pressure lost in the passages | 61 kPa | at most 100 kPa | yes |
 | Head's coolant: slowest stretch of the outer space | 1.7 m/s | at least 1.5 m/s | yes |
-| Head: pressure under the stud washers | 144 MPa | at most 170 MPa | yes |
+| Head: pressure under the stud washers | 124 MPa | at most 170 MPa | yes |
 | Valve springs: rate against the one the design needs | 0.1 % | at most 2.0 % | yes |
 | Valve springs: gap left before the coils touch, 1 mm of overtravel | 3.7 mm | at least 1.5 mm | yes |
 | Valve springs: shear stress against half the wire's strength | 878 MPa | at most 1,025 MPa | yes |
@@ -107,8 +108,12 @@ The analysis changed the head in three places:
 
 **This head's top doesn't suit the V8 yet.** With neighbors on both sides it
 can't bend freely, and the fatigue safety between the intake ports' roof and the
-spring pockets falls to about 1.1. The test engine's head stands alone and isn't
-affected. The V8's own head needs more metal there.
+spring pockets falls to about 1.1. Near the chamber it falls to about 1.3. The
+test engine's head stands alone and isn't affected. The V8's own head needs more
+metal in both places.
+
+**The margin near the chamber is thin:** 1.51 against 1.50. An earlier issue of this
+page said 1.96, because it left out the force of the studs, which bends the head.
 
 
 <!-- results: written by hardware/test_engine/head_fea.py -->
@@ -117,11 +122,22 @@ affected. The V8's own head needs more metal there.
 |---|---:|---:|---|
 | Hottest metal on the flame face | 226 °C | at most 250 °C | yes |
 | Hottest metal anywhere, in the exhaust ports' walls | 229 °C | at most 250 °C | yes |
-| Fatigue safety around the chamber, if the alloy proves its listed strength | 1.96 | at least 1.50 | yes |
-| Fatigue safety in the rest of the head | 1.58 | at least 1.50 | yes |
-| Local strain, cold to full load | 0.33 % | at most 0.40 % | yes |
+| Fatigue safety around the chamber, if the alloy proves its listed strength | 1.51 | at least 1.50 | yes |
+| Fatigue safety in the rest of the head | 1.62 | at least 1.50 | yes |
+| Local strain, cold to full load | 0.29 % | at most 0.40 % | yes |
 | Heat in against heat out | 0.000 % | at most 0.100 % | yes |
+| Gasket: lowest pressure anywhere round the bore at peak gas pressure | 97 MPa | at least 26 MPa | yes |
+| Force on the joint against studs less gas | 0.37 % | at most 1.00 % | yes |
+| Stud forces and head bending against those joint.py uses | 0.2 % | at most 3.0 % | yes |
+| Block under the gasket: stiffness off the value in joint.toml | 0.2 % | at most 3.0 % | yes |
 | Heat the water must carry under the ports, worst 20 mm²; steam blankets the wall above the limit | 1.32 MW/m² | at most 1.61 MW/m² | yes |
+
+| each stud and the gasket | studs, exhaust side, kN | studs, intake side, kN | gasket ring, kN | its pressure, lowest to highest, MPa |
+|---|---|---|---|---|
+| cold, just tightened | 52.5 | 52.0 | 209 | 138 to 164 |
+| full power soon after a cold start | 66.6 | 62.5 | 259 | 159 to 222 |
+| full power, warm | 60.4 | 56.4 | 234 | 143 to 203 |
+| the same, at peak gas pressure | 62.0 | 57.9 | 167 | 97 to 153 |
 
 | the water's side | value |
 |---|---|
@@ -132,12 +148,12 @@ affected. The V8's own head needs more metal there.
 
 | case | hottest metal, °C | fatigue safety, chamber | fatigue safety, rest | strain, % |
 |---|---|---|---|---|
-| **rear half** | 225 | 1.96 | 1.65 | 0.33 |
-| **front half** | 226 | 1.99 | 1.58 | 0.32 |
-| rear half, coarse mesh | 226 | 1.99 | 1.72 | 0.32 |
-| same, water boils more easily | 218 | 2.06 | 1.76 | 0.31 |
-| same, water as the simple model assumed | 234 | 1.99 | 1.74 | 0.35 |
-| the same head in a V8's row of four, coarse mesh | 227 | 1.85 | 1.08 | 0.32 |
+| **rear half** | 225 | 1.58 | 1.63 | 0.29 |
+| **front half** | 226 | 1.51 | 1.62 | 0.28 |
+| rear half, coarse mesh | 226 | 1.63 | 1.68 | 0.27 |
+| same, water boils more easily | 218 | 1.66 | 1.70 | 0.26 |
+| same, water as the simple model assumed | 234 | 1.61 | 1.67 | 0.31 |
+| the same head in a V8's row of four, coarse mesh | 227 | 1.34 | 1.07 | 0.24 |
 
 | also computed | value |
 |---|---|
@@ -170,6 +186,8 @@ affected. The V8's own head needs more metal there.
   [2025 fit to tests of water and glycol](https://www.sciencedirect.com/science/article/pii/S2451904925010662)
   at 0.2 to 0.8 m/s in flat channels, with its least favorable mixture factor and half
   the drawn speed. It is an estimate for this shape.
+* Studs that pull harder than drawn use up the margin near the chamber. Tighten
+  them only as [TE-128](test-engine-joint.md) says.
 * The analysis leaves out the pressed-in guides, the springs' and adjusters'
   forces, printing stresses, yielding and creep.
 * The alloy's strength when hot is still a requirement, not a measurement.

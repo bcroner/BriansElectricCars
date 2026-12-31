@@ -3,7 +3,7 @@
 Stage E2 of the [powertrain plan](powertrain-plan.md). It tests one cylinder of
 the V8, mostly for knock ([test plan](cylinder.md#the-test-engine)).
 
-Status: **27 drawings and a general arrangement, for review.** They are not
+Status: **30 drawings and a general arrangement, for review.** They are not
 approved for manufacture. A qualified engine designer has to check them first,
 and the engine can't be built yet: the parts listed below aren't drawn.
 
@@ -38,18 +38,20 @@ The [cylinder head, valves and cam drive](test-engine-head.md) have their own pa
 | TE-121 | roller finger follower | TE-126 | cam pulley and hub |
 | TE-122 | camshafts | TE-127 | belt drive and tensioner bracket |
 
+So do the [head studs and gaskets](test-engine-joint.md): TE-128 studs, nuts and
+sleeves, TE-129 head gasket, TE-130 lid gasket and what seals each joint.
+
 ## Not drawn yet
 
 In the order to draw them:
 
-1. head studs and gaskets
-2. oil and water circuits, piston cooling jet, gear oil jets, pumps
-3. intake, exhaust and back-pressure valve
-4. belt guard, sensors, test stand and the flywheel's containment
+1. oil and water circuits, piston cooling jet, gear oil jets, pumps
+2. intake, exhaust and back-pressure valve
+3. belt guard, sensors, test stand and the flywheel's containment
 
 Bought in: rings, bearing shells (65 x 70 x 30 and 56 x 60 x 19), roller bearings
 (NUP and NU 205 and 204, two of each), six 61904 ball bearings, oil seals
-(55 x 72 x 8 and 115 x 140 x 12), snap rings, O-rings, bolts and studs, spark
+(55 x 72 x 8 and 115 x 140 x 12), snap rings, O-rings, bolts, spark
 plug with pressure sensor, injector, pumps, timing belt and tensioner, lash
 adjusters, valve springs, valve stem seals, two cam seals (30 x 42 x 7).
 
@@ -84,6 +86,8 @@ adjusters, valve springs, valve stem seals, two cam seals (30 x 42 x 7).
   thicker metal after its [heat and stress analysis](test-engine-head.md#heat-and-stress-at-full-power).
   In the cam carrier, two of the lid's bolt holes ran into the end plates' holes,
   and the bolt heads had no room under the lid. Don't use issue A.
+* **The head studs pull with 52 kN each, not 60** ([why](test-engine-joint.md#what-the-analysis-changed)).
+  TE-111 is now issue C.
 * The flywheel grew to 400 mm. The earlier layout's was far too light.
 
 ## Checks
@@ -151,10 +155,10 @@ adjusters, valve springs, valve stem seals, two cam seals (30 x 42 x 7).
 | Main bearing bolts: thread shear in the iron | 80 MPa | at most 192 MPa | yes |
 | Crankcase: thinnest iron between main bearing, bolts and shaft bores | 8.0 mm | at least 7.0 mm | yes |
 | Crankcase wall: fatigue safety, stress factor 3 | 5.8 | at least 3.0 | yes |
-| Head studs: clamp over the gas load | 3.18 | at least 2.70 | yes |
-| Head studs: thread shear in the iron | 113 MPa | at most 192 MPa | yes |
-| Block: pressure under the liner's flange | 116 MPa | at most 320 MPa | yes |
-| Block: shear through the ledge that holds the liner | 58 MPa | at most 124 MPa | yes |
+| Head studs: clamp over the gas load | 2.75 | at least 2.70 | yes |
+| Head studs: thread shear in the iron | 98 MPa | at most 192 MPa | yes |
+| Block: pressure under the liner's flange | 151 MPa | at most 320 MPa | yes |
+| Block: shear through the ledge that holds the liner | 84 MPa | at most 124 MPa | yes |
 | Liner and piston: skirt left inside the liner at bottom dead center | 3.2 mm | at least 2.0 mm | yes |
 | Rear main: end float, smallest | 0.16 mm | at least 0.10 mm | yes |
 | Rear main: end float, largest | 0.16 mm | at most 0.20 mm | yes |

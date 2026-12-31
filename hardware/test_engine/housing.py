@@ -25,6 +25,8 @@ def load() -> dict:
     p = parts.load()
     with open(os.path.join(HERE, "housing.toml"), "rb") as f:
         p["h"] = tomllib.load(f)
+    with open(os.path.join(HERE, "joint.toml"), "rb") as f:
+        p["j"] = tomllib.load(f)
     g = p["eng"]["geometry"]
     p["h"]["deck"] = g["stroke"] / 2 + g["rod"] + g["compression_height"] + p["cyl"]["chamber"]["squish"]
     p["h"]["studs"] = p["fea"]["head"]["bolt"]
@@ -386,13 +388,13 @@ def run(p) -> Report:
     s = main / net * 3.0
     r.limit("Crankcase wall: fatigue safety, stress factor 3", 1 / (s / 2 / c["fatigue"] + s / 2 / c["tensile"]), 3.0, "", "min", ".1f")
     # studs through head and block into the crankcase
-    clamp = st["head_bolts_per_cylinder"] * st["head_bolt_clamp_kn"] * 1e3
+    clamp = 4 * p["j"]["stud"]["clamp_kn"] * 1e3
     r.limit("Head studs: clamp over the gas load", clamp / gas, st["clamp_ratio_min"], "", "min", ".2f")
     r.limit("Head studs: thread shear in the iron", clamp / 4 / (math.pi * 10.2 * (c["stud_depth"] - 4) * 0.75), 0.6 * c["yield"], "MPa")
     od = g["bore"] + 2 * p["liner"]["wall"]
     seat = math.pi / 4 * (p["liner"]["flange_diameter"] ** 2 - (od + 0.2) ** 2)
-    r.limit("Block: pressure under the liner's flange", (clamp * 0.6 + gas * 0.2) / seat, c["yield"], "MPa")
-    ledge = (clamp * 0.6) / (math.pi * b["jacket"] * b["ledge"])
+    r.limit("Block: pressure under the liner's flange", clamp / seat, c["yield"], "MPa")
+    ledge = clamp / (math.pi * b["jacket"] * b["ledge"])
     r.limit("Block: shear through the ledge that holds the liner", ledge, 0.58 * c["yield"] / 1.5, "MPa")
     r.limit("Liner and piston: skirt left inside the liner at bottom dead center",
             (g["rod"] - g["stroke"] / 2 + g["compression_height"] - p["fea"]["piston"]["skirt_length"]) - (h["deck"] - p["liner"]["length"]), 2.0, "mm", "min", ".1f")

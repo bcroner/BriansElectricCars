@@ -605,7 +605,7 @@ def run(p) -> Report:
     r.limit("Head's coolant: pressure lost in the passages", fl["drop"], W["drop_max_kpa"], "kPa")
     r.limit("Head's coolant: slowest stretch of the outer space", min(x["speed"] for x in fl["outer"].values()), W["speed_min"], "m/s", "min", ".1f")
     st = p["eng"]["structure"]
-    r.limit("Head: pressure under the stud washers", st["head_bolt_clamp_kn"] * 1e3 / (math.pi / 4 * (q["washer"] ** 2 - p["h"]["block"]["stud_hole"] ** 2)), q["bearing_max"], "MPa")
+    r.limit("Head: pressure under the stud washers", p["j"]["stud"]["clamp_kn"] * 1e3 / (math.pi / 4 * (q["washer"] ** 2 - p["h"]["block"]["stud_hole"] ** 2)), q["bearing_max"], "MPa")
     r.limit("Valve springs: rate against the one the design needs", abs(S["rate"] / v["spring_rate_n_mm"] - 1) * 100, 2.0, "%", "max", ".1f")
     r.limit("Valve springs: gap left before the coils touch, 1 mm of overtravel", S["open"] - S["solid"] - 1.0, h["spring"]["solid_gap_min"], "mm", "min", ".1f")
     r.limit("Valve springs: shear stress against half the wire's strength", S["tau_max"], h["spring"]["tensile"] / 2, "MPa")

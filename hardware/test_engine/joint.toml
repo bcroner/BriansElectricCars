@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Test engine: what clamps and seals the head. mm, N, MPa.
+
+[stud]
+clamp_kn = 52.0                  # cold, each. More bends the head and overloads the studs once it is hot
+thread = 11.0                    # M11x1.25, rolled after heat treatment
+pitch = 1.25
+shank = 9.5                      # ground, thinner than the thread's root: it stretches, the threads don't
+lower_thread = 24.0              # 22 of it in the crankcase
+upper_thread = 32.0
+beyond_nut = 3.0
+tensile = 1220.0                 # class 12.9
+yield = 1100.0
+E = 206000.0
+alpha = 11.5e-6
+friction = 0.12                  # threads and nut face, molybdenum paste
+scatter = 0.05                   # of the clamping force, set by measured stretch
+settle_mm = 0.015                # five joints bedding in, after tightening twice
+material = "Steel 34CrNiMo6, class 12.9, vacuum remelted"
+
+[nut]
+flats = 16.0                     # 12-point, so that a thin socket fits
+flange = 20.0
+flange_height = 3.0
+height = 14.0
+shear_yield = 520.0
+material = "Steel 42CrMo4, 36 to 40 HRC"
+
+[washer]
+inside = 11.5
+thickness = 20.0                 # a sleeve: longer studs give more
+material = "Steel 42CrMo4, 44 to 48 HRC, ground"
+
+ring_groove = [13.8, 1.5, 3.2]   # in the bore, for an O-ring 9 x 2.5 on the stud's shank: diameter, from the lower face, width
+
+[gasket]                         # three layers of steel. Only gas has to be sealed: water and oil don't cross this joint
+bore = 87.0
+ring_to = 48.0                   # radius where the thicker sealing ring round the bore ends
+ring_thickness = 1.0             # clamped
+body_thickness = 0.8             # so that the head's rim, which bends down, does not land on it
+stud_hole = 13.0
+dowel_hole = 8.3
+stiffness = 20000.0              # N/mm3 of the clamped ring; assumed, ask the gasket maker
+pressure_min = 26.0              # MPa anywhere on the ring with peak gas pressure behind it: twice that pressure; assumed
+material = "Spring steel 1.4310, 0.20 + 0.40 + 0.20, rubber coated 25 µm; ring: 0.20 stopper, no rubber"
+
+[block]                          # for the joint's stiffness and growth
+E = 165000.0
+nu = 0.28
+alpha = 11.5e-6
+seat_stiffness = 2850.0          # N/mm3 of liner and block under the ring, from head_fea.py --seat
+liner_above_deck = [0.05, 0.08]
+
+[temperature]                    # mean, C
+stud = 105.0                     # running
+block = 95.0
+stud_warming = 40.0              # soon after a cold start at full power: the worst case for the studs
+block_warming = 60.0
+
+[running]                        # per stud, from head_fea.py, which checks that they still hold
+warming_kn = 66.6
+running_kn = 60.4
+gas_share_kn = 1.6
+rim_down_mm = 0.159
+
+[lid_gasket]
+thickness = 1.0
+land = 8.0

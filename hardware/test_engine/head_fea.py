@@ -20,6 +20,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import head as M  # noqa: E402
+import joint  # noqa: E402
 from parts import cylz  # noqa: E402
 from report import Report  # noqa: E402
 import fea  # noqa: E402
@@ -143,6 +144,67 @@ def burnout(p, slower: float = 1.0) -> float:
     return base * mixture * G * latent / 1e6
 
 
+def clamp(p, part, free, nut, washer, ring, k_ring, k_washer, ut, up):
+    """Movement from the studs' clamping, running, and what each stud and the ring carry: cold, warming up, running, and running at peak pressure."""
+    m, st = part.mesh, p["h"]["studs"]
+    J, F0 = joint.growth(p), p["j"]["stud"]["clamp_kn"] * 1e3
+    uz = lambda u, f: u[part.Vu.nodal_dofs[2]][m.facets[:, f]].mean(axis=0)
+    mid = m.p[:, m.facets[:, washer]].mean(axis=1)
+    a_w = part.area[nut]
+    side = [mid[1] < 0, mid[1] > 0]
+    push = part.push(washer, [0, 0, -2 * F0])
+    u1 = free(push)                                               # the springs of the studs are in this one too: scale it to the force wanted
+    left = lambda u: np.array([(k_washer * uz(u, washer) * a_w)[s].sum() for s in side])       # change of each stud's force: more as the washer rises
+    s = 2 * F0 / (2 * F0 + left(u1).sum())
+    a_r = part.area[np.isin(part.bf, ring)]
+    c = m.p[:, m.facets[:, ring]].mean(axis=1)
+    press = lambda u: -k_ring * uz(u, ring)
+    out = {}
+    for name, off, heat, gas in (("cold", 0.0, 0, 0), ("warming", J["warming"], 1, 0), ("running", J["running"], 1, 0), ("peak", J["running"], 1, 1)):
+        k = s - off * joint.stiffness(p)["stud"] / F0                          # studs that grow more than the block pull less
+        u = k * u1 + heat * ut + gas * up
+        q = press(u)
+        ang = np.degrees(np.arctan2(c[1], c[0]))
+        around = [float((q * a_r)[b].sum() / a_r[b].sum()) for b in (np.abs(ang - x) < 7.5 for x in np.arange(-82.5, 90, 15))]
+        out[name] = dict(stud=(k * F0 * np.ones(2) + left(u)).tolist(), ring=2 * float((q * a_r).sum()), around=around, low=min(around))
+        if name == "running":
+            keep = k
+    face = np.flatnonzero((np.abs(m.p[2]) < 1e-6) & (np.hypot(m.p[0], m.p[1]) > 55))
+    w = (keep * u1 + ut)[part.Vu.nodal_dofs[2]][face]
+    cold = (s * u1)[part.Vu.nodal_dofs[2]][face]
+    out["outer"] = dict(cold=float(-cold.min()), running=float(-w.min()))      # how far the head's rim comes down past where it started
+    return keep * u1, out
+
+
+def seat(p) -> dict:
+    """Stiffness (N/mm3) of liner and block under the gasket's ring: a uniform push on half of them, held at the crankcase."""
+    import cadquery as cq
+    import housing
+    import parts
+    b, deck, z0 = p["j"]["block"], p["h"]["deck"], p["h"]["case"]["top"]
+    s = housing.block(p).union(parts.liner(p).translate((0, 0, deck))).intersect(M.box(0, 200, -200, 200, z0, 400))
+    path = os.path.join(tempfile.mkdtemp(), "seat.step")
+    cq.exporters.export(s, path)
+    g = fea._gmsh(2.2, 8.0)
+    g.model.occ.importShapes(path); g.model.occ.synchronize()
+    g.model.mesh.setSizeCallback(lambda d, t, x, y, z, lc: 2.2 if z > deck - 20 and math.hypot(x, y) < 62 else 8.0)
+    g.model.mesh.generate(3)
+    tag, xyz, _ = g.model.mesh.getNodes()
+    ix = np.zeros(int(tag.max()) + 1, int); ix[tag.astype(int)] = np.arange(len(tag))
+    m = fem.MeshTet(xyz.reshape(-1, 3).T.copy(), ix[g.model.mesh.getElementsByType(4)[1].astype(int)].reshape(-1, 4).T.copy())
+    g.finalize()
+    part = fea.Part(m, b)
+    x, y, z = part.mid
+    ring = (np.abs(z - deck) < 1e-6) & (np.hypot(x, y) < p["j"]["gasket"]["ring_to"])
+    base = part.facets(np.abs(z - z0) < 1e-6)
+    part.elastic([], [(part.facets(x < 1e-6), 0), (base, 1), (base, 2)])
+    F, a = 1e5, part.area[ring]
+    u = part.displace(part.push(part.facets(ring), [0, 0, -F]))
+    down = -u[part.Vu.nodal_dofs[2]][m.facets[:, part.facets(ring)]].mean(axis=0)
+    fea.release(part)
+    return dict(k=F / a.sum() / float((down * a).sum() / a.sum()), elements=m.nelements)
+
+
 def analyse(p, m, lab, gas, water: str, mat: dict | None = None, boiling: float | None = None, heat_only: bool = False, limit: float | None = None, dry: bool = False) -> dict:
     """water: "assumed", as in ../engine_v8/fea.py, or "drawn", at the drawn flow with boiling, never above the burnout flux.
     dry: wherever the wall would pass the burnout flux, steam blankets it for good, and the patch may spread."""
@@ -207,10 +269,13 @@ def analyse(p, m, lab, gas, water: str, mat: dict | None = None, boiling: float 
         k = slow
         w = T[part.Vt.nodal_dofs[0]]
         return dict(mid=part.mid[:, k], n=part.n[:, k], flux=flux / 1e6, wall=wall, dry=2 * float(area[blanket].sum()), area=2 * part.area[k], lab=lab[k], full=full, boils=boils, flame_max=float(w[np.unique(m.facets[:, part.facets(flame)])].max()))
-    # joint: gasket ring and stud washers act as springs both ways, as in ../engine_v8/fea.py
+    # joint: the gasket's ring on the liner, and the drawn studs, act as springs both ways; joint_state() shows the ring never lets go
     st = p["h"]["studs"]
     nut = (np.abs(z - p["hd"]["head"]["cavity_floor"]) < 1e-6) & (np.minimum(np.hypot(x - st[0], y - st[1]), np.hypot(x - st[0], y + st[1])) < p["hd"]["head"]["washer"] / 2)
-    part.elastic([(part.facets(on("face") & (rr < r + F["gasket_width"])), F["gasket_stiffness"]), (part.facets(nut), 1500.0)], [(part.facets(on("middle")), 0)] + ([(part.facets(on("end")), 0)] if row else []))
+    J = joint.stiffness(p)
+    ring, washer = part.facets(on("face") & (rr < p["j"]["gasket"]["ring_to"])), part.facets(nut)
+    k_ring, k_washer = J["ring_mm3"], 2 * J["stud"] / part.area[nut].sum()          # two studs in this half
+    part.elastic([(ring, k_ring), (washer, k_washer)], [(part.facets(on("middle")), 0)] + ([(part.facets(on("end")), 0)] if row else []))
     P = part.mesh.p
     pin = np.argmin(P[0] * 50 + np.abs(P[1]) + np.abs(P[2] - 60))
     part.D = np.unique(np.r_[part.D, part.Vu.nodal_dofs[1, pin]])
@@ -225,10 +290,13 @@ def analyse(p, m, lab, gas, water: str, mat: dict | None = None, boiling: float 
         free = lambda f: (lambda u0: u0 - u1 * (part.K @ u0 - f)[side].sum() / k1)(part.displace(f))
         ut, up = free(ft), free(fp)
     else:
+        free = part.displace
         ut, up = part.displace(ft), part.displace(fp)
+    uc, forces_at = clamp(p, part, free, nut, washer, ring, k_ring, k_washer, ut, up)
+    s0 = part.stress(uc, False)
     s1, s2 = part.stress(ut, True), part.stress(up, False)
     fea.release(part)
-    sf = fea.fatigue(part, s1, s1 + s2, "yield")
+    sf = fea.fatigue(part, s0 + s1, s0 + s1 + s2, "yield")
     vol = part.Vt.dx.sum(axis=1)
     cx = m.p[:, m.t].mean(axis=1)
     near = (np.hypot(cx[0], cx[1]) < r + 2) & (cx[2] - fea.roof_height(p["cyl"], cx[0], cx[1]) < 16)
@@ -236,7 +304,7 @@ def analyse(p, m, lab, gas, water: str, mat: dict | None = None, boiling: float 
     Tn = T[part.Vt.nodal_dofs[0]]
     at = lambda mask: np.unique(m.facets[:, part.facets(mask)])
     hot = at(flame)
-    return dict(any_max=float(Tn.max()), any_at=m.p[:, np.argmax(Tn)], part=part, T=Tn, sf=sf, st=s1, sp=s2, vol=vol, center=cx, near=near, strain_all=strain, lab=lab, flame_max=float(Tn[hot].max()), flame_at=m.p[:, hot[np.argmax(Tn[hot])]],
+    return dict(joint=forces_at, any_max=float(Tn.max()), any_at=m.p[:, np.argmax(Tn)], part=part, T=Tn, sf=sf, st=s1, sp=s2, vol=vol, center=cx, near=near, strain_all=strain, lab=lab, flame_max=float(Tn[hot].max()), flame_at=m.p[:, hot[np.argmax(Tn[hot])]],
                 wet_max=float(Tn[at(slow | small)].max()), passage_max=float(Tn[at(small)].max()), steam=float(steam.max()) / 1e6, slow_flux=float(flux.max()) / 1e6 if water == "drawn" else float("nan"),
                 boils=boils, full=full, heat=2 * (part.into[0] + part.into[1] + part.flux_in), balance=(sum(part.into) + part.flux_in) / (part.into[0] + part.into[1]), lifted=lifted,
                 into=dict(small=-2 * part.into[4], slow=-2 * sum(part.into[7:])), min_sf=fea.worst(sf, vol, near, 1.0), rest_sf=fea.worst(sf, vol, ~near, 1.0), strain=fea.worst(-strain, vol, near, 1.0),
@@ -292,7 +360,7 @@ def run(p, scale: float = 1.0, full: bool = False, png: str | None = None) -> Re
     gas, c, q = fea.gas_side(cylinder.load()), p["hd"]["head_fea"], p["fea"]
     al, lim = q[q["head"]["material"]], q["load"]["head_safety_min"]
     say = lambda *a: print(*a, file=sys.stderr, flush=True)
-    keep = ("any_max", "flame_max", "wet_max", "min_sf", "rest_sf", "strain", "full", "elements", "heat", "balance", "lifted")
+    keep = ("joint", "any_max", "flame_max", "wet_max", "min_sf", "rest_sf", "strain", "full", "elements", "heat", "balance", "lifted")
     small = lambda x: {k: x[k] for k in keep}
     m, lab = mesh(p, scale)
     say("rear half", m.nelements)
@@ -312,8 +380,20 @@ def run(p, scale: float = 1.0, full: bool = False, png: str | None = None) -> Re
     r.limit("Fatigue safety in the rest of the head", sf("rest_sf"), lim, "", "min", ".2f")
     r.limit("Local strain, cold to full load", max(-rear["strain"][0], -front["strain"][0]), al["strain_limit_percent"], "%", "max", ".2f")
     r.limit("Heat in against heat out", 100 * abs(rear["balance"]), 0.1, "%", "max", ".3f")
+    J, R, G = [rear["joint"], front["joint"]], p["j"]["running"], p["j"]["gasket"]
+    most = lambda name: max(max(x[name]["stud"]) for x in J) / 1e3
+    share = max(b - a for x in J for a, b in zip(x["running"]["stud"], x["peak"]["stud"])) / 1e3
+    r.limit("Gasket: lowest pressure anywhere round the bore at peak gas pressure", min(x["peak"]["low"] for x in J), G["pressure_min"], "MPa", "min")
+    r.limit("Force on the joint against studs less gas", 100 * max(abs(1 - (2 * sum(x["peak"]["stud"]) - rear["lifted"]) / x["peak"]["ring"]) for x in J), 1.0, "%", "max", ".2f")
+    off = max(most("warming") / R["warming_kn"], most("running") / R["running_kn"], share / R["gas_share_kn"], max(max(x["outer"].values()) for x in J) / R["rim_down_mm"])
+    r.limit("Stud forces and head bending against those joint.py uses", 100 * (off - 1), 10 if scale > 1.2 else 3, "%", "max", ".1f")
     if not full:
         return r
+    stiff = seat(p)
+    r.limit("Block under the gasket: stiffness off the value in joint.toml", 100 * abs(stiff["k"] / p["j"]["block"]["seat_stiffness"] - 1), 3.0, "%", "max", ".1f")
+    label = dict(cold="cold, just tightened", warming="full power soon after a cold start", running="full power, warm", peak="the same, at peak gas pressure")
+    r.table(["each stud and the gasket", "studs, exhaust side, kN", "studs, intake side, kN", "gasket ring, kN", "its pressure, lowest to highest, MPa"],
+            [[t] + [f"{max(x[n]['stud'][i] for x in J) / 1e3:.1f}" for i in (0, 1)] + [f"{J[0][n]['ring'] / 1e3:.0f}", f"{min(x[n]['low'] for x in J):.0f} to {max(max(x[n]['around']) for x in J):.0f}"] for n, t in label.items()])
     a0, a1 = asked(p, m, lab, gas), asked(p, m1, lab1, gas)
     ask = {n: [max(v) for v in zip(a0[n], a1[n])] for n in a0}
     dry = [analyse(p, *half, gas, "drawn", heat_only=True, dry=True) for half in ((m, lab), (m1, lab1))]

@@ -87,6 +87,14 @@ Files: [`engine.toml`](../hardware/engine_v8/engine.toml) (every dimension),
 The [powertrain plan](powertrain-plan.md) starts with a single-cylinder test
 engine.
 
+## Known problem: head studs
+
+The check above counts four studs per cylinder. In a row of cylinders the studs
+between neighbors are shared, so with the layout used so far an inner cylinder has
+the force of only two: 1.6 times the gas load, not 3.2. The gasket could leak. The V8 needs
+more or stronger studs, found while drawing the
+[test engine's studs](test-engine-joint.md). The test engine has four of its own.
+
 ## Not done
 
 Flow-tested ports, cam drive, full cooling circuit, lubrication, turbocharger selection, torsional vibration, block stress

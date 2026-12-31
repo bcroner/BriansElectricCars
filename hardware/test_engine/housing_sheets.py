@@ -32,7 +32,7 @@ def comp(solids):
 def assembly(p):
     import head as M
     h, g = p["h"], p["eng"]["geometry"]
-    S = Sheet("TE-100", "General arrangement and parts list", "", "", 1 / 3, "", None, issue="B")
+    S = Sheet("TE-100", "General arrangement and parts list", "", "", 1 / 3, "", None, issue="C")
     r, k = g["stroke"] / 2, p["crank"]
     t = h["train"]
     put = lambda s, x=0.0, y=0.0, z=0.0: s.translate((x, y, z))
@@ -58,9 +58,9 @@ def assembly(p):
     S.dim((a[0] - s * 141, a[1] - 60), (a[0] + s * 139, a[1] - 66), a[1] - 76, "280 over the flywheel", size=6); S.dim((b[0] - 190 * s, b[1] + 40), (b[0] + 190 * s, b[1] + 40), b[1] + 48, "380", size=6)
     rows = [("no.", "part", "qty")] + [("TE-101", "piston", "1"), ("TE-102", "piston pin", "1"), ("TE-103", "cylinder liner", "1"), ("TE-104", "connecting rod", "1"), ("TE-105", "crankshaft", "1"), ("TE-106", "first-order balance shaft", "2"), ("TE-107", "second-order balance shaft", "2"), ("TE-108", "flywheel", "1"), ("TE-109", "crankcase", "1"),
              ("TE-110", "main bearing cap", "2"), ("TE-111", "cylinder block", "1"), ("TE-112", "balance shaft gears", "8"), ("TE-113", "spindles, spacers, thrust washers", "set"), ("TE-114", "front cover", "1"), ("TE-115", "rear cover", "1"), ("TE-116", "rear bearing housings", "2 + 2"), ("TE-117", "sump", "1"),
-             ("TE-118", "cylinder head", "1"), ("TE-119", "valves", "2 + 2"), ("TE-120", "guides, springs, retainers, keepers", "4 each"), ("TE-121", "roller finger follower", "4"), ("TE-122", "camshafts", "1 + 1"), ("TE-123", "cam carrier", "1"), ("TE-124", "cam lid, end plates, plug tube", "set"), ("TE-125", "crank pulley", "1"), ("TE-126", "cam pulley and hub", "2"), ("TE-127", "belt drive, tensioner bracket", "1")]
+             ("TE-118", "cylinder head", "1"), ("TE-119", "valves", "2 + 2"), ("TE-120", "guides, springs, retainers, keepers", "4 each"), ("TE-121", "roller finger follower", "4"), ("TE-122", "camshafts", "1 + 1"), ("TE-123", "cam carrier", "1"), ("TE-124", "cam lid, end plates, plug tube", "set"), ("TE-125", "crank pulley", "1"), ("TE-126", "cam pulley and hub", "2"), ("TE-127", "belt drive, tensioner bracket", "1"), ("TE-128", "head studs, nuts, sleeves", "4 each"), ("TE-129", "head gasket", "1"), ("TE-130", "lid gasket; what seals each joint", "1")]
     table(S, (308, 286), (18, 62, 14), rows, 6.0, 4.6)
-    S.notes((308, 150), ["Bought-in parts: see docs/test-engine.md.", "Not in this set yet: studs and gaskets, oil and", "   water circuits, intake, exhaust, belt guard,", "   sensors and test stand.",
+    S.notes((308, 137), ["Bought-in parts: see docs/test-engine.md.", "Not in this set yet: oil and water circuits,", "   intake, exhaust, belt guard, sensors", "   and test stand.",
                          "Sides are named as seen from the front.", "   The crank turns clockwise from there."], 6.2)
     return S
 
@@ -164,7 +164,7 @@ def main_cap(p):
 def block(p):
     h, li = p["h"], p["liner"]; b, c, deck = h["block"], h["case"], h["deck"]
     v = H.block(p).val()
-    S = Sheet("TE-111", "Cylinder block", c["material"], "Machined at joints and bores; coolant space as cast", 1.0, "1", v.Volume() * c["density"], issue="B")
+    S = Sheet("TE-111", "Cylinder block", c["material"], "Machined at joints and bores; coolant space as cast", 1.0, "1", v.Volume() * c["density"], issue="C")
     a, d, z = (105, 40), (280, 193), lambda q: 40 + q - 0.0
     S.section(v, a, (0, 0, 0), X, Y, None); S.view(v, d, Z, X, hidden=False, label="From above", drop=4)
     od, seat = p["eng"]["geometry"]["bore"] + 2 * li["wall"], deck - li["flange_height"]
@@ -190,7 +190,7 @@ def block(p):
     S.frame((262, 72), "coaxial", "0.02"); S.ax.text(260, 74.4, "the four bores and the spigot:", ha="right", va="center", fontsize=6.2)
     S.notes((14, 64), ["The liner must stand 0.05 to 0.08 above the deck when seated. Measure it at four places.",
                        "Leak test the coolant space at 6 bar for 10 minutes, liner fitted, both plugs in.",
-                       f"Four {b['stud']} studs, class 12.9, run through head and block into the crankcase: {p['eng']['structure']['head_bolt_clamp_kn']:.0f} kN each.",
+                       f"Four {b['stud']} studs, class 12.9, run through head and block into the crankcase: {p['j']['stud']['clamp_kn']:.0f} kN each, see TE-128.",
                        "With the head off, hold the block down by a plate before turning the crank.",
                        "Front face: 4 x M8 x 14 at y ±35, 145 and 195 above the crank's axis, for the belt tensioner (TE-127).",
                        "Deck: 2 x Ø8 H7 x 12 for dowels to the head, at x 58, y -20 and x -58, y 20, position 0.02 to the liner's bore.",

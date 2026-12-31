@@ -12,6 +12,7 @@ HW = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "
 for d in ("cooling", "safety_cell", "engine_v8", "brakes", "gearbox", "suspension", "test_engine", "head_alloy_samples"):
     sys.path.insert(0, os.path.join(HW, d))
 import brakes, cooling, cylinder, engine, evaluate, gearbox, head, head_clash, housing, parts, safety_cell, samples, suspension, valvetrain  # noqa: E402,E401
+import joint  # noqa: E402
 
 
 def toml(path):
@@ -309,6 +310,36 @@ class TestBalanceGears(unittest.TestCase):
             self.assertAlmostEqual(fy, 0, places=9)
             top = max(top, abs(fz))
         self.assertLess(top, 0.02 * m * r)
+
+
+class TestHeadJoint(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.p = head.load()
+
+    def test_thread(self):
+        t = joint.thread(self.p)                                   # M11x1.25: 72.1 for the coarse M11x1.5, more for the finer one
+        self.assertAlmostEqual(t["area"], 75.8, delta=0.3)
+        self.assertAlmostEqual(t["pitch_d"], 10.188, delta=0.001)
+
+    def test_plain_rod_stiffness_bounds(self):
+        H, k = joint.heights(self.p), joint.stiffness(self.p)["stud"]
+        plain = lambda d: 206000 * math.pi / 4 * d * d / H["free"]
+        self.assertLess(k, plain(9.5)); self.assertGreater(k, 0.9 * plain(9.0))
+
+    def test_gasket_clears_studs_and_ring(self):
+        g = joint.gasket(self.p).val()
+        for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            s = joint.cylz(12.0, -5, 5, sx * 48.0, sy * 53.0).val()
+            self.assertGreater(g.distance(s), 0.4)
+
+    def test_studs_clear_carrier_and_followers(self):
+        up = joint.washer(self.p).translate((0, 0, 72)).union(joint.nut(self.p).translate((0, 0, 92))).union(joint.stud(self.p).translate((0, 0, joint.heights(self.p)["bottom"] - self.p["fire"])))
+        C = head.carrier(self.p).val()
+        F = [head.put(self.p, head.follower(self.p, 0), n, x * self.p["vx"][n]).val() for n in head.SIDES for x in (1, -1)]
+        for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            a = up.translate((sx * 48.0, sy * 53.0, 0)).val()
+            self.assertGreater(a.distance(C), 3); self.assertGreater(min(a.distance(f) for f in F), 5)
 
 
 class TestValveTrain(unittest.TestCase):

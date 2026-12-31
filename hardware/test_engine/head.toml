@@ -128,6 +128,7 @@ side_inner = 87.0               # y of the side walls' inner face
 head_bore = [15.0, 9.0]         # M8 heads sink below the lid: diameter, depth
 lid_bolt_x = [16.0, 46.0]       # 46 clears the end plates' bolts
 bolt_x = [0.0, 33.0, 61.0]
+stud_room = 113.0                # z up to which the carrier is hollow over the head studs
 material = "Aluminum EN AW-7075-T7351 plate"
 
 [cam_drive]                      # dry toothed belt in front of the engine

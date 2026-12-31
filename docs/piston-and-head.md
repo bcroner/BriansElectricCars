@@ -23,9 +23,10 @@ Files: [`fea.toml`](../hardware/engine_v8/fea.toml),
 
 The test engine's head has since been
 [analyzed again exactly as drawn](test-engine-head.md#heat-and-stress-at-full-power).
-It runs cooler and with more margin than the simple shape here: 226 °C on the flame face
-and a fatigue safety near 2. The same head in the V8's row falls short higher up, at about 1.1, so the V8's own
-head needs another round.
+It runs cooler than the simple shape here, 226 °C on the flame face, and has a
+fatigue safety of 1.51. That now counts the bending from the head studs, which
+this page leaves out. The same head in the V8's row falls to about 1.3 near the
+chamber and 1.1 higher up, so the V8's own head needs another round.
 
 ## What it changed
 
