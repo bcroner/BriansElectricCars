@@ -127,6 +127,8 @@ def water(p, passages=True):
     X, y0, y1 = W["divider"]
     t = W["divider_wall"]
     j = j.cut(box(-X, X, y0, y1, -5, 90).cut(box(-X + t, X - t, y0 + t, y1 - t, -5, 90)))
+    b0, b1 = W["baffle"]
+    j = j.cut(box(-60, -X + 0.5, b0, b1, -5, 90).cut(bar((-40.0, b0 - 1, 39.5), (-40.0, b1 + 1, 39.5), W["vent"])))        # with a bleed hole at the top
     j = whole(j, 1000.0)                                          # drop slivers between the port walls
     if not passages:
         return j
@@ -142,8 +144,8 @@ def water(p, passages=True):
         j = j.union(cylz(W["outlet"], W["outlet_z"] - 14, W["outlet_z"], s * W["riser_x"], W["outlet_y"]))
         j = j.union(bar((s * (W["riser_x"] - 4), W["outlet_y"], W["outlet_z"]), (s * (L + 1), W["outlet_y"], W["outlet_z"]), W["outlet"]))
         j = j.union(cylz(W["vent"], 38.0, W["outlet_z"], s * 40.0, W["outlet_y"]))
-        yi, zi, d = W["inlet"]
-        j = j.union(bar((s * (L + 1), yi, zi), (s * 44.0, yi, zi), d))
+    for yi, zi, d in (W["inlet"], W["outer_outlet"]):
+        j = j.union(bar((-L - 1, yi, zi), (-44.0, yi, zi), d))
     return whole(j, 1000.0)
 
 
@@ -159,6 +161,13 @@ def head_blank(p):
     return cq.Workplane("YZ").workplane(offset=-L).polyline(e).close().extrude(2 * L)
 
 
+def seat_cone(p, n):
+    """45 degree seat from the port's edge to the valve head's diameter, valve's own frame."""
+    import cadquery as cq
+    R, r = D(p, n) / 2 + 0.2, port_bore(p, n) / 2
+    return cq.Workplane("XZ").polyline([(0, -4), (R, -4), (R, 0), (r, R - r), (0, R - r)]).close().revolve(360, (0, 0, 0), (0, 1, 0))
+
+
 def bosses(p):
     """Metal round the lash adjusters where they come near the outside."""
     a, u = p["hd"]["adjuster"], p["hd"]["follower"]["pivot"][0]
@@ -167,10 +176,27 @@ def bosses(p):
         for sx in (1, -1):
             b = put(p, cylz(a["diameter"] + 8, a["bottom"] - 4, a["bottom"] + 18, 0, u), n, sx * p["vx"][n])
             s = b if s is None else s.union(b)
+        s = s.union(oil_feed(p, n, 18.0, 18.0, 0.0))               # and round the oil bore, which runs just inside the skin
     return s
 
 
-def head(p):
+def oil_feed(p, n, thread=8.8, bore=5.0, out=1.0):
+    """Bore from the front face to the lash adjusters, with its G1/8 thread."""
+    L = p["hd"]["head"]["half_length"]
+    y, z = at(p, n, p["hd"]["follower"]["pivot"][0], 95.0)
+    end = 30.0 if bore < 10 else -p["vx"][n]
+    return bar((-L - out, y, z), (end, y, z), bore).union(bar((-L - out, y, z), (-L + 11, y, z), thread))
+
+
+def water_threads(p, tip=0.0):
+    """Tap drill, or tip mm wider, of the water's pipe threads: G1/2 in and out at the front, G1/4 for the inner space at both ends."""
+    W, L = p["hd"]["water"], p["hd"]["head"]["half_length"]
+    out = [bar((-L - 1, y, z), (-L + 13, y, z), 18.6 + tip) for y, z, _ in (W["inlet"], W["outer_outlet"])]
+    return out + [bar((s * (L + 1), W["outlet_y"], W["outlet_z"]), (s * (L - 13), W["outlet_y"], W["outlet_z"]), 11.8 + tip) for s in (1, -1)]
+
+
+def head(p, seats_done=False):
+    """seats_done: valve seats filled and machined, as head_fea.py needs them; the drawing shows the grooves for the coating."""
     import cadquery as cq
     h = p["hd"]
     q, g, sp, ad, st = h["head"], h["guide"], h["spring"], h["adjuster"], h["seat"]
@@ -182,13 +208,15 @@ def head(p):
             x = sx * p["vx"][n]
             s = s.cut(port(p, n, x, port_bore(p, n)))
             R = D(p, n) / 2 + st["clad_over"]
-            s = s.cut(put(p, cq.Workplane("XZ").polyline([(0, -4), (R, -4), (R, 0), (R - st["clad_depth"], st["clad_depth"]), (0, st["clad_depth"])]).close().revolve(360, (0, 0, 0), (0, 1, 0)), n, x))
+            if seats_done:
+                s = s.cut(put(p, seat_cone(p, n), n, x))
+            else:
+                s = s.cut(put(p, cq.Workplane("XZ").polyline([(0, -4), (R, -4), (R, 0), (R - st["clad_depth"], st["clad_depth"]), (0, st["clad_depth"])]).close().revolve(360, (0, 0, 0), (0, 1, 0)), n, x))
             s = s.cut(put(p, cylz(g["outside"], 30, 80), n, x)).cut(put(p, cylz(sp["pocket"], sp["seat_w"], 130), n, x))
             s = s.cut(put(p, cylz(ad["diameter"], ad["bottom"], 130, 0, h["follower"]["pivot"][0]), n, x))
             y0, y1 = sorted((side * 56.0, side * 92.0))
             s = s.cut(box(x - 9.5, x + 9.5, y0, y1, z1 - 8.0, z1 + 1))                       # room for the follower
-        y, z = at(p, n, h["follower"]["pivot"][0], 95.0)
-        s = s.cut(bar((-L - 1, y, z), (30.0, y, z), 5.0)).cut(tapped(8.8, (-L - 1, y, z), (1, 0, 0), 11.0))    # oil to the lash adjusters
+        s = s.cut(oil_feed(p, n))
         for x, z in FLANGE[n]:
             s = s.cut(tapped(CORE["M8"], (x, side * (q["half_width"] + 1), z), (0, -side, 0), 15.0))
     px, py = p["cyl"]["chamber"]["plug_center"]
@@ -204,6 +232,8 @@ def head(p):
         s = s.cut(tapped(CORE["M6"], (sx * 19.0, q["half_width"] + 1, 13.0), (0, -1, 0), 15.0))               # injector clamp
     for x, y in p["h"]["block"]["dowels"]:
         s = s.cut(cylz(8.0, -1, 12.0, x, y))
+    for t in water_threads(p):
+        s = s.cut(t)
     for x, y, b in carrier_bolts(p):
         s = s.cut(tapped(CORE[b], (x, y, z1), (0, 0, -1), 20.0 if b == "M8" else 16.0))
     return cq.Workplane(obj=s.val().fix())
@@ -350,7 +380,7 @@ def carrier(p):
     h = p["hd"]
     q, k, c = h["head"], h["camshaft"], h["carrier"]
     L, W, z0, z1, t = q["half_length"], q["half_width_top"], q["shoulder"][1], c["top"], c["wall"]
-    s = box(-L, L, -W, W, z0, z1).edges("|Z").fillet(6.0).cut(box(-L + t, L - t, -W + t + 5, W - t - 5, z0 - 1, z1 + 1).edges("|Z").fillet(6.0))
+    s = box(-L, L, -W, W, z0, z1).edges("|Z").fillet(6.0).cut(box(-L + t, L - t, -c["side_inner"], c["side_inner"], z0 - 1, z1 + 1).edges("|Z").fillet(6.0))
     for n, sd in SIDES.items():
         y, z = cam_z(p, n)
         R = k["journal"] / 2 + c["housing_wall"]
@@ -359,6 +389,7 @@ def carrier(p):
             s = s.union(box(x0, x1, y0, y1, z0, z + R))
         a, b = sorted((sd * 63.0, sd * (W - 1)))
         s = s.union(box(-c["center_half"], c["center_half"], a, b, z0, z)).union(cylx(2 * R, -c["center_half"], c["center_half"], y, z).union(box(-c["center_half"], c["center_half"], *sorted((y, sd * (W - 1))), z - 10, z + R)))
+    s = s.intersect(box(-L, L, -W, W, z0, z1).edges("|Z").fillet(6.0))
     for n, sd in SIDES.items():
         y, z = cam_z(p, n)
         s = s.cut(cylx(k["journal"], -100, 100, y, z))
@@ -374,6 +405,8 @@ def carrier(p):
         s = s.cut(cylz(27.0, z0 - 1, z0 + 4, x, y))
     for x, y, b in carrier_bolts(p):
         s = s.cut(cylz(9.0 if b == "M8" else 6.6, 0, 200, x, y))
+        if b == "M8":
+            s = s.cut(cylz(c["head_bore"][0], z1 - c["head_bore"][1], z1 + 1, x, y))
     for x, y in lid_bolts(p):
         s = s.cut(tapped(CORE["M6"], (x, y, z1), (0, 0, -1), 14.0))
     return s
@@ -388,7 +421,7 @@ def plate_bolts(p, n):
 def lid_bolts(p):
     q = p["hd"]["head"]
     y = q["half_width_top"] - 6.5
-    return [(sx * 16.0, sy * y) for sx in (1, -1) for sy in (1, -1)] + [(sx * 50.0, sy * y) for sx in (1, -1) for sy in (1, -1)] + [(sx * (q["half_length"] - 4.0), sy * 10.0) for sx in (1, -1) for sy in (1, -1)]
+    return [(sx * x, sy * y) for x in p["hd"]["carrier"]["lid_bolt_x"] for sx in (1, -1) for sy in (1, -1)] + [(sx * (q["half_length"] - 4.0), sy * 10.0) for sx in (1, -1) for sy in (1, -1)]
 
 
 def lid(p):
@@ -397,7 +430,7 @@ def lid(p):
     s = box(-L, L, -W, W, z, z + 10).edges("|Z").fillet(6.0)
     px, py = p["cyl"]["chamber"]["plug_center"]
     s = s.cut(cylz(q["plug_tube"] + 0.2, 0, 300, px, py)).cut(cylz(q["plug_tube"] + 4.6, z + 3, z + 6.6, px, py).cut(cylz(q["plug_tube"], 0, 300, px, py)))
-    for x, y in lid_bolts(p):
+    for x, y in lid_bolts(p) + [(x, y) for x, y, b in carrier_bolts(p) if b == "M6"]:
         s = s.cut(cylz(6.6, 0, 300, x, y))
     return s.cut(cylz(24.1, 0, 300, 30, 50)).cut(cylz(24.1, 0, 300, 30, -50))            # oil filler and breather, G3/4
 
@@ -504,8 +537,28 @@ def water_flow(p) -> dict:
     f = 0.25 / math.log10(0.02e-3 / d / 3.7 + 5.74 / Re ** 0.9) ** 2          # printed skin, 20 um rough
     drop = (1.5 + f * longest / d) * rho * v * v / 2
     q = 4 * math.pi / 4 * d * d * v
+    out = outer_flow(p)
     past = 2 * math.pi / 4 * (W["vent"] / 1e3) ** 2 * math.sqrt(2 * drop / rho / 2.5)
-    return dict(litres=(q + past) * 6e4, drop=drop / 1e3, rise=W["heat_kw"] * 1e3 / ((q + past) * rho * cp), past=past / (q + past), Re=Re)
+    return dict(litres=(q + past) * 6e4, drop=drop / 1e3, rise=W["heat_kw"] * 1e3 / ((q + past + W["outer_flow"] / 6e4) * rho * cp), outer=out, past=past / (q + past), Re=Re)
+
+
+def outer_flow(p) -> dict:
+    """Water's speed and film coefficient where the outer space's path is narrowest, from cuts through the drawn space."""
+    import cadquery as cq
+    W, rho, mu, k, Pr = p["hd"]["water"], 1015.0, 0.7e-3, 0.41, 6.3
+    s = max(water(p, False).solids().vals(), key=lambda x: x.Volume())
+    S = cq.Workplane(obj=s)
+    out = {}
+    for n, slab in (("front, beside the exhaust port", box(-60, -20, -18.05, -17.95, 0, 60)), ("under the exhaust ports", box(-0.05, 0.05, -60, -18, 0, 60)), ("rear", box(20, 60, -0.05, 0.05, 0, 60)), ("under the intake ports", box(-0.05, 0.05, 16, 60, 0, 60))):
+        cut = [x for x in S.intersect(slab).solids().vals()]
+        A = sum(x.Volume() for x in cut) / 0.1
+        ax = 0 if "under" in n else 1
+        rim = (sum(f.Area() for x in cut for f in x.Faces() if abs(f.normalAt().toTuple()[ax]) < 0.9)) / 0.1
+        dh = 4 * A / rim / 1e3
+        v = W["outer_flow"] / 6e4 / (A * 1e-6)
+        Re = rho * v * dh / mu
+        out[n] = dict(area=A, speed=v, film=0.023 * Re ** 0.8 * Pr ** 0.4 * k / dh)
+    return out
 
 
 def drive(p) -> dict:
@@ -550,6 +603,7 @@ def run(p) -> Report:
     fl = water_flow(p)
     r.limit("Head's coolant: warms by", fl["rise"], W["rise_max_c"], "°C", "max", ".1f")
     r.limit("Head's coolant: pressure lost in the passages", fl["drop"], W["drop_max_kpa"], "kPa")
+    r.limit("Head's coolant: slowest stretch of the outer space", min(x["speed"] for x in fl["outer"].values()), W["speed_min"], "m/s", "min", ".1f")
     st = p["eng"]["structure"]
     r.limit("Head: pressure under the stud washers", st["head_bolt_clamp_kn"] * 1e3 / (math.pi / 4 * (q["washer"] ** 2 - p["h"]["block"]["stud_hole"] ** 2)), q["bearing_max"], "MPa")
     r.limit("Valve springs: rate against the one the design needs", abs(S["rate"] / v["spring_rate_n_mm"] - 1) * 100, 2.0, "%", "max", ".1f")
@@ -591,7 +645,7 @@ def run(p) -> Report:
         ["Valves: intake, exhaust without sodium", f"{V.valve_mass(p, 'intake'):.0f}, {V.valve_mass(p, 'exhaust'):.0f} g"],
         ["Camshafts from the crank's axis (y, z): intake, exhaust", f"({c['intake'][0]:.3f}, {c['intake'][1]:.3f}), ({c['exhaust'][0]:.3f}, {c['exhaust'][1]:.3f}) mm"],
         ["Cam lift: intake, exhaust", ", ".join(f"{V.polar(P[n])[1].max() - k['base_radius']:.2f}" for n in SIDES) + " mm"],
-        ["Head's coolant", f"{fl['litres']:.0f} L/min, {fl['past'] * 100:.0f} % of it past the passages through the vents"],
+        ["Head's coolant", f"{W['outer_flow']:.0f} L/min through the outer space; {fl['litres']:.0f} L/min to the inner one, {fl['past'] * 100:.0f} % of it past the passages through the vents"],
         ["Largest torque of both camshafts together", f"{D_['cam_torque']:.0f} Nm, {D_['cam_total']:.0f} Nm with the crank's uneven turning"],
         ["Belt", f"{d['belt_teeth']} teeth of {d['pitch']:.0f} mm, {d['belt_width']:.0f} mm wide; tensioner's center at y {D_['tensioner'][0]:.1f}, z {D_['tensioner'][1]:.0f} mm"]])
     return r

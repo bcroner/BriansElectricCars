@@ -75,7 +75,7 @@ clearance = [0.040, 0.075]
 [head]
 half_length = 65.0
 half_width = 78.0
-half_width_top = 100.0
+half_width_top = 103.0
 shoulder = [84.0, 109.0]         # z where the upper part starts and ends
 cavity_floor = 72.0
 cavity_half_length = 57.0
@@ -98,7 +98,11 @@ outlet = 11.0
 outlet_y = -3.3
 outlet_z = 51.0
 riser_x = 20.5
-inlet = [-35.0, 20.0, 11.0]      # y, z, diameter; on the front and rear faces
+inlet = [-9.0, 22.0, 15.5]       # y, z, diameter; front face only. From there under the exhaust ports, round the rear,
+outer_outlet = [32.0, 22.0, 15.5]    # and out at the front on the intake side
+baffle = [3.5, 6.5]              # y; wall across the outer space at the front that sends the water that way
+outer_flow = 60.0                # L/min through the outer space, besides what the small passages take
+speed_min = 1.5                  # m/s anywhere in the outer space
 vent = 1.5
 speed = 8.0                      # m/s in the passages, as fea.py assumes
 heat_kw = 9.0                    # into the head with ports and valves
@@ -120,6 +124,9 @@ center_half = 7.0
 block_inner = 40.0               # the end blocks and center webs reach in to this y
 housing_wall = 5.0
 bolt_y = 93.5
+side_inner = 87.0               # y of the side walls' inner face
+head_bore = [15.0, 9.0]         # M8 heads sink below the lid: diameter, depth
+lid_bolt_x = [16.0, 46.0]       # 46 clears the end plates' bolts
 bolt_x = [0.0, 33.0, 61.0]
 material = "Aluminum EN AW-7075-T7351 plate"
 
@@ -140,3 +147,17 @@ crank_bolt_clamp = 100000.0      # M16, 10.9
 friction = 0.12
 slip_safety = 3.0
 adjust_deg = 13.0                # each way at the cam
+
+[head_fea]                       # head_fea.py; loads, films and the alloy's strength come from ../engine_v8/fea.toml
+fine_mm = 1.3                    # elements at the chamber
+passage_mm = 0.9                 # along the small passages
+coarse_mm = 5.0
+inner_film = 5000.0              # round the spark plug, where the four jets enter
+duct_film = 3000.0               # inlets and outlets
+boiling_c = 128.0                # half water, half glycol at 2 bar absolute
+boiling_factor = 20.0            # W/m2K3: heat flux = factor x (wall - boiling)^3; a cautious value
+boiling_factor_high = 89.0       # 0.4 of clean water's
+steam_film = 500.0               # W/m2K behind a blanket of steam
+burnout_mw_m2 = 1.5              # flux the water may be asked for; head_fea.py checks it against burnout()
+hot_patch = [25.0, 40.0]         # width and length of the hot strip under the exhaust ports
+oil = [300.0, 105.0]             # oil splash in the cam space

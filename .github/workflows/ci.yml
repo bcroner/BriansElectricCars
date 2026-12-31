@@ -60,6 +60,7 @@ jobs:
           sudo apt-get install -y libglu1-mesa
           pip install scikit-fem gmsh pypardiso
           python3 hardware/engine_v8/test_fea.py && python3 hardware/engine_v8/fea.py --scale 1.4
+          pip install cadquery && python3 hardware/test_engine/head_fea.py --scale 1.4
       - name: Radiators keep the engine cool and fit the nose
         run: python3 hardware/cooling/cooling.py --check
       - name: Gearbox meets its checks

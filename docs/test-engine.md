@@ -80,6 +80,10 @@ adjusters, valve springs, valve stem seals, two cam seals (30 x 42 x 7).
 * The test engine's crank pin is 26 mm between the webs. The V8's two rods share
   a pin with less room than its R3 fillets need, so the V8's crank needs
   another look when it is detailed.
+* **TE-118, TE-123 and TE-124 are now issue B.** The head got a new water path and
+  thicker metal after its [heat and stress analysis](test-engine-head.md#heat-and-stress-at-full-power).
+  In the cam carrier, two of the lid's bolt holes ran into the end plates' holes,
+  and the bolt heads had no room under the lid. Don't use issue A.
 * The flywheel grew to 400 mm. The earlier layout's was far too light.
 
 ## Checks

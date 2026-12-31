@@ -356,6 +356,20 @@ class TestValveTrain(unittest.TestCase):
         self.assertEqual(len(head.water(self.p, passages=False).solids().vals()), 2)      # joined only by the small passages
         self.assertEqual(len(head.water(self.p).solids().vals()), 1)
 
+    def test_carrier_holes_do_not_meet(self):
+        ends = [head.tapped(head.CORE["M6"], (sx * 65.0, a, b), (-sx, 0, 0), 14.0).val() for n in head.SIDES for sx in (1, -1) for a, b in head.plate_bolts(self.p, n)]
+        z = self.p["hd"]["carrier"]["top"]
+        for x, y in head.lid_bolts(self.p):
+            lid = head.tapped(head.CORE["M6"], (x, y, z), (0, 0, -1), 14.0).val()
+            self.assertGreater(min(lid.distance(e) for e in ends), 1.5)
+
+    def test_outer_water_has_one_way_round(self):
+        cut = head.water(self.p, passages=False).intersect(head.box(-60, -27, 4.9, 5.1, 0, 38))                          # through the wall beside the spark plug
+        self.assertEqual(sum(s.Volume() for s in cut.solids().vals()), 0)
+        flow = head.outer_flow(self.p)
+        for f in flow.values():                                    # same flow through every cut
+            self.assertAlmostEqual(f["speed"] * f["area"] * 0.06, self.p["hd"]["water"]["outer_flow"], places=6)
+
 
 if __name__ == "__main__":
     unittest.main()

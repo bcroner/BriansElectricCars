@@ -21,6 +21,12 @@ Files: [`fea.toml`](../hardware/engine_v8/fea.toml),
 [`fea.py`](../hardware/engine_v8/fea.py),
 [`test_fea.py`](../hardware/engine_v8/test_fea.py).
 
+The test engine's head has since been
+[analyzed again exactly as drawn](test-engine-head.md#heat-and-stress-at-full-power).
+It runs cooler and with more margin than the simple shape here: 226 °C on the flame face
+and a fatigue safety near 2. The same head in the V8's row falls short higher up, at about 1.1, so the V8's own
+head needs another round.
+
 ## What it changed
 
 - **The piston was too hot.** The one-line estimate gave 466 °C at the crown.

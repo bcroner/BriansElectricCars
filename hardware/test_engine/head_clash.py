@@ -6,7 +6,7 @@ import math
 
 import valvetrain as V
 from head import (cam_hub, cam_pulley, crank_pulley, end_plate, tensioner_bracket, FLANGE, SIDES, adjuster, bar, box, cam_z, camshaft, carrier, chamber, follower, guide, head, injector_axis, keepers, lid, plug_tube, port, port_bore, put,
-                  retainer, roller, spring_body, spring_seat, valve, water)
+                  retainer, roller, spring_body, spring_seat, valve, water, water_threads, oil_feed)
 from housing import CORE, tapped
 from parts import cylx, cylz
 
@@ -20,7 +20,7 @@ def spaces(p) -> dict:
     T = {"chamber": [chamber(p)], "studs": [], "nuts": [], "ports": [], "spring pockets": [], "adjusters": [], "flange bolts": [],
          "plug": [cylz(p["cyl"]["chamber"]["plug_thread"], 0, q["plug_seat"], px, py), cylz(q["plug_socket"], q["plug_seat"], 90, px, py)],
          "injector": [bar(injector_axis(p, 0), injector_axis(p, i["tip_length"]), i["tip_bore"]), bar(injector_axis(p, i["tip_length"]), injector_axis(p, 70), i["body_bore"])],
-         "oil space": [box(-q["cavity_half_length"], q["cavity_half_length"], -q["cavity_half_width"], q["cavity_half_width"], q["cavity_floor"], q["shoulder"][1])], "water": [water(p)]}
+         "oil space": [box(-q["cavity_half_length"], q["cavity_half_length"], -q["cavity_half_width"], q["cavity_half_width"], q["cavity_floor"], q["shoulder"][1])], "water": [water(p)], "water threads": water_threads(p, 2.4), "oil feeds": [oil_feed(p, n, 9.8, out=0.0) for n in SIDES], "dowels": [cylz(8.0, 0, 12.0, x, y) for x, y in p["h"]["block"]["dowels"]]}
     for n, s in SIDES.items():
         for sx in (1, -1):
             x = sx * p["vx"][n]
@@ -35,7 +35,7 @@ def spaces(p) -> dict:
     return {k: cq.Compound.makeCompound([x.val() for x in v]) for k, v in T.items()}
 
 
-JOINED = {frozenset(x) for x in (("chamber", "ports"), ("chamber", "plug"), ("chamber", "injector"), ("spring pockets", "oil space"), ("nuts", "oil space"), ("nuts", "studs"), ("studs", "oil space"), ("plug", "oil space"))}
+JOINED = {frozenset(x) for x in (("oil feeds", "adjusters"), ("water", "water threads"), ("chamber", "ports"), ("chamber", "plug"), ("chamber", "injector"), ("spring pockets", "oil space"), ("nuts", "oil space"), ("nuts", "studs"), ("studs", "oil space"), ("plug", "oil space"))}
 
 
 def walls(p) -> dict:
@@ -47,6 +47,8 @@ def walls(p) -> dict:
     # to the outside: what closed hollows leave of the head's outer skin, top face aside
     top = p["hd"]["head"]["shoulder"][1]
     skin = cq.Compound.makeCompound([f for f in head_blank(p).union(bosses(p)).faces().vals() if f.Center().z < top - 0.5])
+    side = cq.Compound.makeCompound([f for f in skin.Faces() if f.BoundingBox().xmax > -p["hd"]["head"]["half_length"] + 0.5])     # the oil feeds open at the front
+    out[("oil feeds", "outside")] = T["oil feeds"].distance(side)
     for n in ("adjusters", "spring pockets", "oil space", "nuts"):
         out[(n, "outside")] = T[n].distance(skin)
     return out

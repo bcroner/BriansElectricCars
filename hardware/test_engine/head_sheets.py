@@ -21,7 +21,7 @@ def _in(p):
 def head_outside(p):
     h = _in(p); q = h["head"]
     v = M.head(p).val()
-    S = Sheet("TE-118", "Cylinder head, sheet 1 of 3: outside", "Printed Al-Fe-Zr (AA8A61.50). NOT before the alloy samples pass", "Aged 4 h at 400 °C; machined at joints, bores, threads", 0.75, "1", v.Volume() * ALUMINUM)
+    S = Sheet("TE-118", "Cylinder head, sheet 1 of 3: outside", "Printed Al-Fe-Zr (AA8A61.50). NOT before the alloy samples pass", "Aged 4 h at 400 °C; machined at joints, bores, threads", 0.75, "1", v.Volume() * ALUMINUM, issue="B")
     s = 0.75
     a, b, c, d = (96, 182), (96, 118), (238, 182), (350, 182)
     S.view(v, a, NX, NY, hidden=False, label="From the front", drop=9); S.view(v, b, Z, Y, hidden=False, label="From above, front at the top", drop=3)
@@ -39,14 +39,14 @@ def head_outside(p):
                          "Chamber roof polished to Ra 0.8, all edges R0.5. Ports as printed, blasted, Ra 6.3 or better.",
                          "Gasket face flat within 0.03, Ra 0.8. Top face parallel to it within 0.03.",
                          "Print two tensile bars and one fatigue bar with every head. Test them at 175 °C before the head is used."], 5.8)
-    S.ax.text(14, 24, "Do not make this part until the samples in docs/head-alloy-tests.md have passed\nand its stress analysis has been repeated on this exact shape.", fontsize=8.2, weight="bold", color="#a02020")
+    S.ax.text(14, 24, "Do not make this part until the samples in docs/head-alloy-tests.md have passed.", fontsize=8.2, weight="bold", color="#a02020")
     return S
 
 
 def head_sections(p):
     h = _in(p); q, g, sp, ad = h["head"], h["guide"], h["spring"], h["adjuster"]
     v = M.head(p).val()
-    S = Sheet("TE-118", "Cylinder head, sheet 2 of 3: sections", "See sheet 1", "See sheet 1", 0.9, "1", v.Volume() * ALUMINUM)
+    S = Sheet("TE-118", "Cylinder head, sheet 2 of 3: sections", "See sheet 1", "See sheet 1", 0.9, "1", v.Volume() * ALUMINUM, issue="B")
     s, a, b = 0.9, (104, 156), (308, 156)
     S.section(v, a, (18.0, 0, 0), X, Y, "Section 18 behind the center, through the valves", drop=8)
     S.section(v, b, (0, 0, 0), X, Y, "Section on the center, through plug and injector", drop=17)
@@ -90,14 +90,18 @@ def head_water(p):
     F = p["fea"]["head"]
     v = M.water(p).val()
     fl = M.water_flow(p)
-    S = Sheet("TE-118", "Cylinder head, sheet 3 of 3: water, seats, holes", "See sheet 1", "See sheet 1", 0.75, "1", None)
+    S = Sheet("TE-118", "Cylinder head, sheet 3 of 3: water, seats, holes", "See sheet 1", "See sheet 1", 0.75, "1", None, issue="B")
     s, a, b = 0.75, (72, 222), (182, 200)
     S.view(v, a, NZ, X, hidden=False, label="Water space from below", drop=4); S.view(v, b, NX, NY, hidden=False, label="Water space from the front", drop=5)
     yi, zi, d = W["inlet"]
-    S.note((b[0] - s * yi, b[1] + s * zi), (b[0] + 34, b[1] - 12), f"in: Ø{d:.0f}, front and rear", ha="center")
-    S.note((b[0] - s * W["outlet_y"], b[1] + s * W["outlet_z"]), (b[0] + 14, b[1] + 50), f"out: Ø{W['outlet']:.0f}, front and rear", ha="center")
-    S.ax.text(130, 172, f"Water enters the outer space, passes the four Ø{F['passage_diameter']:.1f} passages between the valves into the inner space around the plug, and leaves at the top.\n"
-              f"Keep {fl['litres']:.0f} L/min or more: that is {W['speed']:.0f} m/s in the passages, {fl['drop']:.0f} kPa and {fl['rise']:.0f} °C.", fontsize=6.2, ha="center", va="top")
+    S.note((b[0] - s * yi, b[1] + s * zi), (b[0] + 34, b[1] - 12), f"in: Ø{d:.1f}, front", ha="center")
+    yo, zo, do = W["outer_outlet"]
+    S.note((b[0] - s * yo, b[1] + s * zo), (b[0] - 40, b[1] - 12), f"outer out: Ø{do:.1f}, front", ha="center")
+    o = min(fl["outer"].values(), key=lambda x: x["speed"])
+    S.note((b[0] - s * W["outlet_y"], b[1] + s * W["outlet_z"]), (b[0] + 14, b[1] + 50), f"inner out: Ø{W['outlet']:.0f}, front and rear", ha="center")
+    S.ax.text(130, 172, f"Water enters at the front on the exhaust side. A wall beside it sends the water under the exhaust ports, round the rear and out at the front on the intake side:\n"
+              f"keep {W['outer_flow']:.0f} L/min there, {o['speed']:.1f} m/s or more. Another {fl['litres']:.0f} L/min crosses the four Ø{F['passage_diameter']:.1f} passages to the space round the plug, at {W['speed']:.0f} m/s, and leaves at the top.\n"
+              f"Throttle the outer outlet until its pressure is {fl['drop']:.0f} kPa above the inner outlets'. The water warms by {fl['rise']:.1f} °C. Do not run the engine without both flows.", fontsize=6.0, ha="center", va="top")
     # seat detail
     R = M.D(p, "exhaust") / 2
     y, z = p["seat"]["exhaust"]
@@ -115,10 +119,10 @@ def head_water(p):
     rows = [("face", "holes", "at, from the bore's axis and the gasket face"),
             ("bottom to top", f"4 x Ø{p['h']['block']['stud_hole']:.0f} through, Ø{q['washer'] + 1:.0f} spotface at z {q['cavity_floor']:.0f}", f"x ±{p['h']['studs'][0]:.0f}, y ±{p['h']['studs'][1]:.0f}"),
             ("bottom", "2 x Ø8 H7 x 12, dowels to the block", "x 58, y -20; x -58, y 20"),
-            ("top", "6 x M8 x 20, cam carrier; 4 x M6 x 16", "x 0, ±33, y ±93.5; x ±61, y ±28"),
+            ("top", "6 x M8 x 20, cam carrier; 4 x M6 x 16", f"x 0, ±33, y ±{h['carrier']['bolt_y']:.1f}; x ±61, y ±28"),
             ("intake side", "5 x M8 x 14, intake flange", "x, z: " + f("intake")), ("intake side", "2 x M6 x 14, injector clamp", "x ±19, z 13"),
             ("exhaust side", "4 x M8 x 14, exhaust flange", "x, z: " + f("exhaust")),
-            ("front, rear", f"water in, G1/4 x 12, Ø{d:.0f} beyond", f"y {yi:.0f}, z {zi:.0f}"), ("front, rear", f"water out, G1/4 x 12, Ø{W['outlet']:.0f} beyond", f"y {W['outlet_y']:.1f}, z {W['outlet_z']:.0f}"),
+            ("front", f"water in and outer out, 2 x G1/2 x 13, Ø{d:.1f} beyond", f"y {yi:.0f}, z {zi:.0f}; y {yo:.0f}, z {zo:.0f}"), ("front, rear", f"inner water out, G1/4 x 13, Ø{W['outlet']:.0f} beyond", f"y {W['outlet_y']:.1f}, z {W['outlet_z']:.0f}"),
             ("front", "2 x G1/8 x 10, Ø5 beyond, oil to the lash adjusters", "; ".join(f"y {yy:.1f}, z {zz:.1f}" for yy, zz in y2.values())),
             ("rear", "2 x G1/2 x 12, oil back to the sump", f"y ±32, z {q['cavity_floor'] + 9.8:.1f}")]
     y0 = table(S, (14, 156), (26, 84, 84), rows, 5.8, 4.4)
@@ -267,23 +271,24 @@ def camshafts(p):
 def carrier_sheet(p):
     h = _in(p); c, q, k = h["carrier"], h["head"], h["camshaft"]
     v = M.carrier(p).val()
-    S = Sheet("TE-123", "Cam carrier", c["material"], "Machined all over; bores not anodized", 0.75, "1", v.Volume() * 2.8e-6)
+    S = Sheet("TE-123", "Cam carrier", c["material"], "Machined all over; bores not anodized", 0.75, "1", v.Volume() * 2.8e-6, issue="B")
     s, z0 = 0.75, q["shoulder"][1]
     a, b, d = (98, 206 - s * z0), (98, 138), (236, 206 - s * z0)
     S.view(v, a, NX, NY, hidden=False, label="From the front", drop=3); S.view(v, b, Z, Y, hidden=False, label="From above, front at the top", drop=3)
     yc, zc = M.cam_z(p, "intake"); ye, ze = M.cam_z(p, "exhaust")
     S.section(v, d, (0, ye, 0), NY, X, "Section, exhaust cam", drop=3)
     zt = a[1] + s * c["top"]
-    S.dim((a[0] - s * 100, zt), (a[0] + s * 100, zt), zt + 8, "200"); S.dim((a[0] + s * 100, a[1] + s * z0), (a[0] + s * 100, zt), a[0] + s * 100 + 8, f"{c['top'] - z0:.0f} ±0.05", along="y")
+    T = q["half_width_top"]
+    S.dim((a[0] - s * T, zt), (a[0] + s * T, zt), zt + 8, f"{2 * T:.0f}"); S.dim((a[0] + s * T, a[1] + s * z0), (a[0] + s * T, zt), a[0] + s * T + 8, f"{c['top'] - z0:.0f} ±0.05", along="y")
     S.dim((a[0] - s * yc, a[1] + s * zc), (a[0] - s * ye, a[1] + s * ze), zt + 16, f"{yc - ye:.3f} ±0.02", along="x")
     S.dim((d[0] - s * 65, zt), (d[0] + s * 65, zt), zt + 8, "130 -0.05/-0.08"); S.note((d[0] - s * 52, a[1] + s * (ze + 21)), (d[0] + 12, zt + 17), f"3 bores each Ø{k['journal']:.0f} H7, line bored", ha="center")
     rows = [("bore or hole", "x", "y", f"z above the lower face"), ("intake cam bore", "through", f"{yc:.3f}", f"{zc - z0:.3f} ±0.02"), ("exhaust cam bore", "through", f"{ye:.3f}", f"{ze - z0:.3f} ±0.02"),
-            ("6 x Ø9, to the head", "0, ±33", "±93.5", "through"), ("4 x Ø6.6, to the head", "±61", "±28", "through"), ("12 x M6 x 14, lid", "±16, ±50; ±61", "±93.5; ±10", "top"),
+            ("6 x Ø9, to the head; Ø15 x 9 from the top", "0, ±33", f"±{c['bolt_y']:.1f}", "through"), ("4 x Ø6.6, to the head", "±61", "±28", "through"), ("12 x M6 x 14, lid", "±16, ±46; ±61", f"±{T - 6.5:.1f}; ±10", "top"),
             ("16 x M6 x 14, end plates", "front, rear", "4 on Ø54 round each cam", "at 35, 145, 215, 325°")]
-    y0 = table(S, (190, 184), (44, 28, 40, 38), rows, 5.8, 4.4)
+    y0 = table(S, (190, 184), (56, 24, 38, 36), rows, 5.8, 4.4)
     S.notes((14, 72), ["Bore both cam lines bolted to a flat plate with the final bolts. Then keep carrier and bolts together.",
                        "Fit only after the head's four studs are tight: it covers them.", "Two Ø6 dowels to the head at x 61, y 45 and x -61, y -45, reamed together.",
-                       "Center bearing walls are 14 thick: followers pass them with 2 to spare.", "Bolts to the head: M8 10.9, 25 Nm; M6 10.9, 10 Nm. Lower face sealed with anaerobic sealant."], 6.0)
+                       "Center bearing walls are 14 thick: followers pass them with 2 to spare.", "Bolts to the head: 6 x M8 x 70 10.9, 25 Nm, heads below the top face; 4 x M6 x 85 10.9 through lid and carrier, 10 Nm. Lower face sealed with anaerobic sealant."], 6.0)
     S.frame((240, 142), "coaxial", "0.010"); S.ax.text(238, 144.4, "three bores of a line:", ha="right", va="center", fontsize=6.2)
     S.frame((240, 134), "parallel", "0.02", "A"); S.ax.text(238, 136.4, "lines to the lower face A:", ha="right", va="center", fontsize=6.2)
     return S
@@ -291,13 +296,14 @@ def carrier_sheet(p):
 
 def covers(p):
     h = _in(p); q, c, k = h["head"], h["carrier"], h["camshaft"]
-    S = Sheet("TE-124", "Cam lid, end plates, plug tube", "Aluminum EN AW-6082-T6; tube 1.4301", "Clear anodized", 0.75, "see each part", None)
+    S = Sheet("TE-124", "Cam lid, end plates, plug tube", "Aluminum EN AW-6082-T6; tube 1.4301", "Clear anodized", 0.75, "see each part", None, issue="B")
     s, L = 0.75, q["half_length"]
     ld = M.lid(p)
     a = (98, 226)
     S.view(ld.val(), a, Z, Y, hidden=False, label=f"Lid, 1 needed, {ld.val().Volume() * ALUMINUM:.2f} kg. From above, front at the top", drop=8)
-    S.dim((a[0] - 75, a[1] + 49), (a[0] + 75, a[1] + 49), a[1] + 57, "200"); S.dim((a[0] + 75, a[1] - 49), (a[0] + 75, a[1] + 49), a[0] + 84, "130", along="y")
-    S.ax.text(a[0], a[1] - 66, "10 thick. 12 x Ø6.6 as TE-123. Ø26.2 with O-ring groove Ø30.6 x 3.6 for the plug tube,\nx 0, y -1. G3/4 at x 30, y ±50: oil filler (left), breather (right).", ha="center", va="top", fontsize=6.4)
+    T = q["half_width_top"]
+    S.dim((a[0] - s * T, a[1] + 49), (a[0] + s * T, a[1] + 49), a[1] + 57, f"{2 * T:.0f}"); S.dim((a[0] + s * T, a[1] - 49), (a[0] + s * T, a[1] + 49), a[0] + s * T + 9, "130", along="y")
+    S.ax.text(a[0], a[1] - 66, "10 thick. 16 x Ø6.6: 12 for the lid, 4 at x ±61, y ±28 through to the head. Ø26.2 with O-ring groove Ø30.6 x 3.6 for the plug tube,\nx 0, y -1. G3/4 at x 30, y ±50: oil filler (left), breather (right).", ha="center", va="top", fontsize=6.4)
     f = M.end_plate(p, "intake"); r = M.end_plate(p, "intake", False)
     b, d = (236, 230), (296, 230)
     S.view(f.val(), b, NX, NY, hidden=False, scale=1.0, label="Front plate, 1 each side", drop=8); S.section(f.val().translate(_x(L + 5)), d, (0, 0, 0), NY, X, None, scale=1.0)
