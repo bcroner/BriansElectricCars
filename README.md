@@ -1,5 +1,8 @@
 # BriansElectricCars
 
+> **Do you build cars or their parts?** Read the [open letter](OPEN-LETTER.md): where to look for your kind
+> of work, and how to take part.
+
 An open **high-performance plug-in hybrid SUV base**: a complete rolling chassis
 with the occupant safety cell, twin-turbo V8 and hybrid drive, battery, fuel and
 exhaust systems, suspension, brakes, glazing, interior structure and software,
@@ -59,6 +62,8 @@ one published interface: the **Body Mount Interface Standard (BMIS)**, now at v0
 | [`docs/cost-breakdown.md`](docs/cost-breakdown.md) | what one base costs to build at different volumes, line by line, from [`cost/`](cost/) |
 | [`docs/brand-program.md`](docs/brand-program.md) | how brand partners work: everything free, the conditions on the name and marks, who certifies what |
 | [`docs/regulatory.md`](docs/regulatory.md) | the US path: base as an *incomplete vehicle*, brand partner as *final-stage manufacturer* (49 CFR 567 and 568) |
+| [`OPEN-LETTER.md`](OPEN-LETTER.md) | **open letter to car makers**, with step-by-step ways to take part |
+| [`docs/review-guide.md`](docs/review-guide.md) | for reviewers: open problems, thinnest margins and assumptions, most important first |
 | [`TRADEMARKS.md`](TRADEMARKS.md) | the BriansElectricCars name and logo are not covered by the open license |
 
 ## Licensing
@@ -114,6 +119,7 @@ Both are earlier concepts than the SUV base, and neither has rules for brand bod
 
 ## Contributing
 
-Issues and pull requests are welcome. Changes to BMIS are versioned: a body
+Issues and pull requests are welcome. The [open letter](OPEN-LETTER.md#how-to-take-part) shows how, step by
+step. Changes to BMIS are versioned: a body
 module declares which BMIS version it was designed for, and bases declare which
 versions they accept.

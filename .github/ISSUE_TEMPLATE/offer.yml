@@ -1,0 +1,44 @@
+name: Offer a test, a part, data or time
+description: For people and companies who can help beyond a comment.
+title: "Offer: "
+body:
+  - type: markdown
+    attributes:
+      value: "**This is public.** Please post nothing confidential, and no prices, volumes or market plans."
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What you can offer
+      multiple: true
+      options:
+        - Engineering review
+        - Simulation
+        - Lab or bench test
+        - Making a part
+        - Test cell or track
+        - Measured data that you may publish
+        - Certification or legal knowledge
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Which part of the design, what you can do, and what you need from us.
+    validations:
+      required: true
+  - type: dropdown
+    id: behalf
+    attributes:
+      label: You are writing
+      options:
+        - For myself
+        - For my organization, with its permission
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Public work contact
+      description: Optional. Anyone can see it. Without one, we answer here.
