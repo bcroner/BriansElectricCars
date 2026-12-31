@@ -47,6 +47,7 @@ one published interface: the **Body Mount Interface Standard (BMIS)**, now at v0
 | [`docs/test-engine-head.md`](docs/test-engine-head.md) | the test engine's cylinder head, valves, cams and cam drive |
 | [`docs/test-engine-joint.md`](docs/test-engine-joint.md) | the test engine's head studs and gaskets, and what seals each joint |
 | [`docs/test-engine-fluids.md`](docs/test-engine-fluids.md) | the test engine's oil and water circuits and the piston cooling jet |
+| [`docs/test-engine-gas.md`](docs/test-engine-gas.md) | the test engine's intake, exhaust and back-pressure valve, with a pressure-wave model |
 | [`docs/gearbox.md`](docs/gearbox.md) | concept design: open 8-speed hybrid gearbox, with its own gear layout |
 | [`docs/powertrain-plan.md`](docs/powertrain-plan.md) | how the V8 and gearbox get built from scratch: the order of work and the test that ends each stage |
 | [`docs/sedan.md`](docs/sedan.md) | concept design: **sports sedan** on the SUV base's V8, gearbox, suspension and brakes |

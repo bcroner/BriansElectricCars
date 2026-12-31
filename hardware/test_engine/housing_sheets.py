@@ -32,7 +32,7 @@ def comp(solids):
 def assembly(p):
     import head as M
     h, g = p["h"], p["eng"]["geometry"]
-    S = Sheet("TE-100", "General arrangement and parts list", "", "", 1 / 3, "", None, issue="D")
+    S = Sheet("TE-100", "General arrangement and parts list", "", "", 1 / 3, "", None, issue="E")
     r, k = g["stroke"] / 2, p["crank"]
     t = h["train"]
     put = lambda s, x=0.0, y=0.0, z=0.0: s.translate((x, y, z))
@@ -58,9 +58,9 @@ def assembly(p):
     S.dim((a[0] - s * 141, a[1] - 60), (a[0] + s * 139, a[1] - 66), a[1] - 76, "280 over the flywheel", size=6); S.dim((b[0] - 190 * s, b[1] + 40), (b[0] + 190 * s, b[1] + 40), b[1] + 48, "380", size=6)
     rows = [("no.", "part", "qty")] + [("TE-101", "piston", "1"), ("TE-102", "piston pin", "1"), ("TE-103", "cylinder liner", "1"), ("TE-104", "connecting rod", "1"), ("TE-105", "crankshaft", "1"), ("TE-106", "first-order balance shaft", "2"), ("TE-107", "second-order balance shaft", "2"), ("TE-108", "flywheel", "1"), ("TE-109", "crankcase", "1"),
              ("TE-110", "main bearing cap", "2"), ("TE-111", "cylinder block", "1"), ("TE-112", "balance shaft gears", "8"), ("TE-113", "spindles, spacers, thrust washers", "set"), ("TE-114", "front cover", "1"), ("TE-115", "rear cover", "1"), ("TE-116", "rear bearing housings", "2 + 2"), ("TE-117", "sump", "1"),
-             ("TE-118", "cylinder head", "1"), ("TE-119", "valves", "2 + 2"), ("TE-120", "guides, springs, retainers, keepers", "4 each"), ("TE-121", "roller finger follower", "4"), ("TE-122", "camshafts", "1 + 1"), ("TE-123", "cam carrier", "1"), ("TE-124", "cam lid, end plates, plug tube", "set"), ("TE-125", "crank pulley", "1"), ("TE-126", "cam pulley and hub", "2"), ("TE-127", "belt drive, tensioner bracket", "1"), ("TE-128", "head studs, nuts, sleeves", "4 each"), ("TE-129", "head gasket", "1"), ("TE-130", "lid gasket; what seals each joint", "1"), ("TE-131", "oil circuit", "1"), ("TE-132", "piston cooling jet", "1"), ("TE-133", "oil manifold", "1"), ("TE-134", "water circuits", "1")]
-    table(S, (308, 286), (18, 62, 14), rows, 6.0, 4.6)
-    S.notes((308, 118), ["Bought-in parts: see docs/test-engine.md.", "Not in this set yet: intake, exhaust,", "   belt guard, sensors, test stand.",
+             ("TE-118", "cylinder head", "1"), ("TE-119", "valves", "2 + 2"), ("TE-120", "guides, springs, retainers, keepers", "4 each"), ("TE-121", "roller finger follower", "4"), ("TE-122", "camshafts", "1 + 1"), ("TE-123", "cam carrier", "1"), ("TE-124", "cam lid, end plates, plug tube", "set"), ("TE-125", "crank pulley", "1"), ("TE-126", "cam pulley and hub", "2"), ("TE-127", "belt drive, tensioner bracket", "1"), ("TE-128", "head studs, nuts, sleeves", "4 each"), ("TE-129", "head gasket", "1"), ("TE-130", "lid gasket; what seals each joint", "1"), ("TE-131", "oil circuit", "1"), ("TE-132", "piston cooling jet", "1"), ("TE-133", "oil manifold", "1"), ("TE-134", "water circuits", "1"), ("TE-135, 136", "intake and exhaust: layout, circuit", "1"), ("TE-137", "intake adapter", "1"), ("TE-138", "intake tank", "1"), ("TE-139", "exhaust collector", "1"), ("TE-140", "exhaust tank", "1"), ("TE-141", "back-pressure valve", "1")]
+    table(S, (308, 286), (18, 62, 14), rows, 5.6, 4.1)
+    S.notes((308, 107), ["Bought-in parts: see docs/test-engine.md.", "Not in this set yet: belt guard, sensors,", "   test stand, flywheel's containment.",
                          "Sides are named as seen from the front.", "   The crank turns clockwise from there."], 6.2)
     return S
 

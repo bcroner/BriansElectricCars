@@ -21,7 +21,7 @@ def _in(p):
 def head_outside(p):
     h = _in(p); q = h["head"]
     v = M.head(p).val()
-    S = Sheet("TE-118", "Cylinder head, sheet 1 of 3: outside", "Printed Al-Fe-Zr (AA8A61.50). NOT before the alloy samples pass", "Aged 4 h at 400 °C; machined at joints, bores, threads", 0.75, "1", v.Volume() * ALUMINUM, issue="B")
+    S = Sheet("TE-118", "Cylinder head, sheet 1 of 3: outside", "Printed Al-Fe-Zr (AA8A61.50). NOT before the alloy samples pass", "Aged 4 h at 400 °C; machined at joints, bores, threads", 0.75, "1", v.Volume() * ALUMINUM, issue="C")
     s = 0.75
     a, b, c, d = (96, 182), (96, 118), (238, 182), (350, 182)
     S.view(v, a, NX, NY, hidden=False, label="From the front", drop=9); S.view(v, b, Z, Y, hidden=False, label="From above, front at the top", drop=3)
@@ -46,7 +46,7 @@ def head_outside(p):
 def head_sections(p):
     h = _in(p); q, g, sp, ad = h["head"], h["guide"], h["spring"], h["adjuster"]
     v = M.head(p).val()
-    S = Sheet("TE-118", "Cylinder head, sheet 2 of 3: sections", "See sheet 1", "See sheet 1", 0.9, "1", v.Volume() * ALUMINUM, issue="B")
+    S = Sheet("TE-118", "Cylinder head, sheet 2 of 3: sections", "See sheet 1", "See sheet 1", 0.9, "1", v.Volume() * ALUMINUM, issue="C")
     s, a, b = 0.9, (104, 156), (308, 156)
     S.section(v, a, (18.0, 0, 0), X, Y, "Section 18 behind the center, through the valves", drop=8)
     S.section(v, b, (0, 0, 0), X, Y, "Section on the center, through plug and injector", drop=17)
@@ -90,7 +90,7 @@ def head_water(p):
     F = p["fea"]["head"]
     v = M.water(p).val()
     fl = M.water_flow(p)
-    S = Sheet("TE-118", "Cylinder head, sheet 3 of 3: water, seats, holes", "See sheet 1", "See sheet 1", 0.75, "1", None, issue="B")
+    S = Sheet("TE-118", "Cylinder head, sheet 3 of 3: water, seats, holes", "See sheet 1", "See sheet 1", 0.75, "1", None, issue="C")
     s, a, b = 0.75, (72, 222), (182, 200)
     S.view(v, a, NZ, X, hidden=False, label="Water space from below", drop=4); S.view(v, b, NX, NY, hidden=False, label="Water space from the front", drop=5)
     yi, zi, d = W["inlet"]
@@ -120,7 +120,7 @@ def head_water(p):
             ("bottom to top", f"4 x Ø{p['h']['block']['stud_hole']:.0f} through, Ø{q['washer'] + 1:.0f} spotface at z {q['cavity_floor']:.0f}", f"x ±{p['h']['studs'][0]:.0f}, y ±{p['h']['studs'][1]:.0f}"),
             ("bottom", "2 x Ø8 H7 x 12, dowels to the block", "x 58, y -20; x -58, y 20"),
             ("top", "6 x M8 x 20, cam carrier; 4 x M6 x 16", f"x 0, ±33, y ±{h['carrier']['bolt_y']:.1f}; x ±61, y ±28"),
-            ("intake side", "5 x M8 x 14, intake flange", "x, z: " + f("intake")), ("intake side", "2 x M6 x 14, injector clamp", "x ±19, z 13"),
+            ("intake side", "4 x M8 x 14, intake flange", "x, z: " + f("intake") + "; face flat up to z 76"), ("intake side", "2 x M6 x 14, injector clamp", "x ±19, z 13"),
             ("exhaust side", "4 x M8 x 14, exhaust flange", "x, z: " + f("exhaust")),
             ("front", f"water in and outer out, 2 x G1/2 x 13, Ø{d:.1f} beyond", f"y {yi:.0f}, z {zi:.0f}; y {yo:.0f}, z {zo:.0f}"), ("front, rear", f"inner water out, G1/4 x 13, Ø{W['outlet']:.0f} beyond", f"y {W['outlet_y']:.1f}, z {W['outlet_z']:.0f}"),
             ("front", "2 x G1/8 x 10, Ø5 beyond, oil to the lash adjusters", "; ".join(f"y {yy:.1f}, z {zz:.1f}" for yy, zz in y2.values())),

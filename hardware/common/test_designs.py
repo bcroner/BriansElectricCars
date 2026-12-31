@@ -15,6 +15,8 @@ for d in ("cooling", "safety_cell", "engine_v8", "brakes", "gearbox", "suspensio
 import brakes, cooling, cylinder, engine, evaluate, gearbox, head, head_clash, housing, parts, safety_cell, samples, suspension, valvetrain  # noqa: E402,E401
 import joint  # noqa: E402
 import fluids  # noqa: E402
+import gas  # noqa: E402
+import waves  # noqa: E402
 import cars  # noqa: E402
 
 
@@ -433,6 +435,90 @@ class TestValveTrain(unittest.TestCase):
         for f in flow.values():                                    # same flow through every cut
             self.assertAlmostEqual(f["speed"] * f["area"] * 0.06, self.p["hd"]["water"]["outer_flow"], places=6)
 
+
+
+
+class TestWaves(unittest.TestCase):
+    def pipe(self, L=1.0, cell=0.005, **kw):
+        return waves.Pipe([(0, 1e-3), (L, 1e-3)], cell, 1e5, 300.0, 1.4, 300.0, 0.0, 0.0, **kw)
+
+    def test_sound_travels_at_the_speed_of_sound(self):
+        q = self.pipe()
+        q.U[0][:10] *= 1.01 ** (1 / 1.4); q.U[2][:10] *= 1.01                                   # a small pulse at the closed end
+        t, c = 0.0, math.sqrt(1.4 * 287 * 300)
+        while t < 0.8 / c:
+            dt = 0.5 * q.dx / q.fastest()
+            q.step(dt, (0.0, 0.0), 1e5, 300.0); t += dt
+        self.assertAlmostEqual(q.dx * (int(np.argmax(q.prim()[2])) + 0.5), 0.8 + 0.02, delta=0.03)
+
+    def test_closed_pipe_rings_at_its_quarter_wave(self):
+        q = self.pipe(0.5)
+        q.U[2] *= 1.02
+        t, seen, c = 0.0, [], math.sqrt(1.4 * 287 * 300)
+        while t < 0.04:
+            dt = 0.5 * q.dx / q.fastest()
+            q.step(dt, (0.0, 0.0), 1e5, 300.0); t += dt
+            seen.append((t, float(q.prim()[2][0]) - 1e5))
+        up = [a[0] for a, b in zip(seen, seen[1:]) if a[1] < 0 <= b[1]]
+        self.assertAlmostEqual((up[-1] - up[0]) / (len(up) - 1), 4 * 0.5 / c, delta=0.03 * 2 / c)
+
+    def test_shock_tube(self):
+        """Sod's problem: density on the plateau behind the shock is 0.2656, pressure 0.3031 of the high side."""
+        q = self.pipe(cell=0.0025)
+        n = q.n // 2
+        q.U = np.array([np.r_[np.full(n, 1.0), np.full(q.n - n, 0.125)], np.zeros(q.n), np.r_[np.full(n, 1e5), np.full(q.n - n, 1e4)] / 0.4])
+        t = 0.0
+        while t < 0.2 / math.sqrt(1e5):
+            dt = min(0.5 * q.dx / q.fastest(), 0.2 / math.sqrt(1e5) - t + 1e-12)
+            q.step(dt, (0.0, 0.0), 1e4, 1e4 / 0.125 / 287); t += dt
+        r, u, p = q.prim()
+        i = int(0.76 * q.n)
+        self.assertAlmostEqual(r[i], 0.2656, delta=0.004); self.assertAlmostEqual(p[i] / 1e5, 0.3031, delta=0.003); self.assertAlmostEqual(u[i] / math.sqrt(1e5), 0.9275, delta=0.01)
+
+    def test_mass_is_kept(self):
+        q = self.pipe(0.3)
+        start, out, put = float(q.U[0].sum() * q.dx * 1e-3), 0.0, 0.0
+        for k in range(400):
+            dt = 0.5 * q.dx / q.fastest()
+            m = 0.05 if k < 100 else 0.0
+            mo, _ = q.step(dt, (m, m * 1005 * 400), 1e5, 300.0)
+            out += mo * dt; put += m * dt
+        self.assertAlmostEqual(float(q.U[0].sum() * q.dx * 1e-3), start + put - out, places=12)
+
+    def test_steady_pressures_give_the_cylinder_model(self):
+        cyl = waves.C.Cylinder(waves.C.load())
+        a = cyl.run(4000, 2.19e5, 1.75e5, 19, -30, 0.0, cycles=5)
+        b = waves.simulate(cyl, 4000, 2.19e5, 1.75e5, 19, -30, None, cycles=5)
+        for k in ("m_in", "work", "pmax", "T_ex"):
+            self.assertAlmostEqual(b[k] / a[k], 1.0, delta=0.01)
+
+
+class TestGas(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.p = gas.load()
+
+    def test_valve_passes_what_it_was_opened_for(self):
+        flow, T, up = 0.05, 900.0, 1.8e5
+        a = gas.throat(self.p, flow, T, up)
+        self.assertAlmostEqual(gas.opening(self.p, gas.angle(self.p, a)), a, places=6)
+        self.assertAlmostEqual(waves.nozzle(up, T, 1.04e5, a / 1e6), flow, places=9)
+
+    def test_tank_volumes(self):
+        inside = gas._vessel(132.5, 600.0).val().Volume() / 1e6
+        self.assertAlmostEqual(gas.litres(self.p)["exhaust"], inside, places=2)
+
+    def test_no_wall_open_between_injector_and_tubes(self):
+        w, d = gas.adapter_way(self.p), head.port_bore(self.p, "intake")
+        x = self.p["vx"]["intake"]
+        bore = gas.bar((x, *w["face"]), (x, *w["bend"]), d).union(gas.bar((x, *w["bend"]), (x, *w["end"]), d)).val()
+        self.assertGreater(bore.distance(gas.inj_space(self.p, self.p["g"]["adapter"]["injector_gap"]).val()), 2.0)
+
+    def test_screws_can_be_reached(self):
+        c = gas.collector(self.p)
+        for x, z in head.FLANGE["exhaust"]:
+            tool = gas.bar((x, -90.01, z), (x, -170.0, z), 14.0)
+            self.assertEqual(sum(s.Volume() for s in c.intersect(tool).solids().vals()), 0)
 
 
 class TestCars(unittest.TestCase):

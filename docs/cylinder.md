@@ -120,8 +120,8 @@ more than it predicts. The benchmark engine also runs hotter in the model
 The cylinder is full size with its own crankcase, flywheel and four balance
 shafts: two at crank speed and two at twice crank speed. Shop air replaces the
 turbochargers, and a valve in the exhaust sets the back pressure they would
-make. The lower half has [detailed drawings](test-engine.md); the rest is a layout,
-and the intake, exhaust and test stand aren't drawn.
+make. It has [detailed drawings](test-engine.md), apart from the test stand, belt guard,
+sensors and the flywheel's containment.
 
 It needs: 3.4 bar dry air at 100 g/s, heated to between 30 and 70 °C; a
 dynamometer for 90 kW and 160 Nm; a cylinder pressure sensor sampled every 0.1°;
@@ -135,12 +135,18 @@ and liner; and temperature plugs in the piston.
 | T2 | motored, up to 7,000 rpm | valves follow the cams; compression pressure matches the model within 3 % |
 | T3 | 2,000 rpm, light load | stable running; heat release measured |
 | T4 | the table's points at matching intake and exhaust pressure | knock-limited timing within 3° of the model |
-| T5 | **3,500 to 5,000 rpm at 102 Nm brake** | **held for an hour on 91 AKI without knock, below 1,030 °C exhaust, 250 °C bridge metal and 480 °C piston crown** |
+| T5 | **3,500 to 5,000 rpm at 102 Nm brake** | **held for an hour on 91 AKI without knock, below 1,030 °C at the V8's turbine inlet (see below), 250 °C bridge metal and 480 °C piston crown** |
 | T6 | repeat T5 with 60 °C air and with 2 octane worse fuel | margin known |
 
 A single-cylinder engine has more friction for its size than the V8, so tests
 match the gross work and pumping column, and T5's brake torque is corrected for
 measured friction.
+
+**Exhaust temperature:** the test engine's thermocouples sit in a short, wrapped pipe.
+There the gas should read about 1,050 to 1,080 °C when this model says 1,010 to
+1,030 °C for the V8's turbine, because the model assumes 90 °C lost in the V8's ports and
+manifolds. That loss has not been measured. If the V8 loses less, its turbines run too hot
+at full torque. See the [test engine's exhaust](test-engine-gas.md#what-it-means-for-the-v8).
 
 If T5 fails, the choices are less torque, a lower compression ratio, cooler
 charge air, or water injection.

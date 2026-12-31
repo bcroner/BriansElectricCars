@@ -149,7 +149,9 @@ def water(p, passages=True):
     return whole(j, 1000.0)
 
 
-FLANGE = {"intake": [(41.0, 56.0), (-41.0, 56.0), (33.0, 33.0), (-33.0, 33.0), (0.0, 73.0)], "exhaust": [(37.0, 50.0), (-37.0, 50.0), (0.0, 31.5), (0.0, 69.0)]}
+FLANGE = {"intake": [(46.0, 65.0), (-46.0, 65.0), (46.0, 36.0), (-46.0, 36.0)], "exhaust": [(42.0, 65.0), (-42.0, 65.0), (42.0, 32.0), (-42.0, 32.0)]}
+
+FLANGE_TOP = 76.0                                                 # the intake flange's face reaches up to here
 
 
 def head_blank(p):
@@ -177,7 +179,8 @@ def bosses(p):
             b = put(p, cylz(a["diameter"] + 8, a["bottom"] - 4, a["bottom"] + 18, 0, u), n, sx * p["vx"][n])
             s = b if s is None else s.union(b)
         s = s.union(oil_feed(p, n, 18.0, 18.0, 0.0))               # and round the oil bore, which runs just inside the skin
-    return s
+    W = p["hd"]["head"]["half_width"]
+    return s.cut(box(-60, 60, W, W + 20, 20, FLANGE_TOP))          # flat for the intake flange's gasket
 
 
 def oil_feed(p, n, thread=8.8, bore=5.0, out=1.0):

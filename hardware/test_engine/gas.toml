@@ -1,0 +1,115 @@
+# Test engine: intake, exhaust and back-pressure valve. Licensed AGPL-3.0-or-later. Not validated.
+# Sizes in mm unless the name says otherwise. Places are in the head's frame: x toward the
+# flywheel, y + on the intake side, z up from the head's gasket face.
+
+[supply]                        # shop air, engine_v8/cylinder.toml
+regulator_drop_min_bar = 0.6    # the control valve needs this much to work with
+air_c = 45.0
+
+[waves]                         # for waves.py
+cell = 0.012
+friction = 0.006
+intake_loss = 0.5               # rounded edge at the tank
+exhaust_loss = 0.5
+gamma_exhaust = 1.30
+port_wall_k = 480.0             # inside the head: docs/test-engine-head.md
+pipe_wall_k = 1270.0            # collector under its blanket
+ripple_max = 5.0                # %, tank pressure, lowest to highest
+air_error_max = 1.0             # %, after the tank's pressure has been set for it
+
+[adapter]                       # joins the two intake ports to the tank
+material = "AlSi10Mg, laser powder bed, stress relieved; joint faces and neck machined"
+density = 2.67e-6
+flange = [112.0, 26.0, 74.0, 12.0]     # width, z from, to, thickness
+wall = 2.5
+first = 16.0                    # along the port's own axis from the head's face
+turn_deg = 30.0                 # then up at this angle
+second = 62.0
+neck = 25.0                     # oval end, for the tank's O-rings
+injector_gap = 1.5              # around the injector
+gasket = 0.5
+sensor_at = 31.5                # along the second length, from its start
+[injector]                      # what the bought injector may take, from its tip
+body = [62.0, 21.5]             # up to this far, this diameter
+top = [92.0, 18.0]
+
+[intake_tank]
+material = "Aluminum EN AW-5083, welded"
+density = 2.66e-6
+outside = 273.0
+wall = 5.0
+end = 15.0
+from_x = -100.0                 # outside of the front end: behind the belt
+length = 770.0                  # over all
+socket_wall = 9.5
+socket_length = 24.0
+fit = 0.4                       # gap all round between neck and socket
+cord = 5.33
+groove = [7.2, 4.5]             # width, depth
+design_bar = 6.0                # gauge
+relief_bar = 1.6                # gauge: protects the engine from too much boost
+yield_mpa = 125.0               # welded
+
+[collector]                     # joins the two exhaust ports
+material = "Nickel alloy UNS N06230, laser powder bed, hot isostatically pressed"
+density = 8.97e-6
+flange = [106.0, 21.0, 76.0, 12.0]
+wall = 3.0
+merge = 105.0                   # length over which two bores become one
+straight = 65.0
+bore = 45.0
+vband = [64.0, 5.0]             # end flange: diameter, thickness
+conductivity = 26.0
+expansion = 15.2e-6
+modulus = 160000.0              # at 900 C
+strength_mpa = 90.0             # yield at 1,000 C
+wall_max_c = 1100.0
+gasket_w_m2k = 330.0            # mica laminate between steel sheets, 1.5 mm
+flange_max_c = 750.0            # for the screws, nickel alloy UNS N07080
+screw_kn = 6.0
+sensors = [118.0, 150.0]        # along the axis from the head's face
+[bellows]                       # bought
+length = 110.0
+diameter = 72.0
+travel = 12.0
+
+[exhaust_tank]
+material = "Stainless steel 1.4571, welded; inlet and outlet sleeves 1.4845"
+density = 7.98e-6
+outside = 273.0
+wall = 4.0
+jacket_outside = 306.0
+jacket_wall = 3.0
+straight = 600.0
+offset_x = -70.0                # the gas enters off center and swirls along the wall
+inlet_below_top = 420.0         # inlet's height below the upper end of the straight part
+stub = 46.0
+outlet = 50.0
+water_l_min = 60.0
+water_c = 80.0
+water_bar = 1.5
+yield_mpa = 185.0               # at 100 C
+gas_emissivity = 0.18
+swirl = 0.30                    # speed along the wall over the inlet's
+explosion_factor = 8.0          # peak over starting pressure, unburned mixture
+burst_disc = "DN 80, 3 bar gauge, 700 °C"
+
+[valve]                         # butterfly
+material = "Heat-resistant steel 1.4845"
+density = 7.9e-6
+bore = 36.0
+body = [92.0, 44.0]             # outside diameter, length
+disc = [35.5, 4.0]
+shaft = 10.0
+shaft_material = "Nickel alloy UNS N07080"
+bushing = [10.05, 16.0, 16.0]   # inside, outside, length
+bushing_material = "Cobalt alloy, Stellite 6"
+flow = 0.70
+stem = [12.0, 1.0, 150.0]       # tube to the actuator: outside, wall, length
+stem_conductivity = 18.0
+bolt_circle = 74.0              # 4 x M8 through
+spring_nm = 1.5
+gas_max_c = 800.0
+actuator_max_c = 90.0
+angle = [12.0, 75.0]            # useful range, degrees from closed
+after_kpa = 104.0               # absolute, before the silencer

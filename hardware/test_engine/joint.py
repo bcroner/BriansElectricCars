@@ -157,7 +157,7 @@ def run(p) -> Report:
     r.table(["stud", "value"], [["length, and free length under the nut", f"{H['length']:.1f} mm, {H['free']:.1f} mm"], ["clamping force and stretch", f"{F / 1e3:.0f} kN, {F / K['stud']:.3f} mm"],
                                 ["stiffness", f"{K['stud'] / 1e3:.0f} kN/mm"], ["torque to expect at that stretch", f"{T['total'] / 1e3:.0f} Nm"],
                                 ["force running, and the highest while warming up", f"{R['running_kn']:.0f} kN, {R['warming_kn']:.0f} kN"], ["what each firing adds", f"{R['gas_share_kn']:.1f} kN"]])
-    r.table(["part", "mass, g"], [[k.replace("_", " "), f"{fn(p).val().Volume() * (STEEL if k != 'lid_gasket' else 6.5e-6) * 1e6:.0f}"] for k, fn in PARTS.items()])
+    r.table(["part", "mass, g"], [[k.replace("_", " "), f"{fn(p).val().Volume() * (STEEL if k != 'lid_gasket' else 6.5e-6) * 1e3:.0f}"] for k, fn in PARTS.items()])
     return r
 
 

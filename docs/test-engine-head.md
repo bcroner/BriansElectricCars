@@ -77,7 +77,7 @@ clashes. The cams' full shape is in
 
 | result | value |
 |---|---|
-| Head, printed | 3.44 kg |
+| Head, printed | 3.45 kg |
 | Cam carrier, lid | 1.15, 0.67 kg |
 | Camshafts: intake, exhaust | 1.28, 1.28 kg |
 | Valves: intake, exhaust without sodium | 51, 37 g |

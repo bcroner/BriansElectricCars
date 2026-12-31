@@ -72,11 +72,11 @@ needs, and the studs stay below 90 % of yield.
 
 | part | mass, g |
 |---|---|
-| head stud | 141614 |
-| head nut | 19478 |
-| head washer | 65787 |
-| head gasket | 84351 |
-| lid gasket | 41824 |
+| head stud | 142 |
+| head nut | 19 |
+| head washer | 66 |
+| head gasket | 84 |
+| lid gasket | 42 |
 
 <!-- end of results -->
 

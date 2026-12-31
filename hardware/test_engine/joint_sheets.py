@@ -114,7 +114,7 @@ def cover_gasket(p):
     rows = [("joint", "sealed by"), ("head to block", "TE-129; combustion gas only"), ("stud holes, top", "anaerobic sealant under the sleeves, an O-ring 9 x 2.5 in each"), ("stud holes, bottom", "thread sealant in the crankcase"),
             ("block to crankcase", "anaerobic sealant on the joint face, inside and round the stud holes"), ("liner to block", "2 fluorocarbon O-rings 90 x 3 below; metal seat above, thin sealant"), ("cam carrier to head", "anaerobic sealant"), ("lid to cam carrier", "this gasket"),
             ("end plates to cam carrier", "anaerobic sealant; seals 30 x 42 x 7 on the front"), ("plug tube", "pressed with retaining compound; O-ring in the lid"), ("front and rear covers, sump", "anaerobic sealant; crank seals 55 x 72 x 8 and 115 x 140 x 12"), ("rear bearing housings", "O-rings"),
-            ("ports' flanges", "drawn with intake and exhaust")]
+            ("ports' flanges", "gaskets on TE-137 and TE-139")]
     table(S, (248, 280), (42, 104), rows, 6.2, 5.6)
     S.notes((14, 118), ["Lid bolts: 12 x M6, 5 Nm, crosswise from the middle; then the four M6 x 85 through to the head, 10 Nm.",
                         "Beside the six sunk M8 heads only 2 of the carrier's top is left outside: put a 1.5 bead of silicone there before the gasket.",

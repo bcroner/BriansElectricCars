@@ -3,7 +3,7 @@
 Stage E2 of the [powertrain plan](powertrain-plan.md). It tests one cylinder of
 the V8, mostly for knock ([test plan](cylinder.md#the-test-engine)).
 
-Status: **34 drawings and a general arrangement, for review.** They are not
+Status: **41 drawings and a general arrangement, for review.** They are not
 approved for manufacture. A qualified engine designer has to check them first,
 and the engine can't be built yet: the parts listed below aren't drawn.
 
@@ -44,18 +44,18 @@ sleeves, TE-129 head gasket, TE-130 lid gasket and what seals each joint.
 The [oil and water circuits](test-engine-fluids.md) are TE-131 to TE-134: oil
 circuit, piston cooling jet, oil manifold and water circuits.
 
+The [intake, exhaust and back-pressure valve](test-engine-gas.md) are TE-135 to TE-141.
+
 ## Not drawn yet
 
-In the order to draw them:
-
-1. intake, exhaust and back-pressure valve
-2. belt guard, sensors, test stand and the flywheel's containment
+Belt guard, sensors, test stand and the flywheel's containment.
 
 Bought in: rings, bearing shells (65 x 70 x 30 and 56 x 60 x 19), roller bearings
 (NUP and NU 205 and 204, two of each), six 61904 ball bearings, oil seals
 (55 x 72 x 8 and 115 x 140 x 12), snap rings, O-rings, bolts, spark
 plug with pressure sensor, injector, pumps, timing belt and tensioner, lash
-adjusters, valve springs, valve stem seals, two cam seals (30 x 42 x 7).
+adjusters, valve springs, valve stem seals, two cam seals (30 x 42 x 7), exhaust bellows,
+burst disc, relief valve, and the actuator of the back-pressure valve.
 
 ## How it goes together
 
@@ -72,6 +72,9 @@ adjusters, valve springs, valve stem seals, two cam seals (30 x 42 x 7).
 
 ## What changed while drawing
 
+* **TE-118, cylinder head, is now issue C:** the screws for the intake and exhaust flanges
+  moved outward, and the intake face is flat up to 76 mm. With issue B the pipes
+  would have blocked the top screws.
 * **TE-111 and TE-113 are now issue B:** the block has holes for the belt
   tensioner, and the front sleeve moved to TE-125.
 * **The liner is 10 mm shorter.** The first issue would have been hit by the crank's
